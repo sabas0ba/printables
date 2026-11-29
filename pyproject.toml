@@ -6,8 +6,8 @@ dependencies = [
   "cadquery==2.7.0",
   "matplotlib==3.10.8",
   "numpy==2.3.5",
-  "pillow==12.3.0",
-  "pypdf==6.10.0",
+  "pillow==13.0.0",
+  "pypdf==6.21.4",
   "reportlab==4.4.9",
 ]
 
