@@ -1,0 +1,17 @@
+title = "YubiKey 5C NFC slide case"
+summary = "Sleeve and pull-out tray for one key; the tray clicks shut on a printed detent; strap hole on the closed end; a cord through the key's keyring hole ties the key and the tray to the keyring; no metal parts, nothing touches the gold touch area; support-free; key dimensions are Yubico's nominal values until measured"
+prototype = true
+added = 2026-12-19
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "sleeve.stl"
+quantity = 2
+description = "Sleeve, printed upright with the open end on the bed; one per case"
+
+[[parts]]
+file = "tray.stl"
+quantity = 2
+description = "Tray with the key pocket and the cap, printed flat; one per case"
