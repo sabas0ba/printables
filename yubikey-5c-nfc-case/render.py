@@ -2,7 +2,8 @@
 
 sleeve.stl is stored in print orientation and is turned back into the model
 axes of generate.py here. The key is a dark stand-in box of the nominal key
-size; it shows the placement, not the product shape.
+size and the cord is a red stand-in of boxes; both show the placement, not
+the product shape.
 """
 
 from pathlib import Path
@@ -11,8 +12,10 @@ import struct
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from generate import (BUMP_X, CAVITY_WIDTH, FLOOR, FRONT_WALL, KEY_LENGTH,
-                      KEY_THICKNESS, KEY_WIDTH, POCKET_LENGTH, TRAY_HEIGHT)
+from generate import (BUMP_X, CAVITY_LENGTH, CAVITY_WIDTH, CORD, FLOOR, FRONT_WALL,
+                      HOLE_X, KEY_LENGTH, KEY_THICKNESS, KEY_WIDTH, MID_Z, OUTER_Z0,
+                      OUTER_Z1, POCKET_LENGTH, TAB_RADIUS, TRAY_HEIGHT, TRAY_LENGTH,
+                      cord_segments)
 
 
 DIRECTORY = Path(__file__).resolve().parent
@@ -21,9 +24,12 @@ LIGHT /= np.linalg.norm(LIGHT)
 SLEEVE_COLOR = (213, 227, 231)
 TRAY_COLOR = (236, 196, 120)
 KEY_COLOR = (52, 56, 62)
+CORD_COLOR = (196, 58, 48)
+KEY_LINE = "#8a9098"
+CORD_LINE = "#c43a30"
 SLEEVE_LINE = "#25333c"
 TRAY_LINE = "#c07a10"
-OPEN_TRAVEL = 30.0
+OPEN_TRAVEL = TRAY_LENGTH + 8.0  # tray fully out, held by the cord
 
 
 def read_binary_stl(path):
@@ -81,6 +87,30 @@ def key_stand_in():
     x0 = FRONT_WALL + (POCKET_LENGTH - KEY_LENGTH) / 2
     return box((x0, -KEY_WIDTH / 2, FLOOR), (x0 + KEY_LENGTH, KEY_WIDTH / 2,
                                             FLOOR + KEY_THICKNESS), KEY_COLOR)
+
+
+def cord_stand_in(travel=0.0):
+    """Cord boxes from generate.cord_segments, with the tray pulled out by travel.
+
+    The parts that ride on the tray move with it; the run from the tray back to
+    the sleeve end wall stretches to cover the gap.
+    """
+    parts = []
+    for name, segment in cord_segments().items():
+        bound = segment.val().BoundingBox()
+        lo = [bound.xmin, bound.ymin, bound.zmin]
+        hi = [bound.xmax, bound.ymax, bound.zmax]
+        if name != "through the sleeve":
+            lo[0] -= travel
+            hi[0] -= travel
+        if name == "through the tray":
+            hi[0] = TRAY_LENGTH - travel
+        parts.append(box(lo, hi, CORD_COLOR))
+    if travel > 0:
+        r = CORD / 2
+        parts.append(box((TRAY_LENGTH - travel, -CORD, MID_Z - r),
+                         (CAVITY_LENGTH, CORD, MID_Z + r), CORD_COLOR))
+    return parts
 
 
 def draw_scene(image, parts, region, u, v, depth, label, padding=60):
@@ -211,19 +241,25 @@ def size_of(part):
     return flat.max(axis=0) - flat.min(axis=0)
 
 
-def render_sections(sleeve, tray):
-    """Across the case at the detent, and a plan view of one detent."""
+def render_sections(sleeve, tray, key, cord):
+    """Across at the detent, plan of one detent, and the cord path lengthwise."""
     across = [(section_segments(sleeve[0], 0, BUMP_X), SLEEVE_LINE),
               (section_segments(tray[0], 0, BUMP_X), TRAY_LINE)]
     level = TRAY_HEIGHT / 2
     window = ((-6.0, CAVITY_WIDTH / 2 - 8.0), (22.0, CAVITY_WIDTH / 2 + 3.0))
     plan = [(clip(section_segments(sleeve[0], 2, level), *window), SLEEVE_LINE),
             (clip(section_segments(tray[0], 2, level), *window), TRAY_LINE)]
-    canvas = Image.new("RGB", (1600, 760), "#e9eef0")
+    window = ((36.0, OUTER_Z0 - 0.5), (HOLE_X + TAB_RADIUS + 0.5, OUTER_Z1 + 0.5))
+    lengthwise = [(clip(section_segments(part[0], 1, 0.0), *window), color)
+                  for part, color in [(sleeve, SLEEVE_LINE), (tray, TRAY_LINE),
+                                      (key, KEY_LINE)] + [(c, CORD_LINE) for c in cord]]
+    canvas = Image.new("RGB", (1600, 1300), "#e9eef0")
     draw_section(canvas, across, (24, 24, 760, 712),
                  "ACROSS AT THE DETENT  ·  CLOSED")
     draw_section(canvas, plan, (808, 24, 768, 712),
                  "PLAN AT MID HEIGHT  ·  ONE DETENT, CLOSED")
+    draw_section(canvas, lengthwise, (24, 760, 1552, 516),
+                 "CENTRE LINE AT THE CLOSED END  ·  CLOSED, KEY AND CORD AS STAND-INS")
     canvas.save(DIRECTORY / "sections.png", optimize=True)
 
 
@@ -247,13 +283,13 @@ def main():
     draw_scene(views, [sleeve, tray], (1048, 518, 528, 468), *camera((-0.55, -0.60, 0.58)),
                "CLOSED")
     views.save(DIRECTORY / "views.png", optimize=True)
-    render_sections(sleeve, tray)
+    render_sections(sleeve, tray, key, cord_stand_in())
 
     preview = Image.new("RGB", (1600, 950), "#e9eef0")
     draw_scene(preview, [sleeve, moved(tray, (-OPEN_TRAVEL, 0, 0)),
-                         moved(key, (-OPEN_TRAVEL, 0, 0))],
+                         moved(key, (-OPEN_TRAVEL, 0, 0))] + cord_stand_in(OPEN_TRAVEL),
                (25, 25, 1550, 900), *camera((-0.55, -0.60, 0.58)),
-               "YUBIKEY 5C NFC  ·  SLIDE CASE, OPEN", padding=90)
+               "YUBIKEY 5C NFC  ·  SLIDE CASE, TRAY OUT ON ITS CORD", padding=90)
     preview.save(DIRECTORY / "preview.png", optimize=True)
 
 
