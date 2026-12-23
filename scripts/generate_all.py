@@ -51,8 +51,8 @@ def main():
         for name in ("generate.py", "render.py"):
             subprocess.run([sys.executable, str(ROOT / model / name)], cwd=ROOT, check=True)
 
-    subprocess.run([sys.executable, str(ROOT / "slipper-stand/scripts/check.py")],
-                   cwd=ROOT, check=True)
+    for check in ("slipper-stand/scripts/check.py", "bala2-ultrasonic-mount/scripts/check.py"):
+        subprocess.run([sys.executable, str(ROOT / check)], cwd=ROOT, check=True)
     current = outputs()
     if args.check and set(current) != set(previous):
         changed = sorted(str(p.relative_to(ROOT)) for p in set(current) ^ set(previous))

@@ -1,0 +1,99 @@
+{
+  "bracket": {
+    "quantity": 2,
+    "print_z_shift_mm": -28.5,
+    "size_mm": [
+      19.37,
+      52.46,
+      8.0
+    ],
+    "solid_volume_cm3": 7.0,
+    "triangles": 3624,
+    "watertight": true,
+    "components": 1,
+    "sha256": "424b06b828d45f756718fd8a8cf1be273562f5ff273c9bd83f465cde61cb5dc9"
+  },
+  "sensor_arm": {
+    "quantity": 2,
+    "print_z_shift_mm": 66.98,
+    "size_mm": [
+      56.0,
+      26.0,
+      35.0
+    ],
+    "solid_volume_cm3": 9.461,
+    "triangles": 3072,
+    "watertight": true,
+    "components": 1,
+    "sha256": "0f8dc0304d9dc6a4b3a51b78d0e08a2c79063191af4df752814065e10159f1a1"
+  },
+  "coupon": {
+    "quantity": 0,
+    "print_z_shift_mm": -0.0,
+    "size_mm": [
+      39.0,
+      12.0,
+      8.0
+    ],
+    "solid_volume_cm3": 3.08,
+    "triangles": 2236,
+    "watertight": true,
+    "components": 1,
+    "sha256": "44e2bf2a919b152e4c5967e95960c98ed342fbd624d9a5083325cdcb564ecf26"
+  },
+  "assembly_checks": {
+    "layout_mm": {
+      "tilt_axis_y": 44.98,
+      "tilt_axis_z": 36.6,
+      "sensor_back_y": 66.98,
+      "front_y": 82.18,
+      "overall_width": 56.0
+    },
+    "interference": {
+      "bracket_servo": false,
+      "sensor_arm_sensor": false,
+      "parts_robot": false,
+      "moving_parts": false
+    },
+    "tilt_range": {
+      "up_deg": 33.5,
+      "up_limited_by": "servo_pos+1",
+      "down_deg": 33.5,
+      "down_limited_by": "servo_pos-1",
+      "margin_mm": 1.0
+    },
+    "tilts": {
+      "-30": {
+        "min_clearance_mm": 2.0,
+        "nearest": "servo_wheel",
+        "beam_obstruction_points": 0,
+        "floor_in_beam_from_face_mm": 6.4,
+        "body_tilt_to_ground_deg": 8.8
+      },
+      "0": {
+        "min_clearance_mm": 2.0,
+        "nearest": "servo_wheel",
+        "beam_obstruction_points": 0,
+        "floor_in_beam_from_face_mm": 49.5,
+        "body_tilt_to_ground_deg": 17.3
+      },
+      "30": {
+        "min_clearance_mm": 2.0,
+        "nearest": "servo_wheel",
+        "beam_obstruction_points": 0,
+        "floor_in_beam_from_face_mm": null,
+        "body_tilt_to_ground_deg": 17.3
+      }
+    },
+    "forward_tilt_to_ground_deg": 17.3,
+    "backward_tilt_to_ground_deg": 17.3,
+    "mass_g": {
+      "bracket_print_estimate": 5.4,
+      "sensor_arm_print_estimate": 8.1,
+      "sensor": 12.2,
+      "servo": 9.0,
+      "per_unit_without_clamp_wheel_pins": 34.7,
+      "robot": 161.0
+    }
+  }
+}
