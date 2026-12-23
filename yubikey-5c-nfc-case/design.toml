@@ -1,5 +1,5 @@
-title = "YubiKey 5C NFC slide case"
-summary = "Sleeve and pull-out tray for one key; the tray clicks shut on a printed detent; strap hole on the closed end; a cord through the key's keyring hole ties the key and the tray to the keyring; no metal parts, nothing touches the gold touch area; support-free; key dimensions are Yubico's nominal values until measured"
+title = "YubiKey 5C NFC side-swing case"
+summary = "One-piece side-swing sheath for one key; the sleeve and the key share a single keyring hole so a split ring or small carabiner stays on permanently; snap flaps click shut and swing 110 degrees open for direct USB-C use; inner reliefs clear the gold touch area; no metal parts, support-free; key dimensions are nominal until measured"
 prototype = true
 added = 2026-12-19
 lang = "ja"
@@ -9,9 +9,4 @@ cover = "preview.png"
 [[parts]]
 file = "sleeve.stl"
 quantity = 2
-description = "Sleeve, printed upright with the open end on the bed; one per case"
-
-[[parts]]
-file = "tray.stl"
-quantity = 2
-description = "Tray with the key pocket and the cap, printed flat; one per case"
+description = "One-piece side-swing sleeve, printed spine-down without supports; one per case"

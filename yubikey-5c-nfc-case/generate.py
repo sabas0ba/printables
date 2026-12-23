@@ -1,16 +1,20 @@
-"""Slide case for one YubiKey 5C NFC, millimetres.
+"""Side-swing sheath case for one YubiKey 5C NFC, millimetres.
 
-A sleeve, closed at one end with a strap tab, and a tray that slides into it.
-A bump on a cantilever arm on each side of the tray drops into a groove in the
-sleeve wall when the case is closed. A cord through the key's keyring hole
-runs out through holes in the tray back wall and the sleeve end wall, so the
-key and the tray stay tied to the keyring.
+One printed part (sleeve.stl). The sleeve and the key share a single keyring
+hole at the back end, so a split ring or small carabiner stays through both
+parts permanently. The spine side (-Y) and the front USB-C hood (+X) enclose
+the key when closed; pushing the key's exposed side edge (+Y) clicks it past a
+pair of flexible snap flaps near the front corner and swings the key 110
+degrees out around the shared hole to expose the USB-C plug and the gold touch
+disc. Recessed inner reliefs on both faces keep plastic off the gold touch
+area regardless of which way up the key is inserted, and an internal shoulder
+seat stops the plastic body so a nose-first drop never loads the USB-C plug.
 
-Model axes: X is the slide direction (x = 0 is the open end of the sleeve and
-the inner face of the tray cap when closed; +X goes into the sleeve), Y is the
-width (centred) and Z the thickness (z = 0 is the underside of the tray floor).
-sleeve.stl is exported in print orientation (open end down, +X up) and
-tray.stl as modelled (floor down).
+Model axes: the origin (0, 0, 0) is the centre of the shared keyring hole at
+mid-thickness. +X runs toward the USB-C plug when closed, +Y is the open swing
+side (-Y is the closed spine), and Z is the thickness (centred). sleeve.stl is
+exported in print orientation with the flat spine (-Y) on the bed and +Y up,
+printing without supports or bridges.
 """
 
 import math
@@ -21,133 +25,118 @@ import cadquery as cq
 
 DIRECTORY = Path(__file__).resolve().parent
 
-# YubiKey 5C NFC. Nominal values from Yubico's product page
+# YubiKey 5C NFC. Overall size from Yubico's product page
 # ("Dimensions (mm): 18 x 45 x 3.7"), read as width x length x thickness.
-# Replace with caliper measurements of the actual key.
-KEY_LENGTH = 45.0        # overall length including the USB-C plug
+# Sub-features are nominal assumptions; replace with caliper measurements.
+KEY_LENGTH = 45.0         # overall length including the USB-C plug
 KEY_WIDTH = 18.0
 KEY_THICKNESS = 3.7
-KEY_CORNER_RADIUS = 1.0  # assumed plan-view corner radius
-KEY_CLEARANCE_XY = 0.3   # per side, length and width
-KEY_CLEARANCE_Z = 0.4    # above the key, below the sleeve ceiling
+KEY_CORNER_RADIUS = 1.0   # plan-view corner radius of the plastic body
+PLUG_LENGTH = 6.7         # protruding USB-C metal tongue
+PLUG_WIDTH = 8.3
+PLUG_THICKNESS = 2.4
+KEY_HOLE_DIAMETER = 4.5   # keyring hole in the key body
+KEY_HOLE_OFFSET = 4.5     # rear edge of the key to the keyring hole centre
+TOUCH_FROM_BACK = 22.0    # rear edge of the key to the gold touch disc centre
+TOUCH_DIAMETER = 10.0     # conservative keep-out circle for the gold touch area
 
-# Tray
-FLOOR = 1.0              # under the key
-POCKET_WALL = 1.0        # side wall next to the pocket
-ARM_SLOT = 0.6           # slot that frees the detent arm from the pocket wall
-ARM_THICKNESS = 1.0      # detent arm (Y)
-FRONT_WALL = 1.0         # between the cap and the pocket
-BACK_WALL = 1.2          # closed end of the pocket
-CAP_LENGTH = 4.0         # cap outside the sleeve (X)
-CAP_GROOVE_RADIUS = 0.8  # finger groove across the cap top
-PUSH_HOLE = (16.0, 7.0)  # slot in the floor to push the key up (X, Y)
+# Clearances
+KEY_CLEARANCE_XY = 0.30   # around the body width, shoulder seat and rear swing arc
+KEY_CLEARANCE_Z = 0.25    # per side at the guide rails
+END_CLEARANCE = 0.50      # radial gap between the USB-C tip arc and the hood
+TOUCH_RELIEF = 0.45       # extra per-side Z recess over the touch-disc sweep
 
-# Detent
-ARM_X0 = 3.0             # start of the transverse cut (free end of the arm)
-ARM_CUT = 0.6            # width of the transverse cut
-ARM_LENGTH = 12.0        # free length of the arm
-BUMP_HEIGHT = 0.55       # above the arm face
-BUMP_BASE = 2.0          # bump length at the arm face (X)
-BUMP_TOP = 0.4           # flat top of the bump (X)
-BUMP_FROM_END = 1.2      # bump centre from the free end of the arm
-BUMP_Z_MARGIN = 0.5      # bump stops short of the top face; it starts on the bed
-GROOVE_EXTRA = 0.25      # groove depth beyond the bump tip
-GROOVE_CLEARANCE = 0.4   # extra groove length (X) on each side of the bump
+# Sleeve shell
+FACE_WALL = 1.45          # top and bottom wall thickness at the guide rails
+MIN_FACE_WALL = 0.80      # minimum wall left inside the touch relief
+SPINE_WALL = 1.70         # closed -Y side wall (sits flat on the print bed)
+END_WALL = 1.65           # closed +X wall around the USB-C tip
+EAR_RADIUS = 6.00         # rounded rear ear around the shared keyring hole
+STRAP_HOLE = 4.20         # teardrop hole (point toward +Y, up when printed)
+REAR_SLOPE_DEG = 43.0     # rear nose slope to the bed (< 45 deg overhang limit)
+THUMB_CUTOUT_Y = 6.00     # +Y rim height at the thumb push cutout
+THUMB_CUTOUT_END = 17.5   # X where the +Y rim begins ramping up to the flap
+HOOD_TOP_Y = 11.20        # +Y rim height over the detent flap and USB-C hood
+TOP_CORNER_RADIUS = 2.0   # rounding of the top-front (+X, +Y) outer corner
+OUTER_CHAMFER = 0.45      # perimeter chamfer on the +/-Z outer faces
 
-# Sleeve
-SLIDE_GAP = 0.25         # per side, Y and Z, between tray and sleeve
-END_GAP = 0.4            # between the tray back and the sleeve end wall
-SIDE_WALL = 1.6
-FACE_WALL = 1.6          # top and bottom
-END_WALL = 1.6
-OUTER_RADIUS = 1.5       # rounding of the long edges
-ENTRY_CHAMFER = 0.6
-TAB_THICKNESS = 4.0      # strap tab, centred on the sleeve thickness
-TAB_RADIUS = 4.5
-STRAP_HOLE = 3.5         # teardrop, point toward +X (up when printed)
-TAB_HOLE_GAP = 1.0       # material between the end wall and the hole
-
-# Tether cord. The cord is hitched through the key's keyring hole around the
-# end of the key; both ends pass through a hole in the tray back wall and a hole
-# in the sleeve end wall into the strap hole, and are tied to the keyring
-# outside. The cord slides through both holes, so the tray and the key stay on
-# the cord when the tray comes out. The key lies with its keyring hole toward
-# the back wall.
-CORD = 1.0               # cord diameter
-CORD_CLEARANCE = 0.25    # around the cord
-KEY_HOLE_REACH = 6.0     # from the key's back end to the far edge of its hole
-CORD_CHANNEL = 3.0       # width (Y) of the floor slot, the bay and the groove
-CORD_BAY = 2.5           # room (X) behind the key for the hitch
-TRAY_HOLE_Z0 = 1.0       # bottom of the hole in the tray back wall
-TRAY_HOLE_STRAIGHT = 1.5 # upright sides of that hole; a 45 degree roof follows
-SLEEVE_CORD_HOLE = (2.8, 1.6)  # slot through the sleeve end wall (Y, Z)
-MIN_FACE_WALL = 0.8      # sleeve top and bottom wall left at the cord groove
+# Snap detent flaps (at the +Y front rim, flexing in +/-Z along continuous X perimeters)
+FLEX_SLOT_WIDTH = 0.80    # vertical slot freeing the front edge of the flaps
+FLEX_SLOT_BOTTOM_Y = -2.0 # bottom of the vertical flex slot
+SLIDE_INTERFERENCE = 0.30 # per-side Z pinch while the key swings through the gate
+BUMP_CLEARANCE_Y = 0.05   # extra Y gap between the closed key and the bump foot
+BUMP_TOP_MARGIN_Y = 0.10  # flat rim land left above the bump top ramp
+BUMP_RAMP_SLOPE = 1.12    # dy / dz of the bump ramps (> 1 keeps overhangs < 45 deg)
+BUMP_LENGTH_X = 4.80      # bump span along X near the free tip of the flap
+BUMP_TIP_MARGIN = 0.40    # margin from the flex slot to the bump end
 
 # Derived dimensions
-POCKET_LENGTH = KEY_LENGTH + 2 * KEY_CLEARANCE_XY
-POCKET_WIDTH = KEY_WIDTH + 2 * KEY_CLEARANCE_XY
-POCKET_RADIUS = KEY_CORNER_RADIUS + KEY_CLEARANCE_XY
-SIDE = POCKET_WALL + ARM_SLOT + ARM_THICKNESS
-TRAY_WIDTH = POCKET_WIDTH + 2 * SIDE
-TRAY_HEIGHT = FLOOR + KEY_THICKNESS + KEY_CLEARANCE_Z
-TRAY_LENGTH = FRONT_WALL + POCKET_LENGTH + CORD_BAY + BACK_WALL
+BODY_LENGTH = KEY_LENGTH - PLUG_LENGTH
+KEY_BACK_X = -KEY_HOLE_OFFSET
+KEY_SHOULDER_X = BODY_LENGTH - KEY_HOLE_OFFSET
+KEY_TIP_X = KEY_LENGTH - KEY_HOLE_OFFSET
+TOUCH_X = TOUCH_FROM_BACK - KEY_HOLE_OFFSET
 
-CAVITY_WIDTH = TRAY_WIDTH + 2 * SLIDE_GAP
-CAVITY_Z0 = -SLIDE_GAP
-CAVITY_Z1 = TRAY_HEIGHT + SLIDE_GAP
-CAVITY_LENGTH = TRAY_LENGTH + END_GAP
+CAVITY_HALF_Z = KEY_THICKNESS / 2 + KEY_CLEARANCE_Z
+OUTER_HALF_Z = CAVITY_HALF_Z + FACE_WALL
+Y_CAVITY_MIN = -(KEY_WIDTH / 2 + KEY_CLEARANCE_XY)
+Y_SPINE_OUTER = Y_CAVITY_MIN - SPINE_WALL
 
-OUTER_WIDTH = CAVITY_WIDTH + 2 * SIDE_WALL
-OUTER_Z0 = CAVITY_Z0 - FACE_WALL
-OUTER_Z1 = CAVITY_Z1 + FACE_WALL
-SLEEVE_LENGTH = CAVITY_LENGTH + END_WALL
-MID_Z = (OUTER_Z0 + OUTER_Z1) / 2
+R_REAR_MAX = math.hypot(KEY_HOLE_OFFSET, KEY_WIDTH / 2)
+R_REAR_CLEAR = R_REAR_MAX + KEY_CLEARANCE_XY + 0.15
+X_SPINE_START = math.sqrt(max(0.0, R_REAR_CLEAR ** 2 - Y_CAVITY_MIN ** 2)) + 0.30
 
-BUMP_X = ARM_X0 + ARM_CUT + BUMP_FROM_END   # bump centre, closed position
-HOLE_X = SLEEVE_LENGTH + TAB_HOLE_GAP + STRAP_HOLE / 2
-SLIDE_INTERFERENCE = BUMP_HEIGHT - SLIDE_GAP  # per side while the bump slides
+R_BODY_CORNER = (math.hypot(KEY_SHOULDER_X - KEY_CORNER_RADIUS,
+                            KEY_WIDTH / 2 - KEY_CORNER_RADIUS) + KEY_CORNER_RADIUS)
+R_SHOULDER_SEAT = R_BODY_CORNER + KEY_CLEARANCE_XY + 0.05
+Y_SHOULDER_SEAT_TOP = -(PLUG_WIDTH / 2 + KEY_CLEARANCE_XY + 0.30)
 
-KEY_BACK_X = FRONT_WALL + KEY_CLEARANCE_XY + KEY_LENGTH  # key's back end, closed
-POCKET_END = FRONT_WALL + POCKET_LENGTH
-# The cord strand over the key moves with the tray, so the sleeve ceiling has a
-# full-length groove where the gap above the key is too small for it. The
-# strand under the key lies in a slot through the tray floor.
-TOP_GROOVE = max(0.0, CORD + CORD_CLEARANCE - KEY_CLEARANCE_Z - SLIDE_GAP)
-FLOOR_SLOT_X0 = KEY_BACK_X - KEY_HOLE_REACH - CORD_CLEARANCE
-TRAY_HOLE_Z1 = TRAY_HOLE_Z0 + TRAY_HOLE_STRAIGHT + CORD_CHANNEL / 2
+R_PLUG_MAX = math.hypot(KEY_TIP_X, PLUG_WIDTH / 2)
+R_END_INNER = R_PLUG_MAX + END_CLEARANCE
+X_FRONT_OUTER = R_END_INNER + END_WALL
 
-MIN_INTERFERENCE = 0.2
-MAX_INTERFERENCE = 0.4
-BRIDGE_LIMIT = 8.0       # longest unsupported span at the sleeve end
+FLAP_RAMP_X1 = THUMB_CUTOUT_END + (HOOD_TOP_Y - THUMB_CUTOUT_Y)
+FLEX_SLOT_X0 = KEY_SHOULDER_X - 0.20
+FLEX_SLOT_X1 = FLEX_SLOT_X0 + FLEX_SLOT_WIDTH
+
+BUMP_HEIGHT = KEY_CLEARANCE_Z + SLIDE_INTERFERENCE
+BUMP_Y0 = KEY_WIDTH / 2 + KEY_CLEARANCE_XY + BUMP_CLEARANCE_Y
+BUMP_Y1 = HOOD_TOP_Y - BUMP_TOP_MARGIN_Y
+BUMP_RAMP_Y = BUMP_HEIGHT * BUMP_RAMP_SLOPE
+BUMP_X1 = FLEX_SLOT_X0 - BUMP_TIP_MARGIN
+BUMP_X0 = BUMP_X1 - BUMP_LENGTH_X
+
+RELIEF_X0 = max(EAR_RADIUS + 1.5, TOUCH_X - TOUCH_DIAMETER / 2 - 4.0)
+RELIEF_X1 = min(BUMP_X0 - 1.5, TOUCH_X + TOUCH_DIAMETER / 2 + 3.5)
+RELIEF_Y0 = -(TOUCH_DIAMETER / 2 + 0.5)
+
+OPEN_ANGLE = 110.0        # degrees the key swings out for USB-C use
+MIN_INTERFERENCE = 0.20
+MAX_INTERFERENCE = 0.40
 
 
 def check_parameters():
     if not MIN_INTERFERENCE <= SLIDE_INTERFERENCE <= MAX_INTERFERENCE:
         raise ValueError(f"Detent interference {SLIDE_INTERFERENCE:.2f} mm is outside "
                          f"{MIN_INTERFERENCE}-{MAX_INTERFERENCE} mm")
-    if BUMP_X + BUMP_BASE / 2 + GROOVE_CLEARANCE > ARM_X0 + ARM_CUT + ARM_LENGTH:
-        raise ValueError("The bump must sit on the free part of the arm")
-    if TAB_THICKNESS > OUTER_Z1 - OUTER_Z0:
-        raise ValueError("The strap tab is thicker than the sleeve")
-    if CAVITY_Z1 + TOP_GROOVE - CAVITY_Z0 > BRIDGE_LIMIT:
-        raise ValueError("The cavity end with the cord groove is too wide to bridge")
-    if FACE_WALL - TOP_GROOVE < MIN_FACE_WALL:
-        raise ValueError("The cord groove leaves less than MIN_FACE_WALL in the sleeve")
-    if CORD + CORD_CLEARANCE > FLOOR + SLIDE_GAP:
-        raise ValueError("The strand under the key does not fit in the floor slot")
-    if TRAY_HOLE_Z1 > TRAY_HEIGHT - 1.0:
-        raise ValueError("The hole in the tray back wall leaves less than 1 mm above it")
-    if SLEEVE_CORD_HOLE[1] > TAB_THICKNESS - 2.0:
-        raise ValueError("The cord hole leaves less than 1 mm of the strap tab")
-    if FLOOR_SLOT_X0 < FRONT_WALL + POCKET_LENGTH / 2 + PUSH_HOLE[0] / 2 + 1.0:
-        raise ValueError("The floor slot for the cord runs into the push hole")
-
-
-def yz_box(x0, length, half_width, z0, z1, radius):
-    """Box from x0 along +X with its long edges (parallel to X) rounded."""
-    return (cq.Workplane("YZ", origin=(x0, 0, (z0 + z1) / 2))
-            .rect(2 * half_width, z1 - z0).extrude(length)
-            .edges("|X").fillet(radius))
+    if FACE_WALL - TOUCH_RELIEF < MIN_FACE_WALL:
+        raise ValueError("The touch relief leaves less than MIN_FACE_WALL in the sleeve")
+    if STRAP_HOLE > KEY_HOLE_DIAMETER:
+        raise ValueError("STRAP_HOLE is wider than KEY_HOLE_DIAMETER")
+    if EAR_RADIUS - STRAP_HOLE / 2 < 1.5:
+        raise ValueError("Less than 1.5 mm of wall remains around the shared hole")
+    if THUMB_CUTOUT_Y < TOUCH_DIAMETER / 2 + 0.5:
+        raise ValueError("The thumb cutout exposes the gold touch area when closed")
+    if THUMB_CUTOUT_Y > KEY_WIDTH / 2 - 2.0:
+        raise ValueError("The thumb cutout leaves less than 2 mm of key edge to push")
+    if BUMP_Y1 - BUMP_Y0 < 2 * BUMP_RAMP_Y + 0.35:
+        raise ValueError("HOOD_TOP_Y is too low for the 45-degree detent bump ramps")
+    if BUMP_X0 < FLAP_RAMP_X1 + 1.0:
+        raise ValueError("The detent bump runs into the thumb cutout ramp")
+    if RELIEF_X1 <= RELIEF_X0 + 4.0:
+        raise ValueError("Touch relief window is too narrow")
+    if Y_SHOULDER_SEAT_TOP <= Y_CAVITY_MIN + 1.0:
+        raise ValueError("PLUG_WIDTH leaves no room for the body shoulder seat")
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -155,126 +144,134 @@ def box(x0, x1, y0, y1, z0, z1):
             .rect(x1 - x0, y1 - y0, centered=False).extrude(z1 - z0))
 
 
-def trapezoid_prism(x, y, side, base, top, height, z0, z1):
-    """Trapezoid with its base on the plane y and its top toward side * Y."""
-    points = [(x - base / 2, y), (x + base / 2, y),
-              (x + top / 2, y + side * height), (x - top / 2, y + side * height)]
-    return cq.Workplane("XY", origin=(0, 0, z0)).polyline(points).close().extrude(z1 - z0)
+def cylinder_z(radius, z0, z1):
+    return cq.Workplane("XY", origin=(0, 0, z0)).circle(radius).extrude(z1 - z0)
 
 
-def teardrop(x, y, diameter, z0, z1):
-    """Teardrop in the XY plane with its point toward +X."""
+def teardrop_y(x, y, diameter, z0, z1):
+    """Teardrop in the XY plane with its 45-degree point toward +Y."""
     r = diameter / 2
     c = r / math.sqrt(2)
     profile = (cq.Workplane("XY", origin=(0, 0, z0))
-               .moveTo(x + c, y + c).threePointArc((x - r, y), (x + c, y - c))
-               .lineTo(x + r * math.sqrt(2), y).close())
+               .moveTo(x - c, y + c)
+               .threePointArc((x, y - r), (x + c, y + c))
+               .lineTo(x, y + r * math.sqrt(2))
+               .close())
     return profile.extrude(z1 - z0)
 
 
-def make_tray():
-    body = box(0, TRAY_LENGTH, -TRAY_WIDTH / 2, TRAY_WIDTH / 2, 0, TRAY_HEIGHT)
-    # The cap has the outer width of the sleeve. It is built from below z = 0
-    # to keep its upper edges round, then cut flat at the floor.
-    cap = (yz_box(-CAP_LENGTH, CAP_LENGTH, OUTER_WIDTH / 2, -OUTER_RADIUS, OUTER_Z1,
-                  OUTER_RADIUS)
-           .cut(box(-CAP_LENGTH - 1, 1, -OUTER_WIDTH, OUTER_WIDTH, -10, 0)))
-    tray = body.union(cap)
-    for side in (1, -1):
-        tray = tray.union(trapezoid_prism(BUMP_X, side * TRAY_WIDTH / 2, side, BUMP_BASE,
-                                          BUMP_TOP, BUMP_HEIGHT, 0,
-                                          TRAY_HEIGHT - BUMP_Z_MARGIN))
+def outer_blank():
+    """2D XY silhouette extruded across the sleeve thickness and chamfered."""
+    alpha = math.radians(REAR_SLOPE_DEG)
+    tx = -EAR_RADIUS * math.cos(alpha)
+    ty = -EAR_RADIUS * math.sin(alpha)
+    x_bed_back = tx + (ty - Y_SPINE_OUTER) * math.tan(alpha)
+    mid_angle = 0.5 * (math.pi / 2 + (math.pi + alpha))
+    arc_mid = (EAR_RADIUS * math.cos(mid_angle), EAR_RADIUS * math.sin(mid_angle))
+    r_top = TOP_CORNER_RADIUS
+    c = r_top / math.sqrt(2)
 
-    pocket = (cq.Workplane("XY", origin=(FRONT_WALL + POCKET_LENGTH / 2, 0, FLOOR))
-              .rect(POCKET_LENGTH, POCKET_WIDTH).extrude(TRAY_HEIGHT)
-              .edges("|Z").fillet(POCKET_RADIUS))
-    push_hole = (cq.Workplane("XY", origin=(FRONT_WALL + POCKET_LENGTH / 2, 0, -1))
-                 .slot2D(PUSH_HOLE[0], PUSH_HOLE[1]).extrude(FLOOR + 2))
-    finger_groove = cq.Workplane("XY").add(cq.Solid.makeCylinder(
-        CAP_GROOVE_RADIUS, OUTER_WIDTH + 2,
-        cq.Vector(-CAP_LENGTH / 2, -OUTER_WIDTH / 2 - 1, OUTER_Z1), cq.Vector(0, 1, 0)))
-    tray = tray.cut(pocket).cut(push_hole).cut(finger_groove)
+    profile = (cq.Workplane("XY", origin=(0, 0, -OUTER_HALF_Z))
+               .moveTo(0.0, EAR_RADIUS)
+               .threePointArc(arc_mid, (tx, ty))
+               .lineTo(x_bed_back, Y_SPINE_OUTER)
+               .lineTo(X_FRONT_OUTER, Y_SPINE_OUTER)
+               .lineTo(X_FRONT_OUTER, HOOD_TOP_Y - r_top)
+               .threePointArc((X_FRONT_OUTER - r_top + c, HOOD_TOP_Y - r_top + c),
+                              (X_FRONT_OUTER - r_top, HOOD_TOP_Y))
+               .lineTo(FLAP_RAMP_X1, HOOD_TOP_Y)
+               .lineTo(THUMB_CUTOUT_END, THUMB_CUTOUT_Y)
+               .close())
+    solid = profile.extrude(2 * OUTER_HALF_Z)
+    if OUTER_CHAMFER > 0:
+        # Chamfer at 42 deg in Z (0.45 in XY x 0.50 in Z) so the spine edges on
+        # the bed stay comfortably shallower than the 45-degree overhang limit.
+        solid = solid.faces(">Z or <Z").edges().chamfer(OUTER_CHAMFER, OUTER_CHAMFER * 1.12)
+    return solid
 
-    # Cord: slot through the floor under the key's keyring hole, a bay behind
-    # the key for the hitch, and a hole with a 45 degree roof in the back wall.
-    half = CORD_CHANNEL / 2
-    tray = tray.cut(box(FLOOR_SLOT_X0, POCKET_END + CORD_BAY, -half, half, -1, FLOOR + 1))
-    tray = tray.cut(box(POCKET_END - 0.1, POCKET_END + CORD_BAY, -half, half,
-                        -1, TRAY_HEIGHT + 1))
-    z_roof = TRAY_HOLE_Z0 + TRAY_HOLE_STRAIGHT
-    hole = (cq.Workplane("YZ", origin=(POCKET_END + CORD_BAY - 0.1, 0, 0))
-            .polyline([(-half, TRAY_HOLE_Z0), (half, TRAY_HOLE_Z0), (half, z_roof),
-                       (0, TRAY_HOLE_Z1), (-half, z_roof)]).close()
-            .extrude(BACK_WALL + 1))
-    tray = tray.cut(hole)
 
-    inner = TRAY_WIDTH / 2 - ARM_THICKNESS - ARM_SLOT
-    for side in (1, -1):
-        y_slot = (inner, inner + ARM_SLOT) if side > 0 else (-inner - ARM_SLOT, -inner)
-        y_cut = (inner, TRAY_WIDTH / 2 + 1) if side > 0 else (-TRAY_WIDTH / 2 - 1, -inner)
-        tray = tray.cut(box(ARM_X0, ARM_X0 + ARM_CUT + ARM_LENGTH, *y_slot,
-                            -1, TRAY_HEIGHT + 1))
-        tray = tray.cut(box(ARM_X0, ARM_X0 + ARM_CUT, *y_cut, -1, TRAY_HEIGHT + 1))
-    return finish(tray)
+def detent_bump(side):
+    """Inward snap bump on one flap (side = +1 on +Z wall, -1 on -Z wall).
+
+    Built by lofting a base rectangle on the inner wall to a smaller top
+    rectangle inset on all four sides, with a 0.05 mm root pad embedded into
+    the wall so the union is clean without protruding past BUMP_Y1.
+    """
+    z_base = side * CAVITY_HALF_Z
+    bevel_x = BUMP_HEIGHT * BUMP_RAMP_SLOPE
+    cx = 0.5 * (BUMP_X0 + BUMP_X1)
+    cy = 0.5 * (BUMP_Y0 + BUMP_Y1)
+    w0, h0 = BUMP_X1 - BUMP_X0, BUMP_Y1 - BUMP_Y0
+    w1, h1 = w0 - 2 * bevel_x, h0 - 2 * BUMP_RAMP_Y
+    if side > 0:
+        frustum = (cq.Workplane("XY", origin=(cx, cy, z_base - BUMP_HEIGHT))
+                   .rect(w1, h1).workplane(offset=BUMP_HEIGHT).rect(w0, h0).loft())
+        pad = cq.Workplane("XY", origin=(cx, cy, z_base)).rect(w0, h0).extrude(0.05)
+    else:
+        frustum = (cq.Workplane("XY", origin=(cx, cy, z_base))
+                   .rect(w0, h0).workplane(offset=BUMP_HEIGHT).rect(w1, h1).loft())
+        pad = cq.Workplane("XY", origin=(cx, cy, z_base - 0.05)).rect(w0, h0).extrude(0.05)
+    return frustum.union(pad)
 
 
 def make_sleeve():
-    shell = yz_box(0, SLEEVE_LENGTH, OUTER_WIDTH / 2, OUTER_Z0, OUTER_Z1, OUTER_RADIUS)
-    tab = (cq.Workplane("XY", origin=(0, 0, MID_Z - TAB_THICKNESS / 2))
-           .center((SLEEVE_LENGTH - 1 + HOLE_X) / 2, 0)
-           .rect(HOLE_X - SLEEVE_LENGTH + 1, 2 * TAB_RADIUS).extrude(TAB_THICKNESS)
-           .union(cq.Workplane("XY", origin=(HOLE_X, 0, MID_Z - TAB_THICKNESS / 2))
-                  .circle(TAB_RADIUS).extrude(TAB_THICKNESS)))
-    sleeve = shell.union(tab)
+    sleeve = outer_blank()
 
-    cavity = box(-1, CAVITY_LENGTH, -CAVITY_WIDTH / 2, CAVITY_WIDTH / 2,
-                 CAVITY_Z0, CAVITY_Z1)
-    # 45 degree entry chamfer, from x = -c (oversize) to x = +c (cavity size).
-    c = ENTRY_CHAMFER
-    height = CAVITY_Z1 - CAVITY_Z0
-    chamfer = (cq.Workplane("YZ", origin=(-c, 0, (CAVITY_Z0 + CAVITY_Z1) / 2))
-               .rect(CAVITY_WIDTH + 4 * c, height + 4 * c)
-               .workplane(offset=2 * c).rect(CAVITY_WIDTH, height).loft())
-    sleeve = sleeve.cut(cavity).cut(chamfer)
-    if TOP_GROOVE > 0:
-        sleeve = sleeve.cut(box(-1, CAVITY_LENGTH, -CORD_CHANNEL / 2, CORD_CHANNEL / 2,
-                                CAVITY_Z1 - 0.1, CAVITY_Z1 + TOP_GROOVE))
-    # Cord hole from the cavity end into the strap hole.
-    sleeve = sleeve.cut(cq.Workplane("YZ", origin=(CAVITY_LENGTH - 0.1, 0, MID_Z))
-                        .slot2D(*SLEEVE_CORD_HOLE).extrude(HOLE_X - CAVITY_LENGTH + 0.1))
+    # Main slot cavity: bounded at the front by the USB-C tip sweep cylinder
+    # r = R_END_INNER, stepped inward to r = R_SHOULDER_SEAT below the USB-C
+    # plug so the plastic body shoulder stops before the USB-C tip touches the
+    # hood, bounded along the spine by y = Y_CAVITY_MIN, and open for
+    # x < X_SPINE_START so the key's rear corner swings between the ears.
+    plug_sweep = cylinder_z(R_END_INNER, -CAVITY_HALF_Z, CAVITY_HALF_Z).intersect(
+        box(-R_END_INNER - 1, R_END_INNER + 1, Y_SHOULDER_SEAT_TOP, HOOD_TOP_Y + 2,
+            -CAVITY_HALF_Z, CAVITY_HALF_Z))
+    body_sweep = cylinder_z(R_SHOULDER_SEAT, -CAVITY_HALF_Z, CAVITY_HALF_Z).intersect(
+        box(-R_SHOULDER_SEAT - 1, R_SHOULDER_SEAT + 1, Y_CAVITY_MIN, HOOD_TOP_Y + 2,
+            -CAVITY_HALF_Z, CAVITY_HALF_Z))
+    rear_escape = box(-EAR_RADIUS - 2, X_SPINE_START, Y_SPINE_OUTER - 1, HOOD_TOP_Y + 2,
+                      -CAVITY_HALF_Z, CAVITY_HALF_Z)
+    sleeve = sleeve.cut(plug_sweep).cut(body_sweep).cut(rear_escape)
+
+    # Touch-area relief on both inner faces so neither face ever touches the
+    # gold capacitive disc when closed or during the swing.
+    relief_half_z = CAVITY_HALF_Z + TOUCH_RELIEF
+    touch_pocket = cylinder_z(R_SHOULDER_SEAT, -relief_half_z, relief_half_z).intersect(
+        box(RELIEF_X0, RELIEF_X1, RELIEF_Y0, HOOD_TOP_Y + 2,
+            -relief_half_z, relief_half_z))
+    sleeve = sleeve.cut(touch_pocket)
+
+    # Shared keyring hole through both rear ears.
+    sleeve = sleeve.cut(teardrop_y(0.0, 0.0, STRAP_HOLE,
+                                   -OUTER_HALF_Z - 1, OUTER_HALF_Z + 1))
+
+    # Vertical open-top flex slot freeing the front edge of the two snap flaps.
+    sleeve = sleeve.cut(box(FLEX_SLOT_X0, FLEX_SLOT_X1,
+                            FLEX_SLOT_BOTTOM_Y, HOOD_TOP_Y + 2,
+                            -OUTER_HALF_Z - 1, OUTER_HALF_Z + 1))
+
     for side in (1, -1):
-        sleeve = sleeve.cut(trapezoid_prism(
-            BUMP_X, side * TRAY_WIDTH / 2, side, BUMP_BASE + 2 * GROOVE_CLEARANCE,
-            BUMP_TOP + 2 * GROOVE_CLEARANCE, BUMP_HEIGHT + GROOVE_EXTRA,
-            CAVITY_Z0, CAVITY_Z1))
-    sleeve = sleeve.cut(teardrop(HOLE_X, 0, STRAP_HOLE, MID_Z - TAB_THICKNESS / 2 - 1,
-                                 MID_Z + TAB_THICKNESS / 2 + 1))
+        sleeve = sleeve.union(detent_bump(side))
+
     return finish(sleeve)
 
 
 def key_dummy():
-    """Rounded box of the nominal key size, centred in the pocket."""
-    return finish(cq.Workplane("XY", origin=(FRONT_WALL + POCKET_LENGTH / 2, 0, FLOOR))
-                  .rect(KEY_LENGTH, KEY_WIDTH).extrude(KEY_THICKNESS)
-                  .edges("|Z").fillet(KEY_CORNER_RADIUS))
+    """Nominal YubiKey 5C NFC solid (body with keyring hole + USB-C plug)."""
+    body = (cq.Workplane("XY", origin=(KEY_BACK_X + BODY_LENGTH / 2, 0, -KEY_THICKNESS / 2))
+            .rect(BODY_LENGTH, KEY_WIDTH).extrude(KEY_THICKNESS)
+            .edges("|Z").fillet(KEY_CORNER_RADIUS))
+    plug = box(KEY_SHOULDER_X - 0.5, KEY_TIP_X,
+               -PLUG_WIDTH / 2, PLUG_WIDTH / 2,
+               -PLUG_THICKNESS / 2, PLUG_THICKNESS / 2)
+    hole = cylinder_z(KEY_HOLE_DIAMETER / 2, -KEY_THICKNESS, KEY_THICKNESS)
+    return finish(body.union(plug).cut(hole))
 
 
-def cord_segments():
-    """Boxes the cord occupies when the case is closed, in tray coordinates."""
-    key_top = FLOOR + KEY_THICKNESS
-    x_hole = KEY_BACK_X - KEY_HOLE_REACH
-    r = CORD / 2
-    hole_mid = TRAY_HOLE_Z0 + TRAY_HOLE_STRAIGHT / 2
-    return {
-        "over the key": box(x_hole, KEY_BACK_X, -r, r, key_top, key_top + CORD),
-        "under the key": box(x_hole, KEY_BACK_X, -r, r, FLOOR - CORD, FLOOR),
-        "around the key end": box(KEY_BACK_X, KEY_BACK_X + CORD, -r, r,
-                                  FLOOR - CORD, key_top + CORD),
-        "through the tray": box(POCKET_END + CORD_BAY - 0.5, TRAY_LENGTH + END_GAP,
-                                -CORD, CORD, hole_mid - r, hole_mid + r),
-        "through the sleeve": box(CAVITY_LENGTH - 0.5, HOLE_X, -CORD, CORD,
-                                  MID_Z - r, MID_Z + r),
-    }
+def touch_keepout_dummy():
+    """Cylinder protruding 0.35 mm proud of both key faces over the touch disc."""
+    half_z = KEY_THICKNESS / 2 + 0.35
+    return finish(cq.Workplane("XY", origin=(TOUCH_X, 0, -half_z))
+                  .circle(TOUCH_DIAMETER / 2).extrude(2 * half_z))
 
 
 def finish(workplane):
@@ -285,43 +282,59 @@ def finish(workplane):
 
 
 def print_sleeve(sleeve):
-    """Open end down: model +X becomes +Z."""
-    return sleeve.rotate((0, 0, 0), (0, 1, 0), -90)
+    """Spine (-Y) on the bed (z = 0), open side (+Y) pointing up (+Z)."""
+    rotated = sleeve.rotate((0, 0, 0), (1, 0, 0), 90)
+    return rotated.translate((0, 0, -Y_SPINE_OUTER))
 
 
-def check_fit(sleeve, tray):
-    closed = sleeve.intersect(tray).Volume()
+def check_fit(sleeve):
+    key = key_dummy()
+    touch = touch_keepout_dummy()
+
+    closed = sleeve.intersect(key).Volume()
     if closed > 1e-6:
-        raise ValueError(f"Sleeve and tray overlap by {closed:.4f} mm^3 when closed")
-    key = tray.intersect(key_dummy()).Volume()
-    if key > 1e-6:
-        raise ValueError(f"The key dummy overlaps the tray by {key:.4f} mm^3")
-    # Tray pulled out until the bumps sit halfway between groove and open end.
-    sliding = sleeve.intersect(tray.translate((-BUMP_X / 2, 0, 0)))
-    box_ = sliding.BoundingBox()
-    reach = max(box_.ymax, -box_.ymin) - CAVITY_WIDTH / 2
-    if abs(reach - SLIDE_INTERFERENCE) > 1e-3:
-        raise ValueError(f"Sliding interference {reach:.3f} mm, expected "
+        raise ValueError(f"Sleeve and key overlap by {closed:.4f} mm^3 when closed")
+
+    # Verify the shoulder seat catches the body before the USB-C plug hits the hood
+    # if the key is pushed +X by END_CLEARANCE.
+    pushed = sleeve.intersect(key.translate((END_CLEARANCE, 0, 0)))
+    if pushed.Volume() <= 1e-4 or pushed.BoundingBox().xmax > KEY_SHOULDER_X + 1.0:
+        raise ValueError("The shoulder seat does not arrest +X push before the USB-C plug")
+
+    # Sweep the key from 0 to 135 degrees around the shared keyring hole.
+    # Overlap may occur ONLY inside the detent bump envelope while passing the
+    # gate, and the gold touch keep-out must have zero overlap at every angle.
+    bump_zone = box(BUMP_X0 - 0.2, BUMP_X1 + 0.2, BUMP_Y0 - 0.2, BUMP_Y1 + 0.2,
+                    -CAVITY_HALF_Z - 0.1, CAVITY_HALF_Z + 0.1).val()
+    peak_reach = 0.0
+    for deg in list(range(0, 45, 2)) + list(range(45, 136, 5)):
+        turned_key = key.rotate((0, 0, 0), (0, 0, 1), deg)
+        turned_touch = touch.rotate((0, 0, 0), (0, 0, 1), deg)
+
+        touch_hit = sleeve.intersect(turned_touch).Volume()
+        if touch_hit > 1e-6:
+            raise ValueError(f"Gold touch keep-out hits the sleeve at {deg} deg "
+                             f"({touch_hit:.4f} mm^3)")
+
+        hit = sleeve.intersect(turned_key)
+        vol = hit.Volume()
+        if vol <= 1e-6:
+            continue
+        outside_bumps = hit.cut(bump_zone).Volume()
+        if outside_bumps > 1e-5:
+            raise ValueError(f"Sleeve hits the key outside the detent bumps at {deg} deg "
+                             f"({outside_bumps:.4f} mm^3)")
+        if deg >= 40:
+            raise ValueError(f"Key has not cleared the detent by {deg} deg ({vol:.4f} mm^3)")
+        for solid in hit.Solids():
+            peak_reach = max(peak_reach, solid.BoundingBox().zlen)
+
+    if abs(peak_reach - SLIDE_INTERFERENCE) > 0.02:
+        raise ValueError(f"Detent pinch {peak_reach:.3f} mm per side, expected "
                          f"{SLIDE_INTERFERENCE:.3f} mm")
-    segments = cord_segments()
-    for name, segment in segments.items():
-        solid = segment.val()
-        for part_name, part in (("tray", tray), ("sleeve", sleeve)):
-            if name == "through the sleeve" and part_name == "tray":
-                continue
-            overlap = part.intersect(solid).Volume()
-            if overlap > 1e-6:
-                raise ValueError(f"The cord {name} overlaps the {part_name} "
-                                 f"by {overlap:.4f} mm^3")
-    # The strand over the key moves with the tray.
-    for shift in (-10.0, -25.0, -40.0):
-        moved = segments["over the key"].val().translate(cq.Vector(shift, 0, 0))
-        overlap = sleeve.intersect(moved).Volume()
-        if overlap > 1e-6:
-            raise ValueError(f"The cord over the key hits the sleeve with the tray "
-                             f"out {-shift:.0f} mm")
-    print(f"fit: closed 0 mm^3, key 0 mm^3, cord 0 mm^3, "
-          f"sliding {reach:.2f} mm per side")
+
+    print(f"fit: closed 0 mm^3, touch 0 mm^3 (0-135 deg), "
+          f"detent {peak_reach:.2f} mm per side")
 
 
 def overhangs(shape, limit_deg=45.0, tolerance=0.05):
@@ -341,12 +354,10 @@ def overhangs(shape, limit_deg=45.0, tolerance=0.05):
     return areas
 
 
-def check_printable(name, shape, bridge_z=None):
-    """Only the flat bridge over the cavity end may face down."""
+def check_printable(name, shape):
+    """No downward-facing overhangs or bridges anywhere above the bed."""
     for level, area in overhangs(shape).items():
-        if bridge_z is not None and abs(level - bridge_z) < 0.01:
-            continue
-        if area > 1.0:
+        if area > 0.5:
             raise ValueError(f"{name}: {area:.1f} mm^2 at z = {level} needs support")
 
 
@@ -361,12 +372,9 @@ def report(name, shape):
 if __name__ == "__main__":
     check_parameters()
     sleeve = make_sleeve()
-    tray = make_tray()
-    check_fit(sleeve, tray)
+    check_fit(sleeve)
     printed = print_sleeve(sleeve)
-    check_printable("sleeve.stl", printed, bridge_z=CAVITY_LENGTH)
-    check_printable("tray.stl", tray)
-    for name, part in (("sleeve.stl", printed), ("tray.stl", tray)):
-        report(name, part)
-        cq.exporters.export(part, str(DIRECTORY / name),
-                            tolerance=0.05, angularTolerance=0.2)
+    check_printable("sleeve.stl", printed)
+    report("sleeve.stl", printed)
+    cq.exporters.export(printed, str(DIRECTORY / "sleeve.stl"),
+                        tolerance=0.05, angularTolerance=0.2)
