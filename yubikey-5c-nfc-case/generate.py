@@ -54,16 +54,16 @@ END_WALL = 1.65           # closed +X wall around the USB-C tip
 EAR_RADIUS = 6.00         # rounded rear ear around the shared keyring hole
 STRAP_HOLE = 4.20         # teardrop hole (point toward +Y, up when printed)
 REAR_SLOPE_DEG = 43.0     # rear nose slope to the bed (< 45 deg overhang limit)
-THUMB_CUTOUT_Y = 6.00     # +Y rim height at the thumb push cutout
+THUMB_CUTOUT_Y = 7.00     # +Y rim height at the thumb push cutout
 THUMB_CUTOUT_END = 17.5   # X where the +Y rim begins ramping up to the flap
-HOOD_TOP_Y = 11.20        # +Y rim height over the detent flap and USB-C hood
+HOOD_TOP_Y = 11.30        # +Y rim height over the detent flap and USB-C hood
 TOP_CORNER_RADIUS = 2.0   # rounding of the top-front (+X, +Y) outer corner
 OUTER_CHAMFER = 0.45      # perimeter chamfer on the +/-Z outer faces
 
 # Snap detent flaps (at the +Y front rim, flexing in +/-Z along continuous X perimeters)
 FLEX_SLOT_WIDTH = 0.80    # vertical slot freeing the front edge of the flaps
 FLEX_SLOT_BOTTOM_Y = -2.0 # bottom of the vertical flex slot
-SLIDE_INTERFERENCE = 0.30 # per-side Z pinch while the key swings through the gate
+SLIDE_INTERFERENCE = 0.40 # per-side Z pinch while the key swings through the gate
 BUMP_CLEARANCE_Y = 0.05   # extra Y gap between the closed key and the bump foot
 BUMP_TOP_MARGIN_Y = 0.10  # flat rim land left above the bump top ramp
 BUMP_RAMP_SLOPE = 1.12    # dy / dz of the bump ramps (> 1 keeps overhangs < 45 deg)
