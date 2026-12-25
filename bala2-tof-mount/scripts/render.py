@@ -8,9 +8,10 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
 from build import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, layout, parameter, scene,
-                   tilt_points, triangles, window)
+                   servo_cable_route, tilt_points, triangles, window)
 
 BG = "#f3f5f7"
+GROVE, SERVO_CABLE = "#c0392b", "#e67e22"
 COLORS = {"printed": "#527387", "servos": "#3d3d44", "sensors": "#d6a557", "robot": "#b9c0c7"}
 SCENE = ("robot", "printed", "servos", "sensors")
 
@@ -53,8 +54,8 @@ def draw_3d(ax, items, elev, azim, title, zoom=1.0, lines=()):
                                          linewidth=0, antialiased=False))
     p = np.concatenate(tris).reshape(-1, 3)
     low, high = p.min(axis=0) - 2, p.max(axis=0) + 2
-    for line in lines:
-        ax.plot(line[:, 0], line[:, 1], line[:, 2], color="#c0392b", lw=2.2)
+    for line, color in lines:
+        ax.plot(line[:, 0], line[:, 1], line[:, 2], color=color, lw=2.2)
     ax.set(xlim=(low[0], high[0]), ylim=(low[1], high[1]), zlim=(low[2], high[2]))
     ax.set_box_aspect(high - low, zoom=zoom)
     ax.set_proj_type("ortho")
@@ -87,7 +88,9 @@ def side_view(ax, tilt, lay):
             end = start + far * direction
             ax.plot([start[1], end[1]], [start[2], end[2]], color="#b5852f", lw=.8)
     cable = cable_path(lay, tilt)
-    ax.plot(cable[:, 1], cable[:, 2], color="#c0392b", lw=1.6)
+    ax.plot(cable[:, 1], cable[:, 2], color=GROVE, lw=1.6)
+    servo_cable = servo_cable_route(lay, 1)
+    ax.plot(servo_cable[:, 1], servo_cable[:, 2], color=SERVO_CABLE, lw=1.6)
     ax.axhline(0, color="#596673", lw=1)
     ax.set_xlim(-170, 170)
     ax.set_ylim(-5, 110)
@@ -110,7 +113,8 @@ def main():
     front = [(t[t[:, :, 1].min(axis=1) > 20], None) for t, _ in items[1:]]
     front = [(t, shaded(t, COLORS[n])) for (t, _), n in zip(front, SCENE[1:])]
     draw_3d(fig.add_subplot(grid[0, 1], projection="3d"), front, 25, -40,
-            "FRONT UNIT FROM BEHIND-RIGHT (RED: GROVE CABLE)", 1.0, [cable_path(lay, 0)])
+            "FRONT UNIT FROM BEHIND-RIGHT (CABLES: RED GROVE, ORANGE SERVO)", 1.0,
+            [(cable_path(lay, 0), GROVE), (servo_cable_route(lay, 1), SERVO_CABLE)])
     for index, tilt in enumerate(sorted(TILTS, reverse=True)):
         side_view(fig.add_subplot(grid[1 + index // 2, index % 2]), tilt, lay)
     ax = fig.add_subplot(grid[2, 1])
@@ -127,6 +131,7 @@ def main():
         "Blue: printed parts.  Dark: servo and clamp envelope (official drawing).",
         "Gold: sensor and Grove plug (plug estimated).  Gray: BALA2 Fire estimated from photos.",
         "Red: Grove cable, tied on the tilt axis. Route from the arm face to the port: not designed.",
+        "Orange: assumed servo cable route from the exit (scaled from the drawing) to the fin root.",
     ]
     ax.text(0, .9, "\n".join(lines), fontsize=11, va="top", color="#2f3b45", linespacing=1.8)
     fig.subplots_adjust(left=.04, right=.98, top=.93, bottom=.03, wspace=.08, hspace=.18)

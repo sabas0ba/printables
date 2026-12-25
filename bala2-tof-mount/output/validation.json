@@ -11,7 +11,7 @@
     "triangles": 3720,
     "watertight": true,
     "components": 1,
-    "sha256": "e0a79e56b7ad866e10db60d172484936ecbe19c4eb4e6e011b420357d82ff3de"
+    "sha256": "b65ee82df4656925d736e16d895c37d7286a086a3812e6a855aeb04db6ae257c"
   },
   "sensor_arm": {
     "quantity": 2,
@@ -25,7 +25,7 @@
     "triangles": 3108,
     "watertight": true,
     "components": 1,
-    "sha256": "51ee9b52d3cbf0044b8ecc1af53dd7b40e215159490b7c5736a995de60f64bef"
+    "sha256": "1a43ebcbbd11ed8a520583c8fdde681a73db44d056393f04f5461c24927f9bac"
   },
   "coupon": {
     "quantity": 0,
@@ -39,7 +39,7 @@
     "triangles": 2236,
     "watertight": true,
     "components": 1,
-    "sha256": "8786a84d0fe796870087316e53294de20ac03b8da565e194b8d7450576832255"
+    "sha256": "2651146a8ad5242149ac52bbc03ec85d2c532c4eba1c942a8324ccd08ce3bd94"
   },
   "assembly_checks": {
     "layout_mm": {
@@ -63,6 +63,16 @@
       "down_limited_by": "servo_pos-1",
       "margin_mm": 1.0
     },
+    "servo_cable_route": {
+      "servo_pos+1": {
+        "moving_clearance_mm": 8.31,
+        "robot_wheel_clearance_mm": 13.05
+      },
+      "servo_pos-1": {
+        "moving_clearance_mm": 8.7,
+        "robot_wheel_clearance_mm": 13.05
+      }
+    },
     "tilts": {
       "-30": {
         "min_clearance_mm": 2.33,
@@ -76,18 +86,18 @@
         "nearest": "robot_arm",
         "view_obstruction_points": 0,
         "floor_in_view_from_face_mm": 152.5,
-        "body_tilt_to_ground_deg": 17.3
+        "body_tilt_to_ground_deg": 14.9
       },
       "30": {
         "min_clearance_mm": 2.33,
         "nearest": "servo_pos+1",
         "view_obstruction_points": 0,
         "floor_in_view_from_face_mm": null,
-        "body_tilt_to_ground_deg": 17.3
+        "body_tilt_to_ground_deg": 14.9
       }
     },
-    "forward_tilt_to_ground_deg": 17.3,
-    "backward_tilt_to_ground_deg": 17.3,
+    "forward_tilt_to_ground_deg": 14.9,
+    "backward_tilt_to_ground_deg": 14.9,
     "mass_g": {
       "bracket_print_estimate": 6.8,
       "sensor_arm_print_estimate": 9.8,

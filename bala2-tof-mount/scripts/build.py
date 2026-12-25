@@ -41,6 +41,11 @@ def parameter(name):
     return float(re.search(rf"^{name}\s*=\s*([-\d.]+)", text, re.M)[1])
 
 
+def vector(name):
+    text = SOURCE.read_text()
+    return json.loads(re.search(rf"^{name}\s*=\s*(\[[^\]]*\])", text, re.M)[1])
+
+
 def layout():
     """bracket の生成ログに出した LAYOUT 行の値。"""
     line = re.search(r"LAYOUT (.*)\"", (WORK / "bracket.log").read_text())[1]
@@ -200,11 +205,15 @@ def obstacles(lay, pos):
     clamp_back = arm_face + parameter("br_t")
     zc = lay["axis_z"] + pos * (half - parameter("shaft_end"))
     body, arm_w = parameter("body_half"), parameter("arm_half_w")
+    cable_y = vector("sv_cable_y")
+    cable_z = lay["sv_cable_zp" if pos > 0 else "sv_cable_zn"]
     return {
         "bracket": ([lay["br_x"][0], arm_face, lay["br_z"][0]],
                     [lay["br_x"][1], clamp_back, lay["br_z"][1]]),
         "servo": ([lay["wheel_in_x"], clamp_back, zc - half],
                   [parameter("clamp_x0"), clamp_back + parameter("clamp_depth"), zc + half]),
+        "servo_cable": ([lay["sv_cable_x"][0], clamp_back + cable_y[0], cable_z[0]],
+                        [lay["sv_cable_x"][1], clamp_back + cable_y[1], cable_z[1]]),
         "cable_fin": ([lay["br_x"][1], arm_face, lay["fin_z"][0]],
                       [lay["fin_x"][1], lay["fin_y"][1], lay["fin_z"][1]]),
         "robot_body": ([-body, -body, parameter("base_z")], [body, body, parameter("top_z")]),
@@ -229,7 +238,7 @@ def worst(points, lay):
     items = {}
     for pos in SERVO_POSITIONS:
         for name, value in clearance(points, lay, pos).items():
-            key = f"servo_pos{pos:+d}" if name == "servo" else name
+            key = f"{name}_pos{pos:+d}" if name in ("servo", "servo_cable") else name
             items[key] = min(value, items.get(key, value))
     name = min(items, key=items.get)
     return items[name], name
@@ -247,6 +256,41 @@ def sweep(moving, lay):
             angle += SWEEP_STEP
         result[f"{key}_deg"] = angle
         result[f"{key}_limited_by"] = name if angle < 90 else None
+    return result
+
+
+def servo_cable_route(lay, pos, step=0.5):
+    """前側のサーボケーブルの想定経路の点列: 出口の先端から +x へ出し、フィン根元の結束位置まで。"""
+    clamp_back = parameter("arm_face_y") + parameter("br_t")
+    cable_y = vector("sv_cable_y")
+    cable_z = lay["sv_cable_zp" if pos > 0 else "sv_cable_zn"]
+    x0, y0 = sum(lay["sv_cable_x"]) / 2, clamp_back + sum(cable_y) / 2
+    z0 = cable_z[0] if pos > 0 else cable_z[1]
+    x1 = lay["fin_x"][1] + parameter("cable_r")
+    corners = np.array([[x0, y0, z0], [x1, y0, z0],
+                        [x1, parameter("arm_face_y") + parameter("br_t") / 2, lay["axis_z"]]])
+    points = []
+    for a, b in zip(corners[:-1], corners[1:]):
+        n = max(int(np.linalg.norm(b - a) / step), 1)
+        points.append(a + (b - a) * np.linspace(0, 1, n, endpoint=False)[:, None])
+    return np.concatenate(points + [corners[-1:]])
+
+
+def servo_cable_report(moving, lay, limits):
+    """想定経路と、首振り範囲内の可動部・BALA2 の車輪との最小距離 (ケーブルの半厚を引いた値)。"""
+    half = parameter("sv_cable_t") / 2
+    angles = np.arange(-limits["down_deg"], limits["up_deg"] + 1e-9, 1.5)
+    result = {}
+    for pos in SERVO_POSITIONS:
+        route = servo_cable_route(lay, pos)
+        gap = min(float(np.sqrt(((tilt_points(moving, a, lay)[:, None, :] - route[None]) ** 2)
+                                .sum(axis=2)).min()) for a in angles)
+        on_wheel = (route[:, 0] > parameter("wheel_x_in")) & (route[:, 0] < parameter("wheel_x_out"))
+        wheel = float(np.hypot(route[on_wheel, 1], route[on_wheel, 2] - parameter("wheel_r")).min()
+                      - parameter("wheel_r")) if on_wheel.any() else None
+        result[f"servo_pos{pos:+d}"] = {"moving_clearance_mm": round(gap - half, 2),
+                                        "robot_wheel_clearance_mm":
+                                            None if wheel is None else round(wheel - half, 2)}
     return result
 
 
@@ -309,6 +353,7 @@ def assembly_report():
         }
     upright = np.concatenate([surface_points(scene(n, 0)) for n in ("printed", "sensors", "servos")])
     sensor0 = scene("sensors", 0)
+    limits = sweep(moving, lay)
     m_bracket = print_mass(triangles(OUT / "bracket.stl"))
     m_arm = print_mass(triangles(OUT / "sensor_arm.stl"))
     unit = m_bracket + m_arm + SENSOR_MASS + SERVO_MASS
@@ -320,7 +365,8 @@ def assembly_report():
                       "overall_width": round(float(upright[:, 0].max() - upright[:, 0].min()), 1)},
         "interference": {"bracket_servo": False, "sensor_arm_sensor": False,
                          "parts_robot": False, "moving_parts": False},
-        "tilt_range": {**sweep(moving, lay), "margin_mm": SWEEP_MARGIN},
+        "tilt_range": {**limits, "margin_mm": SWEEP_MARGIN},
+        "servo_cable_route": servo_cable_report(moving, lay, limits),
         "tilts": tilts,
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),
@@ -356,6 +402,9 @@ def main():
         assert item["view_obstruction_points"] == 0, (tilt, item)
     limits = assembly["tilt_range"]
     assert min(limits["up_deg"], limits["down_deg"]) >= MIN_SWEEP, limits
+    for pos, item in assembly["servo_cable_route"].items():
+        assert item["moving_clearance_mm"] >= SWEEP_MARGIN, (pos, item)
+        assert item["robot_wheel_clearance_mm"] is None or item["robot_wheel_clearance_mm"] > 0, (pos, item)
     report["assembly_checks"] = assembly
     (OUT / "validation.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(assembly, indent=2, ensure_ascii=False))

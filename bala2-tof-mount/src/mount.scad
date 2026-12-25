@@ -53,6 +53,11 @@ shaft_back    = 8.48;   // 金具背面からサーボ軸まで
 shaft_end     = 14.62;  // 金具端 (長さ方向) からサーボ軸まで
 sv_wheel_d    = 24;     // サーボホイール外径
 sv_wheel_hole_r = 8;    // ホイールの Ø5 穴 4 個の中心半径
+// サーボケーブルの出口 (寸法図の縮尺読みに余裕を足した占有域)。軸側の金具端から長さ方向に出る。
+sv_cable_h    = 4.3;    // 金具底面からケーブル中心まで
+sv_cable_t    = 4;      // 金具の高さ方向の厚み
+sv_cable_y    = [5, 11.5];  // 金具背面からの範囲
+sv_cable_len  = 10;     // 金具端から先 (直線部と曲げの余裕)
 
 // ---- Unit ToF U010 (VL53L0X): 公式仕様と公式 STL ----
 s_len    = 32;        // 長辺 (Grove 端からの方向)
@@ -118,6 +123,10 @@ hub_x1 = wheel_out_x;
 hub_x0 = wheel_out_x - hub_t;
 boss_x = [s_hole_x - pin_d / 2 - wall, s_hole_x + pin_d / 2 + wall];
 br_x   = [clamp_hole_x - pin_d / 2 - wall, arm_hole_x + pin_d / 2 + wall];
+sv_cable_x = [clamp_x0 - sv_cable_h - sv_cable_t / 2, clamp_x0 - sv_cable_h + sv_cable_t / 2];
+// 軸側の金具端と、そこからケーブルが出る先の端 (z)。
+function sv_cable_z(pos) = let(end = clamp_zc(pos) - pos * clamp_len / 2)
+    pos > 0 ? [end - sv_cable_len, end] : [end, end + sv_cable_len];
 plate_x = [hub_x0, fin_x[1]];
 br_z   = [clamp_zc(-1) - clamp_hole_p / 2 - pin_d / 2 - wall,
           clamp_zc(1) + clamp_hole_p / 2 + pin_d / 2 + wall];
@@ -126,7 +135,8 @@ echo(str("LAYOUT axis_y=", axis_y, " axis_z=", axis_z, " wheel_out_x=", wheel_ou
          " wheel_in_x=", wheel_in_x, " clamp_hole_x=", clamp_hole_x, " hub_x0=", hub_x0,
          " sensor_back_y=", axis_y + sensor_back, " br_x=", br_x, " br_z=", br_z,
          " fin_x=", fin_x, " fin_y=", [arm_face_y, axis_y + fin_tip],
-         " fin_z=", [axis_z - fin_h / 2, axis_z + fin_h / 2]));
+         " fin_z=", [axis_z - fin_h / 2, axis_z + fin_h / 2],
+         " sv_cable_x=", sv_cable_x, " sv_cable_zp=", sv_cable_z(1), " sv_cable_zn=", sv_cable_z(-1)));
 
 module teardrop2d(d, cut = 1.15) {
     r = d / 2;
@@ -253,10 +263,13 @@ module sensor(inset = 0) {
         cube([plug_len + eps - inset, plug_t - 2 * inset, plug_h - 2 * inset]);
 }
 
-// 金具とサーボ本体の占有域 (公式寸法図の外形を包む直方体。ホイール裏面まで含む)。
+// 金具とサーボ本体の占有域 (公式寸法図の外形を包む直方体。ホイール裏面まで含む) と、
+// サーボケーブルの出口。
 module servo_body(pos, inset = 0) {
     translate([wheel_in_x + inset, clamp_back_y + inset, clamp_zc(pos) - clamp_len / 2 + inset])
         cube([clamp_x0 - wheel_in_x - 2 * inset, clamp_depth - 2 * inset, clamp_len - 2 * inset]);
+    translate([sv_cable_x[0] + inset, clamp_back_y + sv_cable_y[0] + inset, sv_cable_z(pos)[0] + inset])
+        cube([sv_cable_t - 2 * inset, sv_cable_y[1] - sv_cable_y[0] - 2 * inset, sv_cable_len - 2 * inset]);
 }
 
 module servo_wheel(inset = 0) {
