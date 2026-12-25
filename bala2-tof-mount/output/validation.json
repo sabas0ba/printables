@@ -3,29 +3,29 @@
     "quantity": 2,
     "print_z_shift_mm": -28.5,
     "size_mm": [
-      19.37,
+      32.92,
       52.46,
-      8.0
+      20.48
     ],
-    "solid_volume_cm3": 7.0,
-    "triangles": 3624,
+    "solid_volume_cm3": 8.681,
+    "triangles": 3720,
     "watertight": true,
     "components": 1,
-    "sha256": "424b06b828d45f756718fd8a8cf1be273562f5ff273c9bd83f465cde61cb5dc9"
+    "sha256": "e0a79e56b7ad866e10db60d172484936ecbe19c4eb4e6e011b420357d82ff3de"
   },
   "sensor_arm": {
     "quantity": 2,
-    "print_z_shift_mm": 66.98,
+    "print_z_shift_mm": 71.98,
     "size_mm": [
-      56.0,
+      60.26,
       26.0,
-      35.0
+      40.0
     ],
-    "solid_volume_cm3": 9.461,
-    "triangles": 3072,
+    "solid_volume_cm3": 11.452,
+    "triangles": 3108,
     "watertight": true,
     "components": 1,
-    "sha256": "0f8dc0304d9dc6a4b3a51b78d0e08a2c79063191af4df752814065e10159f1a1"
+    "sha256": "51ee9b52d3cbf0044b8ecc1af53dd7b40e215159490b7c5736a995de60f64bef"
   },
   "coupon": {
     "quantity": 0,
@@ -39,15 +39,16 @@
     "triangles": 2236,
     "watertight": true,
     "components": 1,
-    "sha256": "44e2bf2a919b152e4c5967e95960c98ed342fbd624d9a5083325cdcb564ecf26"
+    "sha256": "8786a84d0fe796870087316e53294de20ac03b8da565e194b8d7450576832255"
   },
   "assembly_checks": {
     "layout_mm": {
       "tilt_axis_y": 44.98,
       "tilt_axis_z": 36.6,
-      "sensor_back_y": 66.98,
-      "front_y": 82.18,
-      "overall_width": 56.0
+      "cable_x": 36.0,
+      "sensor_back_y": 71.98,
+      "front_y": 79.98,
+      "overall_width": 60.3
     },
     "interference": {
       "bracket_servo": false,
@@ -64,35 +65,35 @@
     },
     "tilts": {
       "-30": {
-        "min_clearance_mm": 2.0,
-        "nearest": "servo_wheel",
-        "beam_obstruction_points": 0,
-        "floor_in_beam_from_face_mm": 6.4,
-        "body_tilt_to_ground_deg": 8.8
+        "min_clearance_mm": 2.33,
+        "nearest": "servo_pos-1",
+        "view_obstruction_points": 0,
+        "floor_in_view_from_face_mm": 18.2,
+        "body_tilt_to_ground_deg": 7.4
       },
       "0": {
-        "min_clearance_mm": 2.0,
-        "nearest": "servo_wheel",
-        "beam_obstruction_points": 0,
-        "floor_in_beam_from_face_mm": 49.5,
+        "min_clearance_mm": 3.48,
+        "nearest": "robot_arm",
+        "view_obstruction_points": 0,
+        "floor_in_view_from_face_mm": 152.5,
         "body_tilt_to_ground_deg": 17.3
       },
       "30": {
-        "min_clearance_mm": 2.0,
-        "nearest": "servo_wheel",
-        "beam_obstruction_points": 0,
-        "floor_in_beam_from_face_mm": null,
+        "min_clearance_mm": 2.33,
+        "nearest": "servo_pos+1",
+        "view_obstruction_points": 0,
+        "floor_in_view_from_face_mm": null,
         "body_tilt_to_ground_deg": 17.3
       }
     },
     "forward_tilt_to_ground_deg": 17.3,
     "backward_tilt_to_ground_deg": 17.3,
     "mass_g": {
-      "bracket_print_estimate": 5.4,
-      "sensor_arm_print_estimate": 8.1,
-      "sensor": 12.2,
+      "bracket_print_estimate": 6.8,
+      "sensor_arm_print_estimate": 9.8,
+      "sensor": 4.1,
       "servo": 9.0,
-      "per_unit_without_clamp_wheel_pins": 34.7,
+      "per_unit_without_clamp_wheel_pins": 29.7,
       "robot": 161.0
     }
   }

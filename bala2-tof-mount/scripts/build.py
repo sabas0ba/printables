@@ -25,10 +25,11 @@ CHECKS += [(name, tilt, pos) for name in ("check_robot", "check_moving")
            for tilt in TILTS for pos in SERVO_POSITIONS]
 
 PLA_DENSITY = 1.24      # g/cm3
-SENSOR_MASS = 12.2      # g, Unit Ultrasonic 1 個 (公式仕様)
+SENSOR_MASS = 4.1       # g, Unit ToF 1 個 (公式仕様)
 SERVO_MASS = 9.0        # g, サーボ 1 個 (公式仕様)
 ROBOT_MASS = 161.0      # g, BALA2 Fire (公式仕様)
-BEAM_HALF_ANGLE = 30.0  # deg, 公式仕様のビーム角 60°
+BEAM_HALF_ANGLE = 12.5  # deg, 公式仕様の視野角 25°
+WINDOW_RADIUS = 2.8     # mm, 受光窓 (2.9 x 4.9) を包む円の半径
 ARM_TOP_Z = 48.0        # mm, mount.scad の arm_z の上端
 SWEEP_MARGIN = 1.0      # mm, 首振り範囲を決める最小隙間
 SWEEP_STEP = 0.5        # deg
@@ -204,6 +205,8 @@ def obstacles(lay, pos):
                     [lay["br_x"][1], clamp_back, lay["br_z"][1]]),
         "servo": ([lay["wheel_in_x"], clamp_back, zc - half],
                   [parameter("clamp_x0"), clamp_back + parameter("clamp_depth"), zc + half]),
+        "cable_fin": ([lay["br_x"][1], arm_face, lay["fin_z"][0]],
+                      [lay["fin_x"][1], lay["fin_y"][1], lay["fin_z"][1]]),
         "robot_body": ([-body, -body, parameter("base_z")], [body, body, parameter("top_z")]),
         "robot_arm": ([-arm_w, body, 24.0], [arm_w, arm_face, ARM_TOP_Z]),
     }
@@ -247,33 +250,30 @@ def sweep(moving, lay):
     return result
 
 
-def transducers(lay, deg):
-    """前側の各送受波器の前面中心と向き (床基準の座標)。"""
-    s_len, front = parameter("s_len"), lay["sensor_back_y"] + parameter("s_total")
+def window(lay, deg):
+    """前側の受光窓の中心と向き (床基準の座標)。窓は x = 0、短辺方向の中央にある。"""
+    front = lay["sensor_back_y"] + parameter("s_thk")
     t = np.radians(deg)
     normal = np.array([0.0, np.cos(t), np.sin(t)])
-    return [(tilt_points(np.array([[s_len / 2 - lx, front, lay["axis_z"]]]), deg, lay)[0], normal)
-            for lx in (9.85, 31.85)]
+    return tilt_points(np.array([[0.0, front, lay["axis_z"]]]), deg, lay)[0], normal
 
 
-def in_cones(points, lay, deg, radius=8.0):
-    """送受波器の 60° ビームの円錐 (開口径を含む) に入る点の数。"""
+def in_cones(points, lay, deg, radius=WINDOW_RADIUS):
+    """受光窓の視野 25° の円錐 (窓の大きさを含む) に入る点の数。"""
     tan = np.tan(np.radians(BEAM_HALF_ANGLE))
-    hits = 0
-    for center, normal in transducers(lay, deg):
-        rel = points - (center - normal * (radius / tan))
-        axial = rel @ normal
-        radial = np.linalg.norm(rel - axial[:, None] * normal, axis=1)
-        hits += int(((axial > radius / tan + 0.05) & (radial < axial * tan - 0.05)).sum())
-    return hits
+    center, normal = window(lay, deg)
+    rel = points - (center - normal * (radius / tan))
+    axial = rel @ normal
+    radial = np.linalg.norm(rel - axial[:, None] * normal, axis=1)
+    return int(((axial > radius / tan + 0.05) & (radial < axial * tan - 0.05)).sum())
 
 
-def floor_reach(lay, deg, radius=8.0):
-    """送受波器の前面から、ビームの下端が床に届くまでの水平距離 (mm)。届かなければ None。"""
+def floor_reach(lay, deg, radius=WINDOW_RADIUS):
+    """受光窓の前面から、視野の下端が床に届くまでの水平距離 (mm)。届かなければ None。"""
     lower = np.radians(deg - BEAM_HALF_ANGLE)
     if lower >= 0:
         return None
-    center, _ = transducers(lay, deg)[0]
+    center, _ = window(lay, deg)
     edge_z = center[2] - radius * np.cos(np.radians(deg))
     return round(float(edge_z / np.tan(-lower)), 1)
 
@@ -302,9 +302,9 @@ def assembly_report():
         unit = np.concatenate([surface_points(scene(n, tilt)) for n in ("printed", "sensors", "servos")])
         tilts[str(tilt)] = {
             "min_clearance_mm": round(gap, 2), "nearest": name,
-            "beam_obstruction_points": in_cones(others, lay, tilt)
+            "view_obstruction_points": in_cones(others, lay, tilt)
                                        + in_cones(sensors[sensors[:, 1] < 0], lay, tilt),
-            "floor_in_beam_from_face_mm": floor_reach(lay, tilt),
+            "floor_in_view_from_face_mm": floor_reach(lay, tilt),
             "body_tilt_to_ground_deg": first_contact_tilt(unit, 1),
         }
     upright = np.concatenate([surface_points(scene(n, 0)) for n in ("printed", "sensors", "servos")])
@@ -314,6 +314,7 @@ def assembly_report():
     unit = m_bracket + m_arm + SENSOR_MASS + SERVO_MASS
     return {
         "layout_mm": {"tilt_axis_y": lay["axis_y"], "tilt_axis_z": lay["axis_z"],
+                      "cable_x": lay["fin_x"][1] + parameter("cable_r"),
                       "sensor_back_y": lay["sensor_back_y"],
                       "front_y": round(float(sensor0[:, :, 1].max()), 2),
                       "overall_width": round(float(upright[:, 0].max() - upright[:, 0].min()), 1)},
@@ -352,7 +353,7 @@ def main():
         print(f"Passed: {name} tilt={tilt} servo_pos={pos}", flush=True)
     assembly = assembly_report()
     for tilt, item in assembly["tilts"].items():
-        assert item["beam_obstruction_points"] == 0, (tilt, item)
+        assert item["view_obstruction_points"] == 0, (tilt, item)
     limits = assembly["tilt_range"]
     assert min(limits["up_deg"], limits["down_deg"]) >= MIN_SWEEP, limits
     report["assembly_checks"] = assembly

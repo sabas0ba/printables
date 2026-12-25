@@ -17,8 +17,8 @@ def main():
     checks = report["assembly_checks"]
     if any(checks["interference"].values()):
         raise SystemExit("記録上の干渉がある")
-    if any(item["beam_obstruction_points"] for item in checks["tilts"].values()):
-        raise SystemExit("記録上のビーム遮蔽がある")
+    if any(item["view_obstruction_points"] for item in checks["tilts"].values()):
+        raise SystemExit("記録上の視野の遮りがある")
     limits = checks["tilt_range"]
     if min(limits["up_deg"], limits["down_deg"]) < MIN_SWEEP:
         raise SystemExit("記録上の首振り範囲が足りない")
