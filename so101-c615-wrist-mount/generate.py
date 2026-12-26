@@ -1,19 +1,27 @@
-"""SO-101 follower: wrist mount for a Logitech C615 on its tripod-ready clip, mm.
+"""SO-101 follower: holder for a folded Logitech C615 on the gripper, mm.
 
-The mount is a plate screwed to the outer face of the wrist roll part (the
-gripper base) through its two M3 holes, with the nuts in the hex recesses
-behind them, and a pad tilted toward the fingertips. A 1/4"-20 hex head bolt
-slides sideways into a T-slot under the pad and its shank goes into the
-tripod socket of the C615 clip, so the camera itself is not modified.
+Two printed parts and no other hardware. The mount is a band that wraps the
+fixed-jaw end of the gripper body (the wrist roll part) and snaps two pegs
+into the M3 holes of its +y face, joined behind the fixed jaw to a holder that
+encloses the camera with its clip folded. The camera slides into the holder
+from the +x end, which the end clip then closes; the clip's arms snap behind
+ridges on the holder. The holder cavity is the published outer size of the
+C615 plus a fit clearance on every side, so the folded clip cannot open past
+the cavity walls.
 
 Coordinates: the gripper body frame of the SO-101 MuJoCo model, in mm. The
 fingers point toward -z, the fixed jaw is on the -x side and the moving jaw
-on the +x side. The plate sits on the +y face of the gripper. The STL is
-written in its print orientation: the gripper x axis becomes z, so the plate
-edge at the fixed-jaw side lies on the bed and the T-slot opens upward.
+on the +x side. The holder uses a local frame: x along the camera width
+(gripper x), y along the lens axis, z along the camera height. Its lens axis
+is tilted TILT degrees from -z toward -y, toward the fingertips.
+
+The STLs are written in their print orientation. The mount stands on the
+fixed-jaw end (gripper x becomes z), the end clip on its outer face.
 
 Interface values come from the SO-ARM100 repository (Apache-2.0), see
-reference.toml and the README. No SO-ARM100 geometry is copied into the part.
+reference.toml and the README. BODY_OUTLINE is the convex outline of sections
+of Wrist_Roll_Follower_SO101.step measured by check.py's source data; no
+SO-ARM100 geometry is copied into the parts.
 """
 
 import math
@@ -24,83 +32,198 @@ import cadquery as cq
 
 DIRECTORY = Path(__file__).resolve().parent
 
-# Gripper interface (Wrist_Roll_Follower_SO101.step, placed in the gripper frame).
-FACE_Y = 24.0                  # outer flat face around the M3 holes
-WALL = 3.5                     # wall between the face and the nut recess
-NUT_RECESS = 3.3               # depth of the hex recess behind the wall
-HOLES = ((-5.0, -23.4), (3.1, -23.4))   # (x, z) of the two M3 holes
-FACE_X = (-10.1, 6.0)          # usable width of the face; +x side stays clear of the moving jaw
-FACE_Z = (-27.75, -8.55)
-NOTCH_X = -5.4                 # relief over the counterbored screw at the fixed-jaw edge
-NOTCH_Z = (-15.65, -10.65)
+# Gripper body (Wrist_Roll_Follower_SO101.step in the gripper frame).
+# Convex outline (x, y) of its sections between z = -31 and -11, for x <= 6.
+BODY_OUTLINE = (
+    (-35.20, -12.83), (-35.17, -13.18), (-35.11, -13.53), (-34.96, -14.04), (-34.82, -14.36),
+    (-34.65, -14.68), (-34.46, -14.97), (-34.11, -15.37), (-33.84, -15.60), (-33.55, -15.80),
+    (-33.23, -15.96), (-13.64, -23.45), (-13.25, -23.59), (-12.85, -23.71), (-12.37, -23.83),
+    (-12.04, -23.89), (-11.65, -23.95), (-11.34, -23.98), (-10.99, -24.00), (1.05, -24.00),
+    (1.38, -23.96), (1.71, -23.90), (2.03, -23.80), (2.34, -23.67), (2.63, -23.51),
+    (2.91, -23.32), (3.16, -23.10), (3.39, -22.85), (3.68, -22.44), (3.83, -22.14),
+    (3.95, -21.83), (4.03, -21.50), (4.07, -21.17), (5.99, 17.20), (5.98, 24.00),
+    (-10.96, 24.00), (-11.45, 23.97), (-11.87, 23.92), (-12.26, 23.85), (-12.63, 23.77),
+    (-13.05, 23.65), (-13.48, 23.51), (-33.07, 15.59), (-33.39, 15.45), (-33.70, 15.27),
+    (-33.98, 15.05), (-34.23, 14.81), (-34.46, 14.53), (-34.74, 14.09), (-34.89, 13.77),
+    (-35.06, 13.26), (-35.14, 12.92), (-35.20, 12.39)
+)
+FACE_Y = 24.0                  # flat outer faces at y = +-24 for x >= -13.6
+HOLES = ((-5.0, -23.4), (3.1, -23.4))   # (x, z) of the two M3 holes in the +y face
+SCREW_HEADS = ((-8.8, 1), (-12.6, -1))  # (x, side) of counterbored screws at z = SCREW_Z
+SCREW_Z = -13.1
 
-# Screws: ISO 4762 M3 x 10 with ISO 4032 nuts (2.4 mm).
-SCREW_LENGTH = 10.0
-NUT_HEIGHT = 2.4
-CLEARANCE_DIAMETER = 3.4
-HEAD_BORE = 6.0                # counterbore and driver access for the 5.5 mm head
-CLAMP = 3.6                    # plate under the screw head
+# Band around the body.
+BAND_Z = (-30.0, -12.0)
+BAND_FIT = 0.25                # clearance to the body outline
+BAND_WALL = 3.0
+BAND_END = {1: 5.0, -1: -4.5}  # x where the +y and -y arms end, short of the moving jaw
+PEG_DIAMETER = 3.0             # into the 3.2 mm holes
+PEG_HEIGHT = 1.0               # snap depth; the +y arm bends out by this much while sliding on
+DRIVER_HOLE = 4.6              # access to the counterbored screws next to the band top
+RIB_Z = (-28.5, -17.5)         # crush ribs along x on the inner flat faces of both arms
+RIB_X = {1: (-10.5, 4.5), -1: (-10.5, -5.0)}   # inside the arm ends
+RIB_BASE = 0.8
+RIB_INTERFERENCE = 0.1         # rib crest past the body face; the ribs take up the band fit
+STRUT_X = -30.0                # the holder joins the band only behind this x, so the +y arm can bend
 
-# Camera bolt: 1/4"-20 UNC hex head bolt, 3/8" long (ASME B18.2.1 limits).
-BOLT_ACROSS_FLATS = 11.13      # maximum (0.438 in)
-BOLT_ACROSS_CORNERS = 12.29    # minimum (0.484 in): the pocket must be narrower to stop rotation
-BOLT_HEAD_HEIGHT = 4.78        # maximum (0.188 in)
-BOLT_SHANK = 6.35
-BOLT_LENGTH = 9.525
-POCKET_WIDTH = 11.6            # head pocket across the slot
-POCKET_HEIGHT = 5.1
-SLOT_WIDTH = 6.8
-PAD_THICKNESS = 5.0            # pad material above the head; the bolt protrudes the rest
-POCKET_FLOOR = 2.5
+# Camera: Logitech C615 with its clip folded, published outer size (support.logi.com).
+CAMERA = (68.5, 40.4, 34.4)    # width (local x), depth (local y, lens axis), height (local z)
+FIT = 0.3                      # cavity clearance on every side
+WALL = 2.0
+LIP = 3.0                      # frame around the front window
+CABLE_SLOT = 7.0               # slot along the back wall, from the centre to the +x end
+TILT = 35.0
+CENTER = (-1.9, 56.0, -28.0)   # camera centre in the gripper frame
 
-# Pad.
-TILT = 35.0                    # pad normal tilted from +y toward -z (toward the fingertips)
-PAD_ORIGIN = (39.0, -16.0)     # (y, z) of the pad top on the bolt axis
-BOLT_X = -1.8
-PAD_BELOW = 5.0                # pad reach from the bolt axis toward the fingers (down the slope)
-PAD_ABOVE = 9.0                # pad reach toward the wrist
-TOP_Z = -3.0                   # wrist parts sweep out to radius 38 mm from z = -1 (check.py)
+# End clip and the ridges it snaps behind.
+CLIP_PLATE = 2.0
+ARM_Y = 12.0                   # arm centres, +- along the lens axis
+ARM_WIDTH = 8.0
+ARM_THICKNESS = 1.6
+ARM_LENGTH = 14.0              # from the clip plate to the hook tip
+HOOK = 1.2                     # hook length along x
+RIDGE_HEIGHT = 0.8
+RIDGE_TOP = 1.0
+RIDGE_RAMP = 30.0              # ramp angle on the insertion side, degrees from the wall
+GAP = 0.1
+SIDE_LIP = 1.5                 # clip lips over the front and back walls
+SIDE_LIP_REACH = 3.0
 
-PLATE_TOP = FACE_Y + 5.0
-
-N_Y, N_Z = math.cos(math.radians(TILT)), -math.sin(math.radians(TILT))   # pad normal
-V_Y, V_Z = -math.sin(math.radians(TILT)), -math.cos(math.radians(TILT))  # down the slope
-
-
-def pad_point(along, depth):
-    """(y, z) of a point `along` down the slope from the bolt axis, `depth` under the pad top."""
-    oy, oz = PAD_ORIGIN
-    return (oy + along * V_Y - depth * N_Y, oz + along * V_Z - depth * N_Z)
+A = CAMERA[0] / 2 + FIT        # cavity half sizes in the holder frame
+B = CAMERA[1] / 2 + FIT
+H = CAMERA[2] / 2 + FIT
+SURFACE = H + WALL             # outer face of the top and bottom walls
+RIDGE_X = A - ARM_LENGTH + HOOK + GAP   # catch face of the ridges
 
 
-BOLT_PROTRUSION = BOLT_LENGTH - PAD_THICKNESS
-BLOCK_DEPTH = PAD_THICKNESS + POCKET_HEIGHT + POCKET_FLOOR
+def box(x0, x1, y0, y1, z0, z1):
+    return (cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False)
+            .translate((x0, y0, z0)))
+
+
+def prism_xz(points, y0, y1):
+    """Polygon in the x-z plane, extruded from y0 to y1."""
+    return cq.Workplane("XZ", origin=(0, y1, 0)).polyline(points).close().extrude(y1 - y0)
+
+
+def mirror_z(points):
+    return [(x, -z) for x, z in reversed(points)]
 
 
 def check_parameters():
-    engagement = SCREW_LENGTH - CLAMP
-    if not WALL + NUT_HEIGHT <= engagement <= WALL + NUT_RECESS - 0.1:
-        raise ValueError(f"M3 x {SCREW_LENGTH} does not fill the nut without touching the motor")
-    if BOLT_PROTRUSION > 5.0:
-        raise ValueError("Bolt protrudes more than a shallow tripod socket")
-    if POCKET_WIDTH < BOLT_ACROSS_FLATS + 0.3 or POCKET_HEIGHT < BOLT_HEAD_HEIGHT + 0.3:
-        raise ValueError("Bolt head pocket too small")
-    if POCKET_WIDTH > BOLT_ACROSS_CORNERS - 0.5:
-        raise ValueError("Bolt head pocket lets the bolt turn")
-    bore_top = max(z for _, z in HOLES) + HEAD_BORE / 2
-    if pad_point(PAD_BELOW, 0.0)[1] < bore_top + 0.2:
-        raise ValueError("The screw access bores would cut the pad top")
+    if PEG_HEIGHT > (BAND_WALL + 0.5) / 2:
+        raise ValueError("Pegs too tall for the band to bend over")
+    strain = 3 * PEG_HEIGHT * BAND_WALL / (2 * (HOLES[0][0] - STRUT_X) ** 2)
+    if strain > 0.012:
+        raise ValueError(f"+y arm strain {strain:.3f} while sliding on is too high")
+    arm_strain = 3 * RIDGE_HEIGHT * ARM_THICKNESS / (2 * ARM_LENGTH ** 2)
+    if arm_strain > 0.012:
+        raise ValueError(f"Clip arm strain {arm_strain:.3f} is too high")
+    if RIDGE_X + RIDGE_TOP + RIDGE_HEIGHT / math.tan(math.radians(RIDGE_RAMP)) > A - 1.0:
+        raise ValueError("Ridges reach the end of the holder")
+    if ARM_Y + ARM_WIDTH / 2 > B + WALL - 1.0 or ARM_Y - ARM_WIDTH / 2 < CABLE_SLOT / 2:
+        raise ValueError("Clip arms do not fit across the holder")
+    for side, (x0, x1) in RIB_X.items():
+        if x1 > BAND_END[side] - 0.5:
+            raise ValueError("Crush ribs run past the band arm")
+    if CENTER[0] - A - WALL > band_back() + 0.01:
+        raise ValueError("Holder end must reach the band back so both stand on the bed")
 
 
-def section(points):
-    """Polygon in the y-z plane, extruded over the face width along x."""
-    width = FACE_X[1] - FACE_X[0]
-    return (cq.Workplane("YZ", origin=(FACE_X[0], 0, 0))
-            .polyline(points).close().extrude(width))
+def band_back():
+    return min(x for x, _ in BODY_OUTLINE) - BAND_FIT - BAND_WALL
+
+
+def band(ribs=True, pegs=True):
+    height = BAND_Z[1] - BAND_Z[0]
+    profile = cq.Workplane("XY").polyline(BODY_OUTLINE).close()
+    inner = profile.offset2D(BAND_FIT).extrude(height).translate((0, 0, BAND_Z[0]))
+    outer = (cq.Workplane("XY").polyline(BODY_OUTLINE).close()
+             .offset2D(BAND_FIT + BAND_WALL, "intersection")
+             .extrude(height).translate((0, 0, BAND_Z[0])))
+    ring = outer.cut(inner)
+    ring = ring.cut(box(BAND_END[1], 60, 0, 40, -60, 20))
+    ring = ring.cut(box(BAND_END[-1], 60, -40, 0, -60, 20))
+    face = FACE_Y + BAND_FIT
+    for x, z in HOLES if pegs else ():
+        peg = (cq.Workplane("XZ", origin=(x, face + 0.5, z)).circle(PEG_DIAMETER / 2)
+               .extrude(PEG_HEIGHT + 0.5))
+        # 45 degree lead-in on the +x side; straight catch face on the -x side.
+        keep = (cq.Workplane("XY").box(20, 20, 20).translate((0, 10, 0))
+                .rotate((0, 0, 0), (0, 0, 1), 45).translate((x - 0.3, face - PEG_HEIGHT, z)))
+        keep = keep.union(box(x - 20.3, x - 0.3, face - PEG_HEIGHT, face + 20, z - 10, z + 10))
+        ring = ring.union(peg.intersect(keep))
+    if ribs:
+        for side in (1, -1):
+            base = side * (FACE_Y + BAND_FIT + 0.2)
+            crest = side * (FACE_Y - RIB_INTERFERENCE)
+            for z in RIB_Z:
+                section = [(base, z - RIB_BASE / 2), (crest, z), (base, z + RIB_BASE / 2)]
+                x0, x1 = RIB_X[side]
+                ring = ring.union(cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(section)
+                                  .close().extrude(x1 - x0))
+    for x, side in SCREW_HEADS:
+        ring = ring.cut(cq.Workplane("XZ", origin=(x, 40 * side, SCREW_Z))
+                        .circle(DRIVER_HOLE / 2).extrude(20 * side))
+    return ring
+
+
+def body_clearance():
+    """The body outline grown by the band fit, over the full height of the parts."""
+    return (cq.Workplane("XY").polyline(BODY_OUTLINE).close().offset2D(BAND_FIT)
+            .extrude(120).translate((0, 0, -100)))
+
+
+def to_gripper(shape):
+    """Holder frame to gripper frame."""
+    return (shape.rotate((0, 0, 0), (1, 0, 0), -(90.0 + TILT)).translate(CENTER))
+
+
+def holder_frame_point(x, y, z):
+    t = math.radians(TILT)
+    return (CENTER[0] + x,
+            CENTER[1] - y * math.sin(t) + z * math.cos(t),
+            CENTER[2] - y * math.cos(t) - z * math.sin(t))
+
+
+def ridge(top):
+    run = RIDGE_HEIGHT / math.tan(math.radians(RIDGE_RAMP))
+    points = [(RIDGE_X, SURFACE - 0.2), (RIDGE_X, SURFACE + RIDGE_HEIGHT),
+              (RIDGE_X + RIDGE_TOP, SURFACE + RIDGE_HEIGHT),
+              (RIDGE_X + RIDGE_TOP + run, SURFACE - 0.2)]
+    if not top:
+        points = mirror_z(points)
+    return points
+
+
+def holder():
+    shell = box(-A - WALL, A, -B - WALL, B + WALL, -SURFACE, SURFACE)
+    shell = shell.cut(box(-A, A + 1, -B, B, -H, H))
+    shell = shell.cut(box(-A + LIP, A - LIP, B - 1, B + WALL + 1, -H + LIP, H - LIP))
+    shell = shell.cut(box(0, A + 1, -B - WALL - 1, -B + 1, -CABLE_SLOT / 2, CABLE_SLOT / 2))
+    for top in (True, False):
+        for side in (1, -1):
+            y = side * ARM_Y
+            shell = shell.union(prism_xz(ridge(top), y - ARM_WIDTH / 2 - 0.5,
+                                         y + ARM_WIDTH / 2 + 0.5))
+    return shell
+
+
+def strut():
+    """Block between the band back and the holder bottom, behind STRUT_X."""
+    bottom = [holder_frame_point(0, y, -SURFACE)[1:] for y in (-B - WALL, B + WALL)]
+    points = [(y, z) for y, z in bottom]
+    points += [(8.0, BAND_Z[0]), (8.0, BAND_Z[1])]
+    hull = convex_hull(points)
+    x0 = band_back()
+    block = (cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(hull).close()
+             .extrude(STRUT_X - x0))
+    return block
 
 
 def convex_hull(points):
     points = sorted(set(points))
+
     def half(seq):
         out = []
         for p in seq:
@@ -113,80 +236,40 @@ def convex_hull(points):
     return lower[:-1] + upper[:-1]
 
 
-def outline():
-    plate = [(FACE_Y, FACE_Z[0]), (PLATE_TOP, FACE_Z[0]),
-             (PLATE_TOP, FACE_Z[1]), (FACE_Y, FACE_Z[1])]
-    pad = [pad_point(-PAD_ABOVE, 0.0), pad_point(PAD_BELOW, 0.0),
-           pad_point(-PAD_ABOVE, BLOCK_DEPTH), pad_point(PAD_BELOW, BLOCK_DEPTH)]
-    hull = convex_hull(plate + pad)
-    return hull
+def end_clip():
+    """In the holder frame."""
+    zc = SURFACE + RIDGE_HEIGHT + GAP + ARM_THICKNESS
+    reach = B + WALL + GAP + SIDE_LIP
+    plate = box(A, A + CLIP_PLATE, -reach, reach, -zc, zc)
+    for side in (1, -1):
+        y0 = B + WALL + GAP if side > 0 else -B - WALL - GAP - SIDE_LIP
+        plate = plate.union(box(A - SIDE_LIP_REACH, A + CLIP_PLATE, y0, y0 + SIDE_LIP,
+                                -SURFACE, SURFACE))
+    under = SURFACE + RIDGE_HEIGHT + GAP          # arm underside
+    tip = A - ARM_LENGTH
+    hook_bottom = SURFACE + GAP
+    for top in (True, False):
+        arm = [(tip, under), (tip, hook_bottom + 0.6), (tip + 0.6, hook_bottom),
+               (tip + HOOK, hook_bottom), (tip + HOOK, under),
+               (A + 0.1, under), (A + 0.1, zc), (tip, zc)]
+        if not top:
+            arm = mirror_z(arm)
+        for side in (1, -1):
+            y = side * ARM_Y
+            plate = plate.union(prism_xz(arm, y - ARM_WIDTH / 2, y + ARM_WIDTH / 2))
+    # Notch matching the cable slot in the back wall, through the plate and the back lip.
+    return plate.cut(box(A - SIDE_LIP_REACH - 1, A + CLIP_PLATE + 1, -reach - 1, -B + 1,
+                         -CABLE_SLOT / 2, CABLE_SLOT / 2))
 
 
-def clip_below_face(shape):
-    """Keep y >= FACE_Y (outside the gripper) and z <= TOP_Z (clear of the wrist)."""
-    keep = (cq.Workplane("XY").box(100, 100, 100, centered=(True, False, False))
-            .translate((0, FACE_Y, TOP_Z - 100)))
-    return shape.intersect(keep)
-
-
-def pad_plane(depth):
-    """Local x along the slot (+x), local y down the slope, normal out of the pad."""
-    y, z = pad_point(0.0, depth)
-    return cq.Plane(origin=(BOLT_X, y, z), xDir=(1, 0, 0), normal=(0, N_Y, N_Z))
-
-
-def slot_cutters():
-    """Head pocket and shank slot, open toward +x (upward in the print)."""
-    reach = FACE_X[1] - BOLT_X + 1.0
-    closed = BOLT_ACROSS_FLATS / math.sqrt(3) + 0.25   # half the largest across corners plus clearance
-    pocket = (cq.Workplane(pad_plane(PAD_THICKNESS + POCKET_HEIGHT))
-              .center((reach - closed) / 2, 0).rect(reach + closed, POCKET_WIDTH)
-              .extrude(POCKET_HEIGHT))
-    slot = (cq.Workplane(pad_plane(PAD_THICKNESS + 0.2)).circle(SLOT_WIDTH / 2)
-            .extrude(PAD_THICKNESS + 1.0)
-            .union(cq.Workplane(pad_plane(PAD_THICKNESS + 0.2)).center(reach / 2, 0)
-                   .rect(reach, SLOT_WIDTH).extrude(PAD_THICKNESS + 1.0)))
-    return pocket.union(slot)
-
-
-def teardrop(diameter, y0, y1, x, z):
-    """Hole along y; the point faces +x, which is up in the print."""
-    r = diameter / 2
-    tip = r * math.sqrt(2)
-    s = r / math.sqrt(2)
-    plane = cq.Plane(origin=(x, y0, z), xDir=(0, 0, 1), normal=(0, 1, 0))
-    # local x = gripper z, local y = normal x xDir = gripper x
-    profile = (cq.Workplane(plane).circle(r).extrude(y1 - y0)
-               .union(cq.Workplane(plane).polyline([(-s, s), (0, tip), (s, s)]).close()
-                      .extrude(y1 - y0)))
-    return profile
-
-
-def screw_cutters():
-    cut = None
-    for x, z in HOLES:
-        hole = teardrop(CLEARANCE_DIAMETER, FACE_Y - 1.0, FACE_Y + CLAMP + 0.1, x, z)
-        bore = teardrop(HEAD_BORE, FACE_Y + CLAMP, FACE_Y + 60.0, x, z)
-        both = hole.union(bore)
-        cut = both if cut is None else cut.union(both)
-    return cut
-
-
-def notch_cutter():
-    width = NOTCH_X - FACE_X[0] + 1.0
-    height = NOTCH_Z[1] - NOTCH_Z[0]
-    return (cq.Workplane("XY").box(width, PLATE_TOP - FACE_Y + 1.0, height, centered=False)
-            .translate((FACE_X[0] - 1.0, FACE_Y - 1.0, NOTCH_Z[0])))
-
-
-def build():
+def build(ribs=True):
     check_parameters()
-    body = clip_below_face(section(outline()))
-    slot, screws = slot_cutters(), screw_cutters()
-    if slot.intersect(screws).val().Volume() > 1e-6:
-        raise ValueError("The screw access bores cut into the bolt slot")
-    body = body.cut(slot).cut(screws).cut(notch_cutter())
-    return body
+    mount = band(ribs).union(strut().cut(body_clearance())).union(to_gripper(holder()))
+    return mount
+
+
+def build_clip():
+    return to_gripper(end_clip())
 
 
 def finish(shape):
@@ -196,10 +279,16 @@ def finish(shape):
     return shape
 
 
-def to_print(shape):
-    """Gripper frame to print frame: gripper (x, y, z) -> print (y, z, x), bed at z = 0."""
-    turned = shape.transformGeometry(cq.Matrix([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, -FACE_X[0]]]))
-    return turned
+def mount_to_print(shape):
+    """Gripper (x, y, z) -> print (y, z, x - band back): the fixed-jaw end on the bed."""
+    return (shape.rotate((0, 0, 0), (0, 0, 1), -90).rotate((0, 0, 0), (1, 0, 0), -90)
+            .translate((0, 0, -band_back())))
+
+
+def clip_to_print(shape):
+    """Holder frame (x, y, z) -> print (-y, z, A + plate - x): the plate's outer face on the bed."""
+    return (shape.rotate((0, 0, 0), (0, 0, 1), 90).rotate((0, 0, 0), (1, 0, 0), -90)
+            .translate((0, 0, A + CLIP_PLATE)))
 
 
 def overhang_area(shape, limit_deg=45.0, tolerance=0.05):
@@ -219,20 +308,21 @@ def overhang_area(shape, limit_deg=45.0, tolerance=0.05):
 
 
 def report(name, shape):
-    box = shape.BoundingBox()
+    box_ = shape.BoundingBox()
     grams = shape.Volume() / 1000 * 1.24  # solid PLA
-    print(f"{name}: {box.xlen:.1f} x {box.ylen:.1f} x {box.zlen:.1f} mm, "
-          f"{shape.Volume() / 1000:.1f} cm^3, {grams:.0f} g solid PLA")
+    print(f"{name}: {box_.xlen:.1f} x {box_.ylen:.1f} x {box_.zlen:.1f} mm, "
+          f"{shape.Volume() / 1000:.1f} cm^3, {grams:.0f} g solid PLA, "
+          f"overhang beyond 45 degrees {overhang_area(shape):.1f} mm^2")
 
 
 if __name__ == "__main__":
-    part = finish(build().val())
-    box = part.BoundingBox()
-    print("gripper frame", round(box.xmin, 2), round(box.xmax, 2), round(box.ymin, 2),
-          round(box.ymax, 2), round(box.zmin, 2), round(box.zmax, 2))
-    printed = finish(to_print(part))
-    overhang = overhang_area(printed)
-    print(f"overhang beyond 45 degrees: {overhang:.1f} mm^2")
-    report("mount.stl", printed)
-    cq.exporters.export(cq.Workplane().add(printed), str(DIRECTORY / "mount.stl"),
-                        tolerance=0.02, angularTolerance=0.1)
+    mount = finish(build().val())
+    box_ = mount.BoundingBox()
+    print("gripper frame", *(round(v, 2) for v in (box_.xmin, box_.xmax, box_.ymin,
+                                                   box_.ymax, box_.zmin, box_.zmax)))
+    clip = finish(end_clip().val())
+    for name, shape in (("mount.stl", finish(mount_to_print(mount))),
+                        ("clip.stl", finish(clip_to_print(clip)))):
+        report(name, shape)
+        cq.exporters.export(cq.Workplane().add(shape), str(DIRECTORY / name),
+                            tolerance=0.02, angularTolerance=0.1)

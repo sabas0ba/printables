@@ -1,22 +1,27 @@
-"""Render mount.stl into orthographic views and a preview.
+"""Render mount.stl and clip.stl into views and an assembled preview.
 
-The STL is stored in its print orientation (the gripper x axis is z, the
-fixed-jaw edge of the plate on the bed). usage.png, which shows the mount on
-the SO-101 gripper with a box standing in for the camera, is written by
-check.py because it needs the upstream meshes.
+The STLs are stored in their print orientation (see generate.py); the
+preview turns them back into the gripper frame. usage.png, which shows the
+parts on the SO-101 gripper with the camera envelope, is written by check.py
+because it needs the upstream meshes.
 """
 
 from pathlib import Path
 import struct
 
+import math
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+import generate as g
 
 
 DIRECTORY = Path(__file__).resolve().parent
 LIGHT = np.array([-0.30, 0.55, 0.78])
 LIGHT /= np.linalg.norm(LIGHT)
 PART_COLOR = (213, 227, 231)
+CLIP_COLOR = (150, 190, 230)
 
 
 def read_binary_stl(path):
@@ -101,26 +106,56 @@ def camera(viewer):
     return right, np.cross(toward, right), toward
 
 
+def mount_in_gripper(vertices):
+    """Inverse of generate.mount_to_print."""
+    return np.stack([vertices[..., 2] + g.band_back(), vertices[..., 0], vertices[..., 1]],
+                    axis=-1)
+
+
+def clip_in_gripper(vertices):
+    """Inverse of generate.clip_to_print, then the holder frame to the gripper frame."""
+    x = g.A + g.CLIP_PLATE - vertices[..., 2]
+    y = -vertices[..., 0]
+    z = vertices[..., 1]
+    t = math.radians(g.TILT)
+    return np.stack([g.CENTER[0] + x,
+                     g.CENTER[1] - y * math.sin(t) + z * math.cos(t),
+                     g.CENTER[2] - y * math.cos(t) - z * math.sin(t)], axis=-1)
+
+
+def flat_normals(triangles):
+    n = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+
+
 def main():
     vertices, normals = read_binary_stl(DIRECTORY / "mount.stl")
+    clip_vertices, clip_normals = read_binary_stl(DIRECTORY / "clip.stl")
     mount = [with_color(vertices, normals, PART_COLOR)]
+    clip = [with_color(clip_vertices, clip_normals, CLIP_COLOR)]
     flat = vertices.reshape(-1, 3)
     size = flat.max(axis=0) - flat.min(axis=0)
+    clip_size = np.ptp(clip_vertices.reshape(-1, 3), axis=0)
 
     views = Image.new("RGB", (1600, 1010), "#e9eef0")
     draw_scene(views, mount, (24, 24, 760, 470), (1, 0, 0), (0, 1, 0), (0, 0, 1),
-               f"TOP (PRINT)  ·  {size[0]:.0f} x {size[1]:.0f} mm")
+               f"MOUNT TOP (PRINT)  ·  {size[0]:.0f} x {size[1]:.0f} mm")
     draw_scene(views, mount, (816, 24, 760, 470), (1, 0, 0), (0, 0, 1), (0, -1, 0),
-               f"FRONT (PRINT)  ·  {size[0]:.0f} x {size[2]:.0f} mm")
-    draw_scene(views, mount, (24, 518, 760, 468), (0, -1, 0), (0, 0, 1), (1, 0, 0),
-               f"SIDE (PRINT)  ·  {size[1]:.0f} x {size[2]:.0f} mm")
-    draw_scene(views, mount, (816, 518, 760, 468), *camera((-0.55, -0.45, 0.70)),
-               "PLATE SIDE  ·  M3 COUNTERBORES")
+               f"MOUNT FRONT (PRINT)  ·  {size[0]:.0f} x {size[2]:.0f} mm")
+    draw_scene(views, mount, (24, 518, 760, 468), *camera((-0.55, -0.45, 0.70)),
+               "MOUNT  ·  BAND, PEGS AND CAMERA WINDOW")
+    draw_scene(views, clip, (816, 518, 760, 468), *camera((0.55, -0.60, 0.60)),
+               f"END CLIP (PRINT)  ·  {clip_size[0]:.0f} x {clip_size[1]:.0f} x "
+               f"{clip_size[2]:.0f} mm")
     views.save(DIRECTORY / "views.png", optimize=True)
 
+    assembled_mount = mount_in_gripper(vertices)
+    assembled_clip = clip_in_gripper(clip_vertices)
+    assembly = [with_color(assembled_mount, flat_normals(assembled_mount), PART_COLOR),
+                with_color(assembled_clip, flat_normals(assembled_clip), CLIP_COLOR)]
     preview = Image.new("RGB", (1600, 950), "#e9eef0")
-    draw_scene(preview, mount, (25, 25, 1550, 900), *camera((0.50, 0.55, 0.67)),
-               "SO-101 C615 WRIST MOUNT  ·  T-SLOT FOR A 1/4\"-20 BOLT", padding=90)
+    draw_scene(preview, assembly, (25, 25, 1550, 900), *camera((0.55, -0.40, -0.73)),
+               "SO-101 C615 WRIST HOLDER  ·  FOLDED CAMERA, SNAP-ON END CLIP", padding=90)
     preview.save(DIRECTORY / "preview.png", optimize=True)
 
 

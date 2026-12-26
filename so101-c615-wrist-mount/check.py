@@ -1,4 +1,4 @@
-"""Check the mount against the SO-101 reference data; writes validation.json and usage.png.
+"""Check the mount and end clip against the SO-101 reference data; writes validation.json and usage.png.
 
 Needs network access once: the upstream files listed in reference.toml are
 downloaded at the pinned commit into .work/so-arm100/ at the repository root
@@ -7,13 +7,16 @@ committed, and generate_all.py does not regenerate them.
 
 Checks:
 - the M3 holes and the face of Wrist_Roll_Follower_SO101.step match the
-  interface constants of generate.py;
-- the mount does not enter the wrist roll part and stays clear of the
-  moving jaw over its full range;
-- the mount, and a box standing in for the camera on its clip, stay clear of
-  the wrist and the lower arm over the wrist roll and wrist flex ranges;
-- the fingertip and the jaw tips are in the camera's field of view and the
-  line of sight is not blocked by the gripper.
+  interface constants of generate.py, and the gripper body mesh stays inside
+  BODY_OUTLINE over the band height;
+- the parts do not enter the wrist roll part, and stay clear of the gripper
+  motor, of the moving jaw over its full range, and of the wrist and the
+  lower arm over the wrist roll and wrist flex ranges;
+- the holder leaves the +y band arm room to bend over the pegs;
+- the mount, with the camera and the end clip in place, can slide onto the
+  gripper along +x without touching it;
+- the fingertip and the jaw tips are in the field of view of a lens at the
+  centre of the camera's front face, and the gripper does not hide them.
 """
 
 import hashlib
@@ -39,13 +42,14 @@ REFERENCE = tomllib.loads((DIRECTORY / "reference.toml").read_text())
 MODEL = "Simulation/SO101/so101_new_calib.xml"
 STEP = "STEP/SO101/Follower_Specific/Wrist_Roll_Follower_SO101.step"
 
-# Camera stand-in: Logitech C615 with its clip folded, published outer size.
-CAMERA_SIZE = (68.5, 40.4, 34.4)   # along x, down the pad slope, along the pad normal
-CAMERA_HEIGHTS = (17.2, 45.0)      # optical axis above the pad: clip folded, clip opened (estimate)
-DIAGONAL_FOV = 74.0                # support.logi.com; the EOL page gives 78
+# Lens: assumed at the centre of the camera's front face, looking along the holder y axis.
+DIAGONAL_FOV = (74.0, 78.0)        # support.logi.com and the EOL page; the narrower one decides
+                                   # what is in frame, the wider one the window margin
 ASPECT = (16, 9)
 SAMPLE = 0.7                       # surface sampling step for clearances, mm
 MOVING_CLEARANCE = 1.0             # required gap to parts that move relative to the mount
+BEND_CLEARANCE = 1.0               # room beyond the peg height for the +y band arm
+SLIDE = 42.0                       # slide-on travel: the band clears the body beyond 40.2 mm
 ARM_LIMIT = 10.0                   # clearances to the arm are reported up to this value
 
 
@@ -122,6 +126,7 @@ class Model:
             path = CACHE / Path(MODEL).parent / "assets" / file
             if path.exists():
                 self.meshes[name] = read_stl(path) * 1000
+        self.samples = {}
 
     def triangles(self, body, transform):
         out = []
@@ -167,6 +172,17 @@ def surface_samples(triangles, step=SAMPLE):
     return points[np.sort(first)]
 
 
+def near_points(a, b, radius):
+    """Points of b that lie within `radius` of some point of a."""
+    b = b[np.all((b >= a.min(axis=0) - radius) & (b <= a.max(axis=0) + radius), axis=1)]
+    keys = {tuple(k) for k in np.unique(np.floor(a / radius).astype(np.int64), axis=0)}
+    b_keys = np.floor(b / radius).astype(np.int64)
+    offsets = [(i, j, l) for i in (-1, 0, 1) for j in (-1, 0, 1) for l in (-1, 0, 1)]
+    mask = np.array([any((k[0] + i, k[1] + j, k[2] + l) in keys for i, j, l in offsets)
+                     for k in map(tuple, b_keys)], dtype=bool)
+    return b[mask]
+
+
 def min_distance(a, b, limit=20.0):
     """Smallest distance between two point clouds, capped at `limit`."""
     for _ in range(2):
@@ -203,24 +219,6 @@ def mesh_triangles(shape, tolerance=0.05):
     vertices, triangles = shape.tessellate(tolerance, 0.2)
     v = np.array([[p.x, p.y, p.z] for p in vertices])
     return v[np.array(triangles)]
-
-
-def camera_box(height):
-    """Corners of the camera stand-in, bottom on the pad when the clip is folded."""
-    n = np.array([0.0, g.N_Y, g.N_Z])
-    v = np.array([0.0, g.V_Y, g.V_Z])
-    u = np.array([1.0, 0.0, 0.0])
-    top = np.array([g.BOLT_X, *g.pad_point(0.0, 0.0)])
-    center = top + n * height
-    w, d, h = (s / 2 for s in CAMERA_SIZE)
-    corners = [center + su * w * u + sv * d * v + sn * h * n
-               for su in (-1, 1) for sv in (-1, 1) for sn in (-1, 1)]
-    faces = [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)]
-    tris = []
-    for f in faces:
-        tris += [[corners[f[0]], corners[f[1]], corners[f[2]]],
-                 [corners[f[0]], corners[f[2]], corners[f[3]]]]
-    return np.array(tris), center
 
 
 def check_step():
@@ -266,11 +264,6 @@ def segment_hits(origin, target, triangles, stop_short=2.0):
     return int(hit.sum())
 
 
-def angle_between(a, b):
-    return math.degrees(math.acos(np.clip(np.dot(a, b) / np.linalg.norm(a) / np.linalg.norm(b),
-                                          -1, 1)))
-
-
 def placed_samples(model, body, transform, step):
     out = []
     for mesh, local in model.bodies[body][1]:
@@ -282,79 +275,156 @@ def placed_samples(model, body, transform, step):
     return out
 
 
+def inside_outline(points, outline):
+    """Points (x, y) inside or on the convex polygon `outline` (counter-clockwise)."""
+    poly = np.asarray(outline)
+    edges = np.roll(poly, -1, axis=0) - poly
+    rel = points[:, None, :2] - poly[None]
+    cross = edges[None, :, 0] * rel[..., 1] - edges[None, :, 1] * rel[..., 0]
+    return np.all(cross >= -0.05, axis=1)
+
+
+def holder_axes():
+    origin = np.array(g.holder_frame_point(0, 0, 0))
+    lens = np.array(g.holder_frame_point(0, g.CAMERA[1] / 2, 0))
+    forward = np.array(g.holder_frame_point(0, 1, 0)) - origin
+    up = np.array(g.holder_frame_point(0, 0, 1)) - origin
+    return lens, forward, up, np.array([1.0, 0.0, 0.0])
+
+
+def camera_envelope():
+    w, d, h = (s / 2 for s in g.CAMERA)
+    return g.to_gripper(g.box(-w, w, -d, d, -h, h)).val()
+
+
 def main():
     fetch()
     model = Model()
-    model.samples = {}
     result = {"upstream": REFERENCE["upstream"], "step": check_step()}
 
     mount = g.finish(g.build().val())
-    mount_tris = mesh_triangles(mount)
-    mount_points = surface_samples(mount_tris)
-    mount_coarse = surface_samples(mount_tris, 1.0)
-    print(f"mount samples: {len(mount_points)} fine, {len(mount_coarse)} coarse", flush=True)
-    roll_range = model.joints["wrist_roll"]
-    flex_range = model.joints["wrist_flex"]
-    jaw_range = model.joints["gripper"]
-    rolls = np.linspace(*roll_range, 25)
-    flexes = np.linspace(*flex_range, 19)
+    bare = g.finish(g.build(ribs=False).val())   # without the crush ribs, which press in by design
+    clip = g.finish(g.build_clip().val())
+    holder = g.to_gripper(g.holder()).val()
+    strut = g.strut().cut(g.body_clearance()).val()
+    band = g.band().val()
+    camera = camera_envelope()
+    tris = {name: mesh_triangles(shape) for name, shape in
+            (("mount", mount), ("clip", clip), ("band", band), ("camera", camera))}
+    fine = {name: surface_samples(t) for name, t in tris.items()}
+    coarse = np.concatenate([surface_samples(tris["mount"], 1.0),
+                             surface_samples(tris["clip"], 1.0)])
+    print(f"samples: {sum(len(v) for v in fine.values())} fine, {len(coarse)} coarse", flush=True)
 
     gripper_parts = dict(model.triangles("gripper", np.eye(4)))
     wrist_roll = gripper_parts["wrist_roll_follower_so101_v1"]
+    body_points = surface_samples(wrist_roll, 0.5)
+    motor_points = surface_samples(gripper_parts["sts3215_03a_v1"], 0.5)
+    # Body points the band wraps: within its height and short of its arm ends.
+    arm_end = np.where(body_points[:, 1] >= 0, g.BAND_END[1], g.BAND_END[-1])
+    in_band = body_points[(body_points[:, 2] >= g.BAND_Z[0] - 0.5)
+                          & (body_points[:, 2] <= g.BAND_Z[1] + 0.5)
+                          & (body_points[:, 0] <= arm_end + 0.5)]
+    result["body_points_outside_outline"] = int((~inside_outline(in_band, g.BODY_OUTLINE)).sum())
     print("wrist roll part", flush=True)
-    result["wrist_roll_part_points_inside_mount"] = penetration(
-        mount, surface_samples(wrist_roll, 0.5))
-    result["gripper_motor_min_gap"] = round(min_distance(
-        mount_points, surface_samples(gripper_parts["sts3215_03a_v1"], 0.5)), 2)
+    result["wrist_roll_part_points_inside"] = {
+        "mount_without_crush_ribs": penetration(bare, body_points),
+        "clip": penetration(clip, body_points)}
+    result["crush_rib_interference_mm"] = g.RIB_INTERFERENCE
+    result["gripper_motor_min_gap"] = {
+        k: round(min_distance(fine[k], motor_points), 2) for k in ("mount", "clip")}
+    arm_part = band.intersect(g.box(g.STRUT_X, 10, 0, 40, -40, 0).val())
+    holder_points = surface_samples(mesh_triangles(holder), 0.7)
+    result["holder_to_plus_y_band_arm"] = round(min_distance(
+        holder_points, surface_samples(mesh_triangles(arm_part), 0.5)), 2)
+    result["plus_y_arm_strain_sliding_on"] = round(
+        3 * g.PEG_HEIGHT * g.BAND_WALL / (2 * (g.HOLES[0][0] - g.STRUT_X) ** 2), 4)
+    result["clip_arm_strain_snapping"] = round(
+        3 * g.RIDGE_HEIGHT * g.ARM_THICKNESS / (2 * g.ARM_LENGTH ** 2), 4)
 
     print("moving jaw", flush=True)
-    jaw_gap = 20.0
+    jaw_range = model.joints["gripper"]
+    jaw_gap = {"mount": 20.0, "clip": 20.0}
     for angle in np.linspace(*jaw_range, 23):
         for _, points in placed_samples(model, "moving_jaw_so101_v1",
                                         jaw_in_gripper(model, angle), 0.5):
-            jaw_gap = min(jaw_gap, min_distance(mount_points, points))
-    result["moving_jaw_min_gap"] = round(jaw_gap, 2)
+            for k in jaw_gap:
+                jaw_gap[k] = min(jaw_gap[k], min_distance(fine[k], points))
+    result["moving_jaw_min_gap"] = {k: round(v, 2) for k, v in jaw_gap.items()}
 
-    cameras = {h: camera_box(h) for h in CAMERA_HEIGHTS}
-    camera_points = {h: surface_samples(tri, 2.0) for h, (tri, _) in cameras.items()}
-    reach = max(np.linalg.norm(np.concatenate([mount_points, *camera_points.values()]),
-                               axis=1)) + ARM_LIMIT
-    mount_gaps = {}
-    wrist_hits = {h: set() for h in CAMERA_HEIGHTS}
-    arm_hits = {h: set() for h in CAMERA_HEIGHTS}
-    for i, roll in enumerate(rolls):
+    roll_range = model.joints["wrist_roll"]
+    flex_range = model.joints["wrist_flex"]
+    rolls = np.linspace(*roll_range, 25)
+    flexes = np.linspace(*flex_range, 19)
+    reach = max(np.linalg.norm(coarse, axis=1)) + ARM_LIMIT
+    arm_gaps = {}
+    for roll in rolls:
         print(f"wrist roll {math.degrees(roll):.0f} deg", flush=True)
-        sets = [(None, placed_samples(model, "wrist", gripper_from_wrist(model, roll), 1.0))]
-        sets += [(j, placed_samples(model, "lower_arm", gripper_from_lower_arm(model, roll, flex),
-                                    1.0)) for j, flex in enumerate(flexes)]
-        for j, parts in sets:
+        sets = [placed_samples(model, "wrist", gripper_from_wrist(model, roll), 1.0)]
+        sets += [placed_samples(model, "lower_arm", gripper_from_lower_arm(model, roll, flex), 1.0)
+                 for flex in flexes]
+        for parts in sets:
             for key, points in parts:
                 points = points[np.linalg.norm(points, axis=1) < reach]
-                mount_gaps[key] = min(mount_gaps.get(key, ARM_LIMIT),
-                                      min_distance(mount_coarse, points, ARM_LIMIT))
-                for h in CAMERA_HEIGHTS:
-                    if min_distance(camera_points[h], points, 2.0) < 1.0:
-                        (wrist_hits[h].add(i) if j is None else arm_hits[h].add((i, j)))
-    result["mount_min_gap_to_arm"] = {k: round(v, 2) for k, v in sorted(mount_gaps.items())}
-
-    camera_results = {}
-    for h in CAMERA_HEIGHTS:
-        free = [flexes[j] for j in range(len(flexes))
-                if not wrist_hits[h] and all((i, j) not in arm_hits[h] for i in range(len(rolls)))]
-        hit_rolls = sorted(math.degrees(rolls[i]) for i in wrist_hits[h])
-        camera_results[str(h)] = {
-            "wrist_roll_hitting_wrist_deg": [round(r, 1) for r in hit_rolls],
-            "wrist_flex_free_at_every_roll_deg": (
-                [round(math.degrees(min(free)), 1), round(math.degrees(max(free)), 1)]
-                if free else None),
-            "wrist_flex_free_at_roll_0_deg": free_at_zero(rolls, flexes, wrist_hits[h],
-                                                          arm_hits[h]),
-        }
-    result["camera_clearance"] = {"joint_range_deg": {
+                arm_gaps[key] = min(arm_gaps.get(key, ARM_LIMIT),
+                                    min_distance(coarse, points, ARM_LIMIT))
+    result["min_gap_to_arm"] = {"joint_range_deg": {
         "wrist_roll": [round(math.degrees(v), 1) for v in roll_range],
-        "wrist_flex": [round(math.degrees(v), 1) for v in flex_range]}, **camera_results}
+        "wrist_flex": [round(math.degrees(v), 1) for v in flex_range]},
+        **{k: round(v, 2) for k, v in sorted(arm_gaps.items())}}
 
-    tip = model.sites["gripperframe"]
+    print("sliding on", flush=True)
+    # The band (without its pegs and crush ribs) and the strut slide along the body at
+    # the band fit; the holder and the end clip must stay clear by MOVING_CLEARANCE.
+    carried = np.concatenate([surface_samples(mesh_triangles(holder), 2.0),
+                              surface_samples(tris["clip"], 2.0)])
+    fitted = np.concatenate([surface_samples(mesh_triangles(g.band(False, False).val()), 0.5),
+                             surface_samples(mesh_triangles(strut), 0.5)])
+    moving = np.concatenate([carried, fitted])
+    fixed = np.concatenate([body_points, motor_points])
+    jaws = [np.concatenate([p for _, p in placed_samples(model, "moving_jaw_so101_v1",
+                                                          jaw_in_gripper(model, a), 1.0)])
+            for a in (0.0, jaw_range[1])]
+    fitted_solid = g.band(False, False).union(g.strut().cut(g.body_clearance())).val()
+    slide_gap = ARM_LIMIT
+    jaw_gap = ARM_LIMIT
+    fitted_inside = 0
+    for travel in np.arange(0.0, SLIDE + 0.1, 1.0):
+        shifted = carried - [travel, 0.0, 0.0]
+        slide_gap = min(slide_gap, min_distance(shifted, fixed, ARM_LIMIT),
+                        *(min_distance(shifted, j, ARM_LIMIT) for j in jaws))
+        shifted = fitted - [travel, 0.0, 0.0]
+        jaw_gap = min(jaw_gap, *(min_distance(shifted, j, ARM_LIMIT) for j in jaws))
+        # Gripper points inside the fitted parts, tested in the parts' frame.
+        near = near_points(shifted, fixed, 2.0) + [travel, 0.0, 0.0]
+        fitted_inside += penetration(fitted_solid, near, depth=0.05)
+    wrist_best = None
+    for roll in rolls:
+        wrist = np.concatenate([p for _, p in placed_samples(
+            model, "wrist", gripper_from_wrist(model, roll), 1.0)])
+        gap = min(min_distance(moving - [t, 0.0, 0.0], wrist, ARM_LIMIT)
+                  for t in np.arange(0.0, SLIDE + 0.1, 2.0))
+        if wrist_best is None or gap > wrist_best[1]:
+            wrist_best = (math.degrees(roll), gap)
+    result["slide_on"] = {
+        "travel_mm": SLIDE,
+        "holder_and_clip_min_gap_to_gripper": round(slide_gap, 2),
+        "band_and_strut_points_inside_gripper": fitted_inside,
+        "band_and_strut_min_gap_to_moving_jaw": round(jaw_gap, 2),
+        "note": "band without pegs and crush ribs, which bend the +y arm out while sliding on",
+        "best_wrist_roll_deg": round(wrist_best[0], 1),
+        "min_gap_to_wrist_at_that_roll": round(wrist_best[1], 2)}
+
+    print("view", flush=True)
+    lens, forward, up, right = holder_axes()
+    half_diagonal = math.tan(math.radians(min(DIAGONAL_FOV) / 2))
+    half_h = math.degrees(math.atan(half_diagonal * ASPECT[0] / math.hypot(*ASPECT)))
+    half_v = math.degrees(math.atan(half_diagonal * ASPECT[1] / math.hypot(*ASPECT)))
+
+    def image_angles(point):
+        d = point - lens
+        return (math.degrees(math.atan2(d @ right, d @ forward)),
+                math.degrees(math.atan2(d @ up, d @ forward)))
 
     def camera_side_tip(tri):
         flat = tri.reshape(-1, 3)
@@ -365,69 +435,80 @@ def main():
     flat_closed = closed.reshape(-1, 3)
     tip_index = int(np.argmin(np.where(flat_closed[:, 2] < flat_closed[:, 2].min() + 3.0,
                                        -flat_closed[:, 1], np.inf)))
-    half_diagonal = math.tan(math.radians(DIAGONAL_FOV / 2))
-    half_h = math.degrees(math.atan(half_diagonal * ASPECT[0] / math.hypot(*ASPECT)))
-    half_v = math.degrees(math.atan(half_diagonal * ASPECT[1] / math.hypot(*ASPECT)))
-    view = {"fov_deg": {"horizontal": round(2 * half_h, 1), "vertical": round(2 * half_v, 1)},
-            "aim": "camera centre to the gripperframe site, image width along gripper x"}
-    occluders = np.concatenate([wrist_roll, gripper_parts["sts3215_03a_v1"], mount_tris])
+    tip = model.sites["gripperframe"]
     targets = {"fingertip": tip, "fixed_jaw_tip": camera_side_tip(wrist_roll),
                "moving_jaw_tip": flat_closed[tip_index]}
-    normal = np.array([0.0, g.N_Y, g.N_Z])
-    for h, (_, center) in cameras.items():
-        aim = tip - center
-        forward = aim / np.linalg.norm(aim)
-        right = np.array([1.0, 0.0, 0.0]) - forward[0] * forward
-        right /= np.linalg.norm(right)
-        up = np.cross(right, forward)
-
-        def image_angles(point):
-            d = point - center
-            return (math.degrees(math.atan2(d @ right, d @ forward)),
-                    math.degrees(math.atan2(d @ up, d @ forward)))
-
-        entry = {"camera_center": [round(float(c), 1) for c in center],
-                 "fingertip_distance": round(float(np.linalg.norm(aim)), 1),
-                 "aim_from_pad_normal_deg": round(angle_between(aim, normal), 1)}
-        for name, point in targets.items():
-            horizontal, vertical = image_angles(point)
-            entry[name] = {"image_deg": [round(horizontal, 1), round(vertical, 1)],
-                           "visible": segment_hits(center, point, occluders) == 0}
-        in_frame = 0.0
-        for angle in np.linspace(0.0, jaw_range[1], 41):
-            jaw = model.triangles("moving_jaw_so101_v1", jaw_in_gripper(model, angle))[0][1]
-            horizontal, vertical = image_angles(jaw.reshape(-1, 3)[tip_index])
-            if abs(horizontal) <= half_h and abs(vertical) <= half_v:
-                in_frame = angle
-            else:
-                break
-        entry["moving_jaw_tip_in_frame_up_to_deg"] = round(math.degrees(in_frame), 1)
-        view[str(h)] = entry
+    occluders = np.concatenate([wrist_roll, gripper_parts["sts3215_03a_v1"], tris["mount"],
+                                tris["clip"]])
+    protrusion = g.B + g.WALL - g.CAMERA[1] / 2
+    view = {"lens": "assumed at the centre of the front face, axis along the holder y axis",
+            "lens_position": [round(float(c), 1) for c in lens],
+            "fov_deg": {"diagonal": min(DIAGONAL_FOV), "horizontal": round(2 * half_h, 1),
+                        "vertical": round(2 * half_v, 1)},
+            "window_mm": [round(2 * (g.A - g.LIP), 1), round(2 * (g.H - g.LIP), 1)],
+            "frame_in_front_of_camera_face_mm": round(protrusion, 2),
+            "lens_edge_margin_to_window_mm": round(
+                protrusion * math.tan(math.radians(max(DIAGONAL_FOV) / 2)), 2),
+            "window_margin_fov_deg": max(DIAGONAL_FOV),
+            "fingertip_distance": round(float(np.linalg.norm(tip - lens)), 1)}
+    for name, point in targets.items():
+        horizontal, vertical = image_angles(point)
+        view[name] = {"image_deg": [round(horizontal, 1), round(vertical, 1)],
+                      "in_frame": abs(horizontal) <= half_h and abs(vertical) <= half_v,
+                      "visible": segment_hits(lens, point, occluders) == 0}
+    in_frame = 0.0
+    for angle in np.linspace(0.0, jaw_range[1], 41):
+        jaw = model.triangles("moving_jaw_so101_v1", jaw_in_gripper(model, angle))[0][1]
+        horizontal, vertical = image_angles(jaw.reshape(-1, 3)[tip_index])
+        if abs(horizontal) <= half_h and abs(vertical) <= half_v:
+            in_frame = angle
+        else:
+            break
+    view["moving_jaw_tip_in_frame_up_to_deg"] = round(math.degrees(in_frame), 1)
     result["view"] = view
     result["targets"] = {k: [round(float(c), 1) for c in v] for k, v in targets.items()}
+    result["camera_cavity"] = {
+        "camera_mm": list(g.CAMERA), "clearance_per_side_mm": g.FIT,
+        "closed_faces": "bottom, top, back (cable slot), -x end, +x end (end clip)",
+        "front_window_mm": view["window_mm"], "cable_slot_mm": g.CABLE_SLOT}
+
     failures = []
     if not result["step"]["matches_generate"]:
         failures.append("STEP interface differs from generate.py")
-    if result["wrist_roll_part_points_inside_mount"]:
-        failures.append("mount enters the wrist roll part")
-    if result["moving_jaw_min_gap"] < MOVING_CLEARANCE:
-        failures.append("mount too close to the moving jaw")
-    for key, gap in result["mount_min_gap_to_arm"].items():
-        if gap < MOVING_CLEARANCE:
-            failures.append(f"mount too close to {key}")
-    for h in CAMERA_HEIGHTS:
-        if not view[str(h)]["fingertip"]["visible"]:
-            failures.append(f"fingertip hidden from the camera at {h} mm")
+    if result["body_points_outside_outline"]:
+        failures.append("gripper body leaves BODY_OUTLINE over the band height")
+    for k, v in result["wrist_roll_part_points_inside"].items():
+        if v:
+            failures.append(f"{k} enters the wrist roll part")
+    for k, v in result["moving_jaw_min_gap"].items():
+        if v < MOVING_CLEARANCE:
+            failures.append(f"{k} too close to the moving jaw")
+    for k, v in result["min_gap_to_arm"].items():
+        if k != "joint_range_deg" and v < MOVING_CLEARANCE:
+            failures.append(f"too close to {k}")
+    if result["holder_to_plus_y_band_arm"] < g.PEG_HEIGHT + BEND_CLEARANCE:
+        failures.append("holder leaves the +y band arm no room to bend")
+    if result["slide_on"]["holder_and_clip_min_gap_to_gripper"] < MOVING_CLEARANCE:
+        failures.append("the holder or the end clip hits the gripper while sliding on")
+    if result["slide_on"]["band_and_strut_points_inside_gripper"]:
+        failures.append("the band or the strut hits the gripper while sliding on")
+    if result["slide_on"]["band_and_strut_min_gap_to_moving_jaw"] < MOVING_CLEARANCE:
+        failures.append("the band or the strut hits the moving jaw while sliding on")
+    if result["slide_on"]["min_gap_to_wrist_at_that_roll"] < MOVING_CLEARANCE:
+        failures.append("the wrist blocks sliding the mount on at every roll")
+    for name in targets:
+        if not (view[name]["in_frame"] and view[name]["visible"]):
+            failures.append(f"{name} not seen by the camera")
     result["failures"] = failures
-    render_usage(model, mount, cameras[CAMERA_HEIGHTS[0]][0])
+    render_usage(model, mount, clip, tris["camera"])
     (DIRECTORY / "validation.json").write_text(json.dumps(result, indent=2, ensure_ascii=False)
                                                + "\n")
     print(json.dumps(result, indent=2, ensure_ascii=False))
     return 1 if failures else 0
 
 
-def render_usage(model, mount, camera_tris):
-    """Mount on the gripper at wrist roll 0, jaw closed, with the camera stand-in."""
+def render_usage(model, mount, clip, camera_tris):
+    """Mount and clip on the gripper at wrist roll 0, jaw slightly open, camera envelope inside."""
     import render as r
     from PIL import Image
 
@@ -447,25 +528,18 @@ def render_usage(model, mount, camera_tris):
     scene += [part(tri, (190, 190, 184)) for _, tri in
               model.triangles("wrist", gripper_from_wrist(model, 0.0))]
     scene.append(part(mesh_triangles(mount), (226, 112, 48)))
+    scene.append(part(mesh_triangles(clip), (54, 120, 200)))
     scene.append(part(camera_tris, (40, 42, 46)))
     image = Image.new("RGB", (1600, 1000), "#e9eef0")
     r.draw_scene(image, scene, (24, 24, 900, 952), *r.camera((0.75, 0.80, 0.35)),
-                 "ON THE GRIPPER  ·  CAMERA AS A 68.5 x 40.4 x 34.4 BOX")
+                 "ON THE GRIPPER  ·  CAMERA AS ITS 68.5 x 40.4 x 34.4 ENVELOPE")
     r.draw_scene(image, scene, (948, 24, 628, 952), (0, 1, 0), (0, 0, 1), (1, 0, 0),
                  "SIDE  ·  FINGERS DOWN")
     image.save(DIRECTORY / "usage.png", optimize=True)
 
 
-def free_at_zero(rolls, flexes, wrist_hits, arm_hits):
-    i = int(np.argmin(np.abs(rolls)))
-    if i in wrist_hits:
-        return None
-    free = [flexes[j] for j in range(len(flexes)) if (i, j) not in arm_hits]
-    return [round(math.degrees(min(free)), 1), round(math.degrees(max(free)), 1)] if free else None
-
-
 def penetration(shape, points, depth=0.1):
-    """Points of another part that lie inside the mount by more than `depth`."""
+    """Points of another part that lie inside the shape by more than `depth`."""
     from OCP.BRepClass3d import BRepClass3d_SolidClassifier
     from OCP.TopAbs import TopAbs_IN
     from OCP.gp import gp_Pnt

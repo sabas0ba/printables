@@ -18,17 +18,24 @@
     "outer_face_y": 24.0,
     "matches_generate": true
   },
-  "wrist_roll_part_points_inside_mount": 0,
-  "gripper_motor_min_gap": 6.69,
-  "moving_jaw_min_gap": 3.37,
-  "mount_min_gap_to_arm": {
-    "lower_arm/motor_holder_so101_wrist_v1": 10.0,
-    "lower_arm/sts3215_03a_v1": 10.0,
-    "lower_arm/under_arm_so101_v1": 10.0,
-    "wrist/sts3215_03a_no_horn_v1": 4.7,
-    "wrist/wrist_roll_pitch_so101_v2": 1.7
+  "body_points_outside_outline": 0,
+  "wrist_roll_part_points_inside": {
+    "mount_without_crush_ribs": 0,
+    "clip": 0
   },
-  "camera_clearance": {
+  "crush_rib_interference_mm": 0.1,
+  "gripper_motor_min_gap": {
+    "mount": 5.88,
+    "clip": 8.83
+  },
+  "holder_to_plus_y_band_arm": 2.9,
+  "plus_y_arm_strain_sliding_on": 0.0072,
+  "clip_arm_strain_snapping": 0.0098,
+  "moving_jaw_min_gap": {
+    "mount": 3.24,
+    "clip": 2.09
+  },
+  "min_gap_to_arm": {
     "joint_range_deg": {
       "wrist_roll": [
         -157.2,
@@ -39,97 +46,66 @@
         95.0
       ]
     },
-    "17.2": {
-      "wrist_roll_hitting_wrist_deg": [],
-      "wrist_flex_free_at_every_roll_deg": [
-        -95.0,
-        95.0
-      ],
-      "wrist_flex_free_at_roll_0_deg": [
-        -95.0,
-        95.0
-      ]
-    },
-    "45.0": {
-      "wrist_roll_hitting_wrist_deg": [],
-      "wrist_flex_free_at_every_roll_deg": [
-        -95.0,
-        95.0
-      ],
-      "wrist_flex_free_at_roll_0_deg": [
-        -95.0,
-        95.0
-      ]
-    }
+    "lower_arm/motor_holder_so101_wrist_v1": 10.0,
+    "lower_arm/sts3215_03a_v1": 10.0,
+    "lower_arm/under_arm_so101_v1": 10.0,
+    "wrist/sts3215_03a_no_horn_v1": 9.4,
+    "wrist/wrist_roll_pitch_so101_v2": 5.79
+  },
+  "slide_on": {
+    "travel_mm": 42.0,
+    "holder_and_clip_min_gap_to_gripper": 1.34,
+    "band_and_strut_points_inside_gripper": 0,
+    "band_and_strut_min_gap_to_moving_jaw": 5.36,
+    "note": "band without pegs and crush ribs, which bend the +y arm out while sliding on",
+    "best_wrist_roll_deg": -157.2,
+    "min_gap_to_wrist_at_that_roll": 10.0
   },
   "view": {
+    "lens": "assumed at the centre of the front face, axis along the holder y axis",
+    "lens_position": [
+      -1.9,
+      44.4,
+      -44.5
+    ],
     "fov_deg": {
+      "diagonal": 74.0,
       "horizontal": 66.6,
       "vertical": 40.6
     },
-    "aim": "camera centre to the gripperframe site, image width along gripper x",
-    "17.2": {
-      "camera_center": [
-        -1.8,
-        53.1,
-        -25.9
+    "window_mm": [
+      63.1,
+      29.0
+    ],
+    "frame_in_front_of_camera_face_mm": 2.3,
+    "lens_edge_margin_to_window_mm": 1.86,
+    "window_margin_fov_deg": 78.0,
+    "fingertip_distance": 70.0,
+    "fingertip": {
+      "image_deg": [
+        -4.9,
+        -4.8
       ],
-      "fingertip_distance": 90.0,
-      "aim_from_pad_normal_deg": 91.4,
-      "fingertip": {
-        "image_deg": [
-          -0.0,
-          -0.0
-        ],
-        "visible": true
-      },
-      "fixed_jaw_tip": {
-        "image_deg": [
-          -2.5,
-          3.1
-        ],
-        "visible": true
-      },
-      "moving_jaw_tip": {
-        "image_deg": [
-          12.6,
-          3.6
-        ],
-        "visible": true
-      },
-      "moving_jaw_tip_in_frame_up_to_deg": 25.0
+      "in_frame": true,
+      "visible": true
     },
-    "45.0": {
-      "camera_center": [
-        -1.8,
-        75.9,
-        -41.8
+    "fixed_jaw_tip": {
+      "image_deg": [
+        -8.2,
+        -0.7
       ],
-      "fingertip_distance": 94.9,
-      "aim_from_pad_normal_deg": 108.5,
-      "fingertip": {
-        "image_deg": [
-          0.0,
-          -0.0
-        ],
-        "visible": true
-      },
-      "fixed_jaw_tip": {
-        "image_deg": [
-          -2.5,
-          2.9
-        ],
-        "visible": true
-      },
-      "moving_jaw_tip": {
-        "image_deg": [
-          12.1,
-          3.5
-        ],
-        "visible": true
-      },
-      "moving_jaw_tip_in_frame_up_to_deg": 27.5
-    }
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip": {
+      "image_deg": [
+        11.3,
+        -0.2
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip_in_frame_up_to_deg": 20.0
   },
   "targets": {
     "fingertip": [
@@ -147,6 +123,20 @@
       3.6,
       -102.4
     ]
+  },
+  "camera_cavity": {
+    "camera_mm": [
+      68.5,
+      40.4,
+      34.4
+    ],
+    "clearance_per_side_mm": 0.3,
+    "closed_faces": "bottom, top, back (cable slot), -x end, +x end (end clip)",
+    "front_window_mm": [
+      63.1,
+      29.0
+    ],
+    "cable_slot_mm": 7.0
   },
   "failures": []
 }
