@@ -1,0 +1,12 @@
+title = "SO-101 wrist mount for Logitech C615"
+summary = "Wrist-view mount for the SO-101 follower arm: a plate screwed to the gripper's two M3 holes with a pad tilted toward the fingertips; a 1/4\"-20 hex bolt in a side-loaded T-slot goes into the tripod socket of the C615 clip, so the camera is not modified; clear of the moving jaw and of the wrist over the full wrist roll and flex ranges in the SO-101 MuJoCo model; fit and strength not yet checked on a print"
+prototype = true
+added = 2026-12-26
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "mount.stl"
+quantity = 1
+description = "Mount, one piece, in print orientation"

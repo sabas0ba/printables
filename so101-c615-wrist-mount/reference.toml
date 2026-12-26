@@ -1,0 +1,48 @@
+# Upstream SO-101 data used by check.py. Nothing here is copied into the part.
+# check.py downloads each file at the pinned commit into ../.work/so-arm100/
+# and refuses to use a file whose SHA-256 differs.
+
+[upstream]
+repository = "TheRobotStudio/SO-ARM100"
+commit = "141aea7bcac2744d92998e30268c413202a56f96"
+license = "Apache-2.0"
+
+[[files]]
+path = "LICENSE"
+sha256 = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+
+[[files]]
+path = "STEP/SO101/Follower_Specific/Wrist_Roll_Follower_SO101.step"
+sha256 = "b7f9d59f7991f425fff784eab07f0bf65471903dd6d6177e7cb109bebcd02b35"
+
+[[files]]
+path = "Simulation/SO101/so101_new_calib.xml"
+sha256 = "d75253eb568e8a7214db9c631ab7bed4217f608a26f7276ebe9a7636cac82580"
+
+[[files]]
+path = "Simulation/SO101/assets/sts3215_03a_v1.stl"
+sha256 = "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0"
+
+[[files]]
+path = "Simulation/SO101/assets/sts3215_03a_no_horn_v1.stl"
+sha256 = "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887"
+
+[[files]]
+path = "Simulation/SO101/assets/wrist_roll_pitch_so101_v2.stl"
+sha256 = "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae"
+
+[[files]]
+path = "Simulation/SO101/assets/wrist_roll_follower_so101_v1.stl"
+sha256 = "4b17b410a12d64ec39554abc3e8054d8a97384b2dc4a8d95a5ecb2a93670f5f4"
+
+[[files]]
+path = "Simulation/SO101/assets/moving_jaw_so101_v1.stl"
+sha256 = "785a9dded2f474bc1d869e0d3dae398a3dcd9c0c345640040472210d2861fa9d"
+
+[[files]]
+path = "Simulation/SO101/assets/under_arm_so101_v1.stl"
+sha256 = "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71"
+
+[[files]]
+path = "Simulation/SO101/assets/motor_holder_so101_wrist_v1.stl"
+sha256 = "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011"
