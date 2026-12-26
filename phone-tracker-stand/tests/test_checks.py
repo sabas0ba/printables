@@ -17,9 +17,10 @@ class Overlap(unittest.TestCase):
     def test_shifted_devices_are_detected(self):
         cases = (("stack", check.stack(), g.base(), (0, 0, -2)),
                  ("roller in base", check.roller_fixed(), g.base(), (2, 0, 0)),
-                 ("roller in ring", check.roller_fixed(), g.ring(), (0, 0, 1)),
-                 ("motor in ring", check.roller_rotor(), g.ring(), (3, 0, 0)),
-                 ("servo", check.servo(), g.yoke(), (0, 2, 0)))
+                 ("roller in race", check.roller_fixed(), g.race_lower(), (0, 0, 1)),
+                 ("motor in turntable", check.roller_rotor(), g.turntable(), (3, 0, 0)),
+                 ("servo", check.servo(), g.yoke(), (0, 2, 0)),
+                 ("frame in saddle", check.raise_to_axis(g.frame()), g.yoke(), (0, 0, -1)))
         for name, device, part, shift in cases:
             with self.subTest(name):
                 self.assertLess(check.overlap(device, part), 0.5)
@@ -33,6 +34,55 @@ class Overlap(unittest.TestCase):
         for step in range(0, 30, 5):
             lifted = g.jaw(1, g.APEX_ASSEMBLY).translate((0, -step, 0))
             self.assertLess(check.overlap(lifted, g.frame()), 0.5)
+
+
+class Race(unittest.TestCase):
+    def test_balls_hold_the_turntable_in_every_direction(self):
+        """Lifting, dropping or tilting the turntable presses balls against both races."""
+        ball = check.balls()
+        table = g.turntable()
+        fixed = g.race_lower().union(g.race_upper())
+        for shift in ((0, 0, 0.5), (0, 0, -0.5), (0.5, 0, 0)):
+            with self.subTest(shift):
+                self.assertGreater(check.overlap(ball, table.translate(shift)), 0.5)
+                self.assertGreater(check.overlap(ball.translate(shift), fixed), 0.5)
+        self.assertGreater(check.overlap(ball, table.rotate((0, 0, g.BALL_Z), (1, 0, g.BALL_Z), 1.0)), 0.5)
+
+
+class AssemblyOrder(unittest.TestCase):
+    """Parts moved along their insertion path must not hit what is already in place."""
+
+    def clear(self, part, others, direction, distances):
+        for distance in distances:
+            moved = part.translate(tuple(distance * d for d in direction))
+            for other in others:
+                self.assertLess(check.overlap(moved, other), 0.5, distance)
+
+    def test_race_and_turntable(self):
+        steps = (2, 6, 12, 20, 30)
+        rollers = (check.roller_fixed(), check.roller_rotor())
+        self.clear(g.race_lower(), rollers, (0, 0, 1), steps)
+        self.clear(g.turntable(), (*rollers, g.race_lower()), (0, 0, 1), steps)
+        self.clear(g.race_upper(), (*rollers, g.race_lower(), g.turntable()), (0, 0, 1), steps)
+
+    def test_frame_drops_into_the_saddle(self):
+        self.clear(check.raise_to_axis(g.frame()), (g.yoke(),), (0, 0, 1), (2, 6, 12, 20, 40))
+
+    def test_core_slides_in_under_the_yoke(self):
+        lean = math.radians(g.LEAN)
+        self.clear(check.stack(), (g.base(), g.yoke(), g.turntable()),
+                   (0, math.sin(lean), math.cos(lean)), (5, 15, 30, 45, 55))
+
+
+class Structure(unittest.TestCase):
+    def test_cantilever_matches_the_closed_form(self):
+        load, length, depth, width = 2.0, 100.0, 10.0, 5.0
+        moved, stress = check.solve_frame([(0, 0, 0), (length, 0, 0)],
+                                          [(0, 1, depth, width, (0, 1, 0))], {0},
+                                          {1: np.array([0, load, 0])})
+        inertia = width * depth ** 3 / 12
+        self.assertAlmostEqual(moved[1][1], load * length ** 3 / (3 * check.MODULUS * inertia))
+        self.assertAlmostEqual(stress, 6 * load * length / (width * depth ** 2))
 
 
 class Thread(unittest.TestCase):
@@ -61,8 +111,9 @@ class Sweep(unittest.TestCase):
 
 class Cable(unittest.TestCase):
     def test_neutral_is_straight(self):
-        straight = 50.0 - (g.NECK + check.CABLE_RADIUS)
-        self.assertAlmostEqual(check.taut_length(0), math.hypot(straight, 26.0), places=6)
+        straight = g.POST_Y - g.YOKE_BACK - 2 * check.CABLE_RADIUS
+        rise = g.NECK_WINDOW + 2 - check.POST_WINDOW
+        self.assertAlmostEqual(check.taut_length(0), math.hypot(straight, rise), places=6)
 
     def test_longest_at_both_ends_and_symmetric(self):
         lengths = [check.taut_length(a) for a in range(0, 181, 10)]
@@ -76,7 +127,7 @@ class Parameters(unittest.TestCase):
 
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTH", 190.0), ("PHONE_WIDTHS", (58.0, 96.0)),
-                            ("RING_BORE", 41.5), ("PIVOT_SCREW", 16.0), ("NUT_FLOOR", 7.0)):
+                            ("RING_BORE", 41.5), ("RIM_RADIUS", 31.0), ("BALL_COUNT", 31), ("PIVOT_SCREW", 16.0), ("NUT_FLOOR", 7.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 self.assertRaises(ValueError, g.check_parameters)
 

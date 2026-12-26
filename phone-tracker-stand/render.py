@@ -27,13 +27,14 @@ PLUG = (150, 134, 110)
 PHONE = (60, 66, 74)
 SCREEN = (70, 130, 190)
 CABLE = (190, 60, 60)
-COLORS = {"base": FIXED, "ring": TURNING, "yoke": TURNING, "frame": TILTING,
+COLORS = {"base": FIXED, "race-lower": (160, 182, 192), "race-upper": (160, 182, 192),
+          "turntable": (92, 146, 176), "balls": (225, 225, 230), "yoke": TURNING, "frame": TILTING,
           "jaw-left": SCREW, "jaw-right": SCREW, "screw": FIXED, "knob": SCREW,
           "stack": DEVICE, "roller_fixed": DEVICE, "roller_rotor": (70, 76, 84),
           "servo": DEVICE, "wheel": (70, 150, 130), "phone": PHONE,
           "dc_plug": PLUG, "rs485_plug": PLUG, "port_a_plug": PLUG, "roller_plug": PLUG}
 TILTED = ("frame", "jaw-left", "jaw-right", "screw", "knob", "wheel", "phone")
-TURNED = ("yoke", "servo", "roller_rotor")
+TURNED = ("turntable", "yoke", "servo", "roller_rotor")
 
 
 def mesh(shape):
@@ -150,17 +151,18 @@ def tube(points, color, radius=1.6):
 def cable_route():
     """Schematic route of the servo lead at pan 0: Port A, two posts, neck, beam, servo."""
     x = g.ear_x()
-    return [(g.PORT_A_X, -21, 72), (10, -28, 74), (40, -8, 50), (45, 0, 40), (52, 0, 34),
-            (38, 42, 36), (6, 58, 36), (0, 58, 34), (0, 50, 34), (-12, 38, 40), (-14, 26, 52),
-            (0, 20, 60), (0, 19, 68), (10, 19, 78), (48, 10, 80), (x - 8, 10, 80), (x, 6, 98),
-            (x + 6, 2, g.AXIS_Z - g.SERVO_SHAFT_END - 9)]
+    back, post = g.YOKE_BACK, g.POST_Y
+    return [(g.PORT_A_X, -34, 74), (10, -40, 74), (46, -14, 58), (50, 0, 50), (60, 0, 48),
+            (44, 50, 48), (8, post + 8, 48), (0, post + 8, 48), (0, post - 3, 48),
+            (-14, 48, 52), (-14, 34, 58), (0, back + 3, 60), (0, back + 3, 70), (18, back + 3, 78),
+            (48, 12, 80), (x - 8, 12, 80), (x + 9, 12, 100), (x + 9, 2, g.AXIS_Z - g.SERVO_SHAFT_END - 9)]
 
 
 def print_layout():
     """Printed parts side by side in their print orientation."""
-    positions = {"base": (0, 0), "yoke": (165, 5), "frame": (330, 45), "ring": (330, -35),
-                 "jaw-right": (396, -30), "jaw-left": (396, -72), "screw": (320, -82),
-                 "knob": (430, -50)}
+    positions = {"base": (0, 0), "yoke": (185, 5), "frame": (370, 60), "race-lower": (335, -10),
+                 "race-upper": (420, -10), "turntable": (490, 45), "jaw-right": (480, -20),
+                 "jaw-left": (530, -20), "screw": (350, -75), "knob": (430, -75)}
     parts = []
     for name, workplane in g.printed_parts().items():
         vertices, normals = mesh(workplane)
@@ -185,6 +187,16 @@ def main():
     draw_scene(preview, pose(parts, hidden=("phone", "screen")) + [cable], (810, 20, 770, 960),
                *camera((0.75, 1.0, 0.45)), "REAR  ·  PHONE HIDDEN, SERVO LEAD IN RED")
     preview.save(DIRECTORY / "preview.png", optimize=True)
+
+    # Half of the lower stand cut away through the ball race.
+    keep = cq.Workplane("XY").box(200, 100, 60, centered=(True, False, False)).translate((0, 0, -1))
+    cut = [with_color(*mesh(shapes[name].intersect(keep)), COLORS[name]) for name in
+           ("base", "race-lower", "race-upper", "turntable", "balls", "roller_fixed",
+            "roller_rotor", "yoke")]
+    section = Image.new("RGB", (1600, 760), BACKGROUND)
+    draw_scene(section, cut, (20, 20, 1560, 720), (1, 0, 0), (0, 0, 1), (0, -1, 0),
+               "SECTION AT y = 0  ·  BALLS CARRY THE WEIGHT, THIN ARMS TURN THE TABLE", padding=50)
+    section.save(DIRECTORY / "section.png", optimize=True)
 
     motion = Image.new("RGB", (1800, 1240), BACKGROUND)
     for column, tilt in enumerate((-45, 0, 45)):

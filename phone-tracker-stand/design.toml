@@ -1,5 +1,5 @@
 title = "Two-axis phone tracking stand for M5Stack"
-summary = "Pan and tilt stand for a phone in portrait: Unit Roller485 turns the yoke, a Servo Kit 180 servo tilts a self-centring screw clamp for phones 58 to 86 mm wide, CoreS3 with Module13.2 PwrCAN sits in the base; the phone centre lies on both axes; tilt is free of interference over the full servo range and pan over 360 degrees in the CAD model; held together by the screws, nuts and pins that come with the units; needs a separate 5 V supply for the servo; not yet printed"
+summary = "Pan and tilt stand for a phone in portrait: Unit Roller485 pans, a Servo Kit 180 servo tilts a self-centring screw clamp for phones 58 to 86 mm wide, CoreS3 with Module13.2 PwrCAN sits in the base; a printed race with 6 mm steel balls and a saddle beside the servo carry the weight, so the actuators only turn; the phone centre lies on both axes; no interference over the full tilt and pan ranges in the CAD model; needs balls, a few M3 screws and a separate 5 V supply for the servo; not yet printed"
 prototype = true
 added = 2026-12-26
 lang = "ja"
@@ -12,14 +12,24 @@ quantity = 1
 description = "Base: CoreS3 and PwrCAN holder, Roller485 seat, cable posts, converter tray"
 
 [[parts]]
-file = "ring.stl"
+file = "race-lower.stl"
 quantity = 1
-description = "Ring that clamps the Roller485 flange to the base"
+description = "Lower half of the fixed ball race; clamps the Roller485 flange to the base"
+
+[[parts]]
+file = "race-upper.stl"
+quantity = 1
+description = "Upper half of the fixed ball race"
+
+[[parts]]
+file = "turntable.stl"
+quantity = 1
+description = "Inner race and turntable with flexible arms to the motor"
 
 [[parts]]
 file = "yoke.stl"
 quantity = 1
-description = "Yoke on the Roller485 output with the servo post and the idle pivot"
+description = "Yoke on the turntable with the servo post, the saddle and the idle pivot"
 
 [[parts]]
 file = "frame.stl"

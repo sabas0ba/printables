@@ -2,39 +2,57 @@
   "parts": {
     "base": {
       "size_mm": [
-        116.0,
-        138.0,
-        57.0
+        140.0,
+        164.0,
+        60.0
       ],
-      "volume_cm3": 111.6,
-      "overhang_beyond_45deg_mm2": 410
+      "volume_cm3": 159.9,
+      "overhang_beyond_45deg_mm2": 480
     },
-    "ring": {
+    "race-lower": {
       "size_mm": [
-        62.0,
-        62.0,
-        4.0
+        74.0,
+        74.0,
+        8.0
       ],
-      "volume_cm3": 9.3,
+      "volume_cm3": 23.8,
       "overhang_beyond_45deg_mm2": 0
+    },
+    "race-upper": {
+      "size_mm": [
+        74.0,
+        74.0,
+        7.0
+      ],
+      "volume_cm3": 16.8,
+      "overhang_beyond_45deg_mm2": 80
+    },
+    "turntable": {
+      "size_mm": [
+        59.0,
+        59.0,
+        26.2
+      ],
+      "volume_cm3": 27.2,
+      "overhang_beyond_45deg_mm2": 160
     },
     "yoke": {
       "size_mm": [
-        160.2,
-        166.4,
-        34.0
+        174.2,
+        168.4,
+        44.0
       ],
-      "volume_cm3": 58.1,
+      "volume_cm3": 117.8,
       "overhang_beyond_45deg_mm2": 1300
     },
     "frame": {
       "size_mm": [
-        124.0,
+        133.0,
         36.0,
-        43.0
+        46.0
       ],
-      "volume_cm3": 38.0,
-      "overhang_beyond_45deg_mm2": 220
+      "volume_cm3": 46.1,
+      "overhang_beyond_45deg_mm2": 380
     },
     "screw": {
       "size_mm": [
@@ -58,40 +76,49 @@
       "size_mm": [
         28.0,
         37.7,
-        18.0
+        19.0
       ],
-      "volume_cm3": 9.5,
-      "overhang_beyond_45deg_mm2": 180
+      "volume_cm3": 10.3,
+      "overhang_beyond_45deg_mm2": 190
     },
     "jaw-left": {
       "size_mm": [
         28.0,
         37.7,
-        18.0
+        19.0
       ],
-      "volume_cm3": 9.5,
+      "volume_cm3": 10.3,
       "overhang_beyond_45deg_mm2": 190
     }
   },
   "overlap_mm3": {
     "base / stack": 0.0,
     "base / roller_fixed": 0.0,
-    "base / ring": 0.0,
-    "ring / roller_fixed": 0.0,
-    "ring / roller_rotor": 0.0,
+    "base / race-lower": 0.0,
+    "race-lower / race-upper": 0.0,
+    "race-lower / roller_fixed": 0.0,
+    "race-lower / roller_rotor": 0.0,
+    "race-lower / turntable": 0.0,
+    "race-upper / turntable": 0.0,
+    "turntable / roller_rotor": 0.0,
+    "turntable / yoke": 0.0,
     "yoke / roller_rotor": 0.0,
+    "balls / race-lower": 0.0,
+    "balls / race-upper": 0.0,
+    "balls / turntable": 0.0,
     "yoke / servo": 0.0,
     "yoke / frame": 0.0,
     "servo / frame": 0.0,
     "yoke / wheel": 0.0,
     "stack / roller_fixed": 0.0,
     "stack / roller_rotor": 0.0,
-    "stack / ring": 0.0,
+    "stack / race-lower": 0.0,
+    "stack / race-upper": 0.0,
     "base / dc_plug": 0.0,
     "base / rs485_plug": 0.0,
     "base / port_a_plug": 0.0,
     "base / roller_plug": 0.0,
-    "ring / roller_plug": 0.0,
+    "race-lower / roller_plug": 0.0,
     "roller_plug / rs485_plug": 0.0,
     "roller_plug / dc_plug": 0.0,
     "roller_plug / stack": 0.0
@@ -115,48 +142,80 @@
     }
   },
   "pan_clearance_any_angle_mm": {
-    "yoke / base": 8.1,
-    "yoke / ring": 24.0,
-    "yoke / stack": 5.5,
+    "turntable / base": 4.0,
+    "turntable / race-lower": 0.8,
+    "turntable / race-upper": 2.0,
+    "turntable / stack": 11.2,
+    "turntable / port_a_plug": 29.9,
+    "turntable / dc_plug": 26.7,
+    "turntable / rs485_plug": 20.8,
+    "yoke / base": 11.7,
+    "yoke / race-lower": 22.3,
+    "yoke / race-upper": 15.0,
+    "yoke / stack": 9.8,
     "yoke / port_a_plug": 4.0,
-    "yoke / dc_plug": 29.9,
-    "yoke / rs485_plug": 19.8,
-    "servo / base": 104.4,
-    "servo / ring": 146.8,
-    "servo / stack": 98.3,
-    "servo / port_a_plug": 90.8,
-    "servo / dc_plug": 129.1,
-    "servo / rs485_plug": 112.1,
-    "tilting parts / highest fixed point": 19.7
+    "yoke / dc_plug": 32.2,
+    "yoke / rs485_plug": 20.8,
+    "servo / base": 106.5,
+    "servo / race-lower": 146.3,
+    "servo / race-upper": 139.7,
+    "servo / stack": 101.2,
+    "servo / port_a_plug": 93.0,
+    "servo / dc_plug": 133.1,
+    "servo / rs485_plug": 115.8,
+    "tilting parts / highest fixed point": 23.7
   },
   "tilt_clearance_any_angle_mm": {
-    "frame / yoke": 0.5,
+    "frame / yoke": 0.2,
     "frame / servo": 9.2,
-    "jaws / yoke": 9.5,
-    "jaws / servo": 18.2,
+    "jaws / yoke": 10.5,
+    "jaws / servo": 24.2,
     "phone / yoke": 7.8,
-    "phone / servo": 28.2
+    "phone / servo": 35.2
   },
   "servo_cable": {
     "taut_neutral_mm": 40,
-    "taut_max_mm": 94,
-    "free_length_mm": 110.0,
-    "fixed_side_mm": 141,
-    "moving_side_mm": 178,
-    "total_mm": 428,
+    "taut_max_mm": 104,
+    "free_length_mm": 115.0,
+    "fixed_side_mm": 170,
+    "moving_side_mm": 191,
+    "total_mm": 475,
     "available_extensions_mm": 600.0
   },
   "balance": {
     "phone_mass_g": 300.0,
-    "rotating_mass_g": 476,
-    "phone_mass_limit_by_roller_g": 324,
-    "tilting_parts_without_phone_g": 80,
-    "cradle_torque_kgfcm": 0.13,
+    "rotating_mass_g": 621,
+    "tilting_parts_without_phone_g": 92,
+    "cradle_torque_kgfcm": 0.15,
     "phone_offset_torque_kgfcm": 0.21,
-    "servo_stall_ratio": 0.21,
-    "total_mass_g": 726,
-    "center_of_mass_height_mm": 118,
-    "min_tip_angle_deg": 24.3,
-    "push_at_phone_centre_to_tip_N": 2.1
+    "saddle_friction_torque_kgfcm": 0.09,
+    "servo_stall_ratio": 0.28,
+    "total_mass_g": 924,
+    "center_of_mass_height_mm": 109,
+    "min_tip_angle_deg": 30.3,
+    "push_at_phone_centre_to_tip_N": 3.1
+  },
+  "yoke_structure": {
+    "weight": {
+      "phone_centre_moves_mm": 0.08,
+      "stress_MPa": 0.27
+    },
+    "handling_3g": {
+      "phone_centre_moves_mm": 0.25,
+      "stress_MPa": 0.81
+    },
+    "push_back_5N": {
+      "phone_centre_moves_mm": 0.5,
+      "stress_MPa": 1.06
+    },
+    "push_side_5N": {
+      "phone_centre_moves_mm": 1.02,
+      "stress_MPa": 2.23
+    }
+  },
+  "motor_coupling": {
+    "arm_free_length_mm": 24.1,
+    "axial_stiffness_N_per_mm": 3.0,
+    "motor_load_at_0.3mm_error_N": 0.9
   }
 }

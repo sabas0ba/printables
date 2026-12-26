@@ -5,6 +5,10 @@ The phone stands in portrait in the plane y = 0 with its centre on the tilt
 axis (parallel to x, through y = 0, z = AXIS_Z), so its weight puts no torque
 on the servo. The cradle and jaws are modelled relative to the tilt axis.
 
+Weight does not rest on the actuators. A ball race around the Roller485 carries
+the turning parts and the motor drives them through flexible arms; a saddle on
+the yoke carries the tilting frame beside the servo.
+
 Interface values come from the official drawings and STL files listed in the
 README. No upstream geometry is copied into the parts.
 """
@@ -26,7 +30,7 @@ STACK_WIDTH = 54.0
 STACK_DEPTH = 15.5 + 13.2
 STACK_FIT = 0.25               # per side
 LEAN = 15.0
-STACK_REAR = (-41.0, 5.5)      # (y, z) of the rear bottom edge of the stack
+STACK_REAR = (-52.0, 5.5)      # (y, z) of the rear bottom edge of the stack
 WALL = 3.0
 LIP = 2.2                      # bezel overlap at the screen edge
 LIP_THICKNESS = 2.5
@@ -46,28 +50,62 @@ CAP_SCREW_CIRCLE = 20.0        # four M3 screws into the motor
 OFFICIAL_FLANGE = 2.0          # flange under the bundled M3 x 14 screws
 
 FLOOR = 4.0
-PLATE_X = 58.0
-PLATE_Y = (-78.0, 60.0)
-BLOCK = 31.0                   # half width of the Roller485 block
-RING_SCREW = 25.5
-RING_THICKNESS = 4.0
+PLATE_X = 70.0
+PLATE_Y = (-90.0, 74.0)
+BLOCK = 37.0                   # half width of the Roller485 block
+RING_SCREW = 30.0
 RING_PRELOAD = 0.3             # gap between block and ring before tightening
 RING_BORE = 43.2
 NUT_FLATS = 5.7
 NUT_SLOT = 2.8
 NUT_FLOOR = 9.0
+
+# Ball race: 6 mm balls between 45 degree faces, so it takes weight, uplift
+# and tilting moment. The fixed race is split at the ball centre.
+BALL = 6.0
+BALL_CIRCLE = 29.0             # radius of the ball centres
+BALL_Z = 24.0
+BALL_FIT = 0.1                 # clearance normal to each face
+BALL_COUNT = 28
+RACE_GAP = 1.0                 # radial gap from the ball circle to either race
+RACE_LIP_TOP = 19.0            # clamping lip of the lower race over the Roller485
+RACE_TOP = 31.0
+RACE_SCREW = 20.0              # M3 x 20 socket head
+HEAD = (6.2, 3.2)              # counterbore for the head
+
+# Turntable: skirt around the motor, rigid rim, flexible arms to the motor.
+SKIRT_BORE = 22.0
+SKIRT_BOTTOM = 19.8
+RIM_RADIUS = 29.5              # passes through the upper race
+RIM_BOTTOM = 33.0
+ARM_COUNT = 3
+ARM_THICKNESS = 1.2
+ARM_RADII = (15.7, 19.7)
+ARM_ANGLE = 104.0
+HUB_RADIUS = 14.2
+YOKE_SCREWS = (19.3, 16.8)     # M3 x 12 countersunk, nuts in the rim
+YOKE_NUT_FLOOR = 40.0
+
+POST_Y = 64.0                  # rear cable post
 CSK_HEAD = 6.4
 SCREW_CLEARANCE = 3.4
 
 # Yoke.
 CAP_TOP = FLOOR + ROLLER_HEIGHT
-NECK = 17.0                    # half width of the square neck
-NECK_WALL = 3.0
-NECK_FLOOR = 5.0
+TABLE_TOP = CAP_TOP + OFFICIAL_FLANGE
+YOKE_FLANGE = 5.0
+YOKE_BACK = 22.0               # rear face, on the bed when printed
+NECK_X = 15.0                  # half width of the neck
+NECK_FRONT = -13.0
+NECK_WALL = 4.0
 BEAM_Z = 82.0
-BEAM_THICKNESS = 8.0
-BEAM_Y = (3.0, 17.0)
-AXIS_Z = 183.0
+BEAM_THICKNESS = 12.0
+BEAM_FRONT = 3.0
+AXIS_Z = 187.0
+SADDLE = (64.6, 68.4)          # x range of the plate that carries the frame
+SADDLE_FIT = 0.2
+WEB_FRONT = 18.0
+NECK_WINDOW = 58.0
 
 # Servo Kit 180: clamp 40 x 16.6, wheel face 35.86 above the clamp bottom,
 # ear holes 4.85 on a 32 pitch 11.67 above the bottom, shaft 14.62 from the
@@ -86,17 +124,19 @@ PIN_HOLE = 4.9
 PIN_COLLAR = (6.3, 0.9)
 
 # Cradle and clamp.
-EAR_IN, EAR_OUT = 54.0, 62.0
+EAR_IN, EAR_OUT = 56.0, 64.0
+JOURNAL_RADIUS = 15.0
+JOURNAL_END = 69.0             # wheel face; the journal runs from EAR_OUT to here
 PIVOT_GAP = 0.5
 IDLE_POST = 5.5
 PIVOT_SCREW = 14.0             # M3 x 14 socket head
-FRAME_BACK = (27.0, 30.0)
+FRAME_BACK = (27.0, 31.0)
 FRAME_HALF = 18.0
 SCREW_Y = 19.0
 JAW_HALF = 11.0
 TAB = 3.0
 JAW_INNER = 15.0               # from the groove apex to the inner end of the foot
-JAW_WALL = 3.0
+JAW_WALL = 4.0
 GROOVE = 8.0
 SLIDE_FIT = 0.3
 APEX_ASSEMBLY = 24.5
@@ -153,8 +193,17 @@ def countersunk(x, y, top, length):
 
 
 def check_parameters():
-    if FLOOR + ROLLER_FLANGE + RING_THICKNESS - 12.0 > NUT_FLOOR - 0.5:
-        raise ValueError("M3 x 12 does not pass through the nut under the ring")
+    if RACE_TOP - HEAD[1] - RACE_SCREW > NUT_FLOOR - 0.5:
+        raise ValueError("M3 x 20 does not pass through the nut under the race")
+    if TABLE_TOP + YOKE_FLANGE - 12.0 > YOKE_NUT_FLOOR - 0.5:
+        raise ValueError("M3 x 12 does not pass through the nut in the turntable")
+    groove = BALL / math.sqrt(2)
+    if BALL_CIRCLE - groove - SKIRT_BORE < 2.5 or BLOCK - BALL_CIRCLE - groove < 2.5:
+        raise ValueError("The race groove leaves too little material")
+    if RIM_RADIUS > BALL_CIRCLE + RACE_GAP - 0.4:
+        raise ValueError("The upper race cannot be put over the turntable")
+    if 2 * math.pi * BALL_CIRCLE < BALL_COUNT * BALL + 3:
+        raise ValueError("Too many balls for the race")
     if RING_BORE < MOTOR_DIAMETER + 2.0:
         raise ValueError("The ring touches the motor")
     tip = EAR_OUT + PIVOT_GAP + IDLE_POST - PIVOT_SCREW
@@ -164,7 +213,7 @@ def check_parameters():
                              (PHONE_WIDTHS[1], PHONE_THICKNESS[1])):
         if not APEX_RANGE[0] <= (width + thickness) / 2 <= APEX_RANGE[1]:
             raise ValueError("The jaws do not reach the phone width range")
-    if APEX_RANGE[1] + JAW_WALL > EAR_IN - 0.9:
+    if APEX_RANGE[1] + JAW_WALL > EAR_IN - 1.4:
         raise ValueError("The open jaw touches the ear")
     if APEX_RANGE[0] - JAW_INNER + 8.0 < NOTCH[1] + 3.5:
         raise ValueError("The jaw tab leaves the rail at the narrowest phone")
@@ -207,11 +256,12 @@ def base():
             body = body.cut(box(reach, (y - NUT_FLATS / 2, y + NUT_FLATS / 2),
                                 (NUT_FLOOR, NUT_FLOOR + NUT_SLOT)))
     # Cable posts: the servo lead is woven through two windows, without a tie.
-    rear = box((-9, 9), (52, 56), (0, 46)).cut(cable_windows("y", (0, 54), (30, 38)))
-    side = box((46, 50), (-9, 9), (0, 46)).cut(cable_windows("x", (48, 0), (30, 38)))
+    rear = box((-9, 9), (POST_Y, POST_Y + 5), (0, 60)).cut(
+        cable_windows("y", (0, POST_Y + 2), (44, 52)))
+    side = box((52, 57), (-9, 9), (0, 60)).cut(cable_windows("x", (54, 0), (44, 52)))
     # Tray for the 5 V converter of the servo.
-    tray = (box((33, 56), (22, 57), (0, 12)).cut(box((35, 54), (24, 55), (FLOOR, 13)))
-            .cut(box((30, 36), (32, 40), (FLOOR, 13))))
+    tray = (box((42, 65), (30, 65), (0, 12)).cut(box((44, 63), (32, 63), (FLOOR, 13)))
+            .cut(box((40, 45), (38, 46), (FLOOR, 13))))
     return union([body, rear, side, tray])
 
 
@@ -222,17 +272,76 @@ def cable_windows(axis, center, heights):
     return union([box(*sizes[axis], (z, z + 4)) for z in heights])
 
 
-@cache
-def ring():
-    """Clamps the four flange corners of the Roller485 beside the motor."""
-    z0 = FLOOR + ROLLER_FLANGE
-    plate = (box((-BLOCK, BLOCK), (-BLOCK, BLOCK), (z0, z0 + RING_THICKNESS))
-             .edges("|Z").fillet(3))
-    plate = plate.cut(cylinder("z", (0, 0, z0 - 1), RING_BORE, 9))
+def groove():
+    """Diamond ring that cuts the race grooves; a ball touches all four faces."""
+    reach = (BALL / 2 + BALL_FIT) * math.sqrt(2)
+    return (cq.Workplane("XZ").polyline([(BALL_CIRCLE - reach, BALL_Z), (BALL_CIRCLE, BALL_Z - reach),
+                                         (BALL_CIRCLE + reach, BALL_Z), (BALL_CIRCLE, BALL_Z + reach)])
+            .close().revolve(360, (0, 0, 0), (0, 1, 0)))
+
+
+def race(z0, z1):
+    body = box((-BLOCK, BLOCK), (-BLOCK, BLOCK), (z0, z1)).edges("|Z").fillet(3)
     for x in (-RING_SCREW, RING_SCREW):
         for y in (-RING_SCREW, RING_SCREW):
-            plate = plate.cut(countersunk(x, y, z0 + RING_THICKNESS, 9))
-    return plate
+            body = body.cut(cylinder("z", (x, y, z0 - 1), SCREW_CLEARANCE, 30))
+    return body.cut(cylinder("z", (0, 0, RACE_LIP_TOP), 2 * (BALL_CIRCLE + RACE_GAP), 30)).cut(groove())
+
+
+@cache
+def race_lower():
+    """Lower half of the fixed race; its lip clamps the corners of the Roller485 flange."""
+    return race(FLOOR + ROLLER_FLANGE, BALL_Z).cut(cylinder("z", (0, 0, 0), RING_BORE, 40))
+
+
+@cache
+def race_upper():
+    body = race(BALL_Z, RACE_TOP)
+    for x in (-RING_SCREW, RING_SCREW):
+        for y in (-RING_SCREW, RING_SCREW):
+            body = body.cut(cylinder("z", (x, y, RACE_TOP - HEAD[1]), HEAD[0], 9))
+    return body
+
+
+def sector(r0, r1, a0, a1, z0, z1):
+    """Annular sector between the radii and angles (degrees)."""
+    points = [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
+              for r, angles in ((r1, (a0, (a0 + a1) / 2, a1)), (r0, (a1, (a0 + a1) / 2, a0)))
+              for a in angles]
+    return (cq.Workplane("XY", origin=(0, 0, z0)).moveTo(*points[0])
+            .threePointArc(points[1], points[2]).lineTo(*points[3])
+            .threePointArc(points[4], points[5]).close().extrude(z1 - z0))
+
+
+@cache
+def turntable():
+    """Inner race, carried by the balls and turned by the motor through flexible arms."""
+    body = cylinder("z", (0, 0, RIM_BOTTOM), 2 * RIM_RADIUS, TABLE_TOP - RIM_BOTTOM)
+    body = body.union(cylinder("z", (0, 0, SKIRT_BOTTOM), 2 * (BALL_CIRCLE - RACE_GAP),
+                               RIM_BOTTOM - SKIRT_BOTTOM + 1))
+    body = body.cut(cylinder("z", (0, 0, 0), 2 * SKIRT_BORE, 99)).cut(groove())
+    hub = cylinder("z", (0, 0, CAP_TOP), 2 * HUB_RADIUS, OFFICIAL_FLANGE)
+    hub = hub.cut(cylinder("z", (0, 0, 0), 9, 99))
+    z = (TABLE_TOP - ARM_THICKNESS, TABLE_TOP)
+    inner, outer = ARM_RADII
+    for index in range(ARM_COUNT):
+        start = 360 / ARM_COUNT * index
+        hub = hub.union(sector(inner, outer, start, start + ARM_ANGLE, *z))
+        hub = hub.union(sector(HUB_RADIUS - 1, inner + 1, start, start + 14, *z))
+        hub = hub.union(sector(outer - 1, SKIRT_BORE + 1, start + ARM_ANGLE - 12,
+                               start + ARM_ANGLE, *z))
+    body = body.union(hub)
+    offset = CAP_SCREW_CIRCLE / 2 / math.sqrt(2)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            body = body.cut(countersunk(sx * offset, sy * offset, TABLE_TOP, 9))
+            x, y = sx * YOKE_SCREWS[0], sy * YOKE_SCREWS[1]
+            body = body.cut(cylinder("z", (x, y, YOKE_NUT_FLOOR - 2), SCREW_CLEARANCE, 20))
+            slot = box((-NUT_FLATS / math.sqrt(3), 12), (-NUT_FLATS / 2, NUT_FLATS / 2),
+                       (YOKE_NUT_FLOOR, YOKE_NUT_FLOOR + NUT_SLOT))
+            angle = math.degrees(math.atan2(y, x))
+            body = body.cut(slot.rotate((0, 0, 0), (0, 0, 1), angle).translate((x, y, 0)))
+    return body
 
 
 def gusset(x0, x1, z0, z1, y):
@@ -242,7 +351,7 @@ def gusset(x0, x1, z0, z1, y):
 
 
 def ear_x():
-    return EAR_OUT + SERVO_HEIGHT - SERVO_EAR
+    return JOURNAL_END + SERVO_HEIGHT - SERVO_EAR
 
 
 def ear_heights():
@@ -252,29 +361,40 @@ def ear_heights():
 
 @cache
 def yoke():
-    top = BEAM_Z + BEAM_THICKNESS
-    neck = box((-NECK, NECK), (-NECK, NECK), (CAP_TOP, top)).edges("|Z").chamfer(4)
-    inner = NECK - NECK_WALL
-    neck = neck.cut(box((-inner, inner), (-inner, inner), (CAP_TOP + NECK_FLOOR, top + 1)))
-    idle_out = EAR_OUT + PIVOT_GAP + IDLE_POST
-    idle_in = EAR_OUT + PIVOT_GAP
-    post_x = (ear_x() - 6, ear_x() + 6)
-    beam = box((-idle_out, post_x[1]), BEAM_Y, (BEAM_Z, top))
-    beam = beam.cut(box((-inner, inner), (-inner, inner), (0, top + 1)))
-    servo_post = box(post_x, (SERVO_SHAFT_BACK, BEAM_Y[1]), (BEAM_Z, ear_heights()[1] + 6))
-    idle_post = (box((-idle_out, -idle_in), (3, BEAM_Y[1]), (BEAM_Z, AXIS_Z + 8))
-                 .union(box((-idle_out, -idle_in), (0, BEAM_Y[1]), (AXIS_Z - 8, AXIS_Z + 8)))
-                 .union(cylinder("x", (-idle_out, 0, AXIS_Z), 16, IDLE_POST)))
-    body = union([neck, beam, servo_post, idle_post,
-                  gusset(post_x[0], post_x[0] - 14, top, top + 14, (SERVO_SHAFT_BACK, BEAM_Y[1])),
-                  gusset(-idle_in, -idle_in + 14, top, top + 14, BEAM_Y),
-                  gusset(NECK, NECK + 16, BEAM_Z, BEAM_Z - 16, BEAM_Y),
-                  gusset(-NECK, -NECK - 16, BEAM_Z, BEAM_Z - 16, BEAM_Y)])
-    offset = CAP_SCREW_CIRCLE / 2 / math.sqrt(2)
-    for x in (-offset, offset):
-        for y in (-offset, offset):
-            body = body.cut(countersunk(x, y, CAP_TOP + OFFICIAL_FLANGE, 9))
-            body = body.cut(cylinder("z", (x, y, CAP_TOP + OFFICIAL_FLANGE), CSK_HEAD + 0.4, 9))
+    top, back = BEAM_Z + BEAM_THICKNESS, YOKE_BACK
+    foot = TABLE_TOP + YOKE_FLANGE
+    flange = (cylinder("z", (0, 0, TABLE_TOP), 2 * RIM_RADIUS, YOKE_FLANGE)
+              .intersect(box((-28, 28), (-back, back), (0, 99))))
+    neck = box((-NECK_X, NECK_X), (NECK_FRONT, back), (TABLE_TOP, top)).edges("|Z").chamfer(4)
+    inner = ((NECK_WALL - NECK_X, NECK_X - NECK_WALL), (NECK_FRONT + NECK_WALL, back - NECK_WALL))
+    hollow = box(*inner, (TABLE_TOP - 1, top + 1))
+    idle_in, idle_out = EAR_OUT + PIVOT_GAP, EAR_OUT + PIVOT_GAP + IDLE_POST
+    rib_out = idle_out + 5
+    post = (ear_x() - 6, ear_x() + 6)
+    beam = box((-rib_out, post[1]), (BEAM_FRONT, back), (BEAM_Z, top))
+    # Idle side: plate for the pivot bolt with a rib behind the bolt head.
+    idle = (box((-idle_out, -idle_in), (0, back), (BEAM_Z, AXIS_Z + 8))
+            .union(cylinder("x", (-idle_out, 0, AXIS_Z), 16, IDLE_POST))
+            .union(box((-rib_out, -idle_in), (10, back), (BEAM_Z, AXIS_Z + 8))))
+    # Servo side: saddle plate and servo post, tied by a web at the back.
+    radius = JOURNAL_RADIUS + SADDLE_FIT
+    saddle = (box(SADDLE, (BEAM_FRONT, back), (BEAM_Z, AXIS_Z))
+              .union(box(SADDLE, (-radius / math.sqrt(2), back), (AXIS_Z - 26, AXIS_Z)))
+              .cut(cylinder("x", (SADDLE[0] - 1, 0, AXIS_Z), 2 * radius, 9)))
+    servo_post = box(post, (SERVO_SHAFT_BACK, back), (BEAM_Z, ear_heights()[1] + 6))
+    web = box((SADDLE[0], post[1]), (WEB_FRONT, back), (BEAM_Z, AXIS_Z - 12))
+    body = union([neck.cut(hollow), beam.cut(hollow), idle, saddle, servo_post, web,
+                  gusset(SADDLE[0], SADDLE[0] - 16, top, top + 24, (BEAM_FRONT, back)),
+                  gusset(-idle_in, -idle_in + 16, top, top + 24, (BEAM_FRONT, back)),
+                  gusset(NECK_X, NECK_X + 12, BEAM_Z, BEAM_Z - 12, (BEAM_FRONT, back)),
+                  gusset(-NECK_X, -NECK_X - 12, BEAM_Z, BEAM_Z - 12, (BEAM_FRONT, back)),
+                  flange.cut(cylinder("z", (0, 0, 0), 28, 99))])
+    # Room for the flexible arms and the screw heads of the motor.
+    body = body.cut(cylinder("z", (0, 0, TABLE_TOP - 1), 2 * SKIRT_BORE + 1, 2.2))
+    for x in (-YOKE_SCREWS[0], YOKE_SCREWS[0]):
+        for y in (-YOKE_SCREWS[1], YOKE_SCREWS[1]):
+            body = body.cut(countersunk(x, y, foot, 9))
+            body = body.cut(cylinder("z", (x, y, foot), CSK_HEAD + 0.6, 24))
     for z in ear_heights():
         body = body.cut(cylinder("y", (ear_x(), 0, z), PIN_HOLE, 30))
         body = body.cut(cylinder("y", (ear_x(), SERVO_SHAFT_BACK - 1, z), PIN_COLLAR[0],
@@ -282,9 +402,9 @@ def yoke():
     body = body.cut(cylinder("x", (-idle_out - 1, 0, AXIS_Z), SCREW_CLEARANCE, 12))
     body = body.cut(cq.Workplane("YZ", origin=(-idle_in - 2.6, 0, AXIS_Z))
                     .polygon(6, NUT_FLATS / math.cos(math.pi / 6)).extrude(5))
-    body = body.cut(cable_windows("y", (0, 18), (56, 64)))
-    body = body.cut(cable_windows("y", (ear_x(), 12), (120, 128)))
-    return body.cut(union([box((x, x + 4), (5.5, 14.5), (0, 99)) for x in (44, 52)]))
+    body = body.cut(cable_windows("y", (0, back), (NECK_WINDOW, NECK_WINDOW + 8)))
+    body = body.cut(cable_windows("y", (77.5, back), (122, 130)))
+    return body.cut(union([box((x, x + 4), (8, 17), (0, 99)) for x in (50, 58)]))
 
 
 @cache
@@ -313,10 +433,16 @@ def frame():
         ear = (cylinder("x", (inner, 0, 0), 26, outer - inner)
                .union(box((inner, outer), (0, y1), (-13, 13))))
         body = body.union(ear)
+    # Journal that rests in the saddle; trimmed at 45 degrees where it overhangs the bed.
+    journal = cylinder("x", (EAR_OUT - 1, 0, 0), 2 * JOURNAL_RADIUS, JOURNAL_END - EAR_OUT + 1)
+    trim = (cq.Workplane("XY", origin=(0, 0, -20))
+            .polyline([(EAR_OUT, 16), (EAR_OUT + 6, 10), (EAR_OUT + 6, 20), (EAR_OUT, 20)])
+            .close().extrude(40))
+    body = body.union(journal.cut(trim))
     for y, z in ((WHEEL_HOLES, 0), (-WHEEL_HOLES, 0), (0, WHEEL_HOLES), (0, -WHEEL_HOLES)):
-        body = body.cut(cylinder("x", (EAR_IN - 1, y, z), PIN_HOLE, 10))
-        body = body.cut(cylinder("x", (EAR_OUT - PIN_COLLAR[1], y, z), PIN_COLLAR[0], 2))
-    body = body.cut(cylinder("x", (EAR_IN - 1, 0, 0), 7.5, 10))
+        body = body.cut(cylinder("x", (EAR_IN - 1, y, z), PIN_HOLE, 20))
+        body = body.cut(cylinder("x", (JOURNAL_END - PIN_COLLAR[1], y, z), PIN_COLLAR[0], 2))
+    body = body.cut(cylinder("x", (EAR_IN - 1, 0, 0), 7.5, 20))
     body = body.cut(cylinder("x", (-EAR_OUT - 1, 0, 0), 3.3, 10))
     window = 6.0
     return body.cut(box((-window, window), (y0 - 1, y1 + 1), (-13, 13)))
@@ -410,7 +536,9 @@ def printed_parts():
         return on_bed(shape.rotate((0, 0, 0), (1, 0, 0), -90))
     return {
         "base": on_bed(base()),
-        "ring": on_bed(ring()),
+        "race-lower": on_bed(race_lower()),
+        "race-upper": on_bed(race_upper().rotate((0, 0, 0), (1, 0, 0), 180)),
+        "turntable": on_bed(turntable().rotate((0, 0, 0), (1, 0, 0), 180)),
         "yoke": back_down(yoke()),
         "frame": back_down(frame()),
         "screw": on_bed(screw()),

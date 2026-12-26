@@ -27,7 +27,7 @@ MODELS = {
     "cmf-watch-3-pro-charging-dock": ("dock.stl", "coupon.stl", "views.png", "sections.png",
                                       "preview.png", "usage.png"),
     "phone-tracker-stand": ("*.stl", "validation.json", "preview.png", "motion.png",
-                            "parts.png"),
+                            "parts.png", "section.png"),
 }
 
 
