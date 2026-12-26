@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 WORK = ROOT.parent / ".work" / ROOT.name
 SOURCE = ROOT / "src" / "mount.scad"
-PARTS = {"bracket": 2, "sensor_arm": 2, "coupon": 0}
+PARTS = {"bracket": 2, "sensor_arm": 2, "pin": 18, "coupon": 0}
+PINS_PER_UNIT = 9            # アーム 3、金具 2、ホイール 2、センサ 2
 TILTS = (-30, 0, 30)          # deg, 検査と確認画像に使うチルト角 (上向きが正)
 SERVO_POSITIONS = (1, -1)     # サーボ金具の取り付け位置 (軸のずれの向き 2 通り)
 SCENES = [(name, tilt) for tilt in TILTS for name in ("printed", "sensors", "servos")]
@@ -356,7 +357,8 @@ def assembly_report():
     limits = sweep(moving, lay)
     m_bracket = print_mass(triangles(OUT / "bracket.stl"))
     m_arm = print_mass(triangles(OUT / "sensor_arm.stl"))
-    unit = m_bracket + m_arm + SENSOR_MASS + SERVO_MASS
+    m_pin = print_mass(triangles(OUT / "pin.stl"), voxel=0.1)
+    unit = m_bracket + m_arm + PINS_PER_UNIT * m_pin + SENSOR_MASS + SERVO_MASS
     return {
         "layout_mm": {"tilt_axis_y": lay["axis_y"], "tilt_axis_z": lay["axis_z"],
                       "cable_x": lay["fin_x"][1] + parameter("cable_r"),
@@ -371,8 +373,9 @@ def assembly_report():
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),
         "mass_g": {"bracket_print_estimate": m_bracket, "sensor_arm_print_estimate": m_arm,
+                   "pin_print_estimate": m_pin, "pins_per_unit": PINS_PER_UNIT,
                    "sensor": SENSOR_MASS, "servo": SERVO_MASS,
-                   "per_unit_without_clamp_wheel_pins": round(unit, 1),
+                   "per_unit_with_printed_pins_without_clamp_wheel": round(unit, 1),
                    "robot": ROBOT_MASS},
     }
 

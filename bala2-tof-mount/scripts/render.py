@@ -137,15 +137,16 @@ def main():
     fig.subplots_adjust(left=.04, right=.98, top=.93, bottom=.03, wspace=.08, hspace=.18)
     fig.savefig(OUT / "preview.png", dpi=100, facecolor=BG)
 
-    fig = plt.figure(figsize=(14, 5), facecolor=BG)
+    fig = plt.figure(figsize=(18, 5), facecolor=BG)
     fig.suptitle("PRINTED PARTS (PRINT AS SHOWN, Z UP, NO SUPPORTS)", fontsize=18,
                  fontweight="bold", y=.97)
-    for index, (name, title) in enumerate([("bracket", "BRACKET x2"),
-                                           ("sensor_arm", "SENSOR ARM x2"),
-                                           ("coupon", "PIN HOLE COUPON 4.8 / 4.9 / 5.0 / 5.1")]):
+    names = [("bracket", "BRACKET x2"), ("sensor_arm", "SENSOR ARM x2"),
+             ("pin", "SPLIT PIN x18 (LYING ON ITS FLAT)"),
+             ("coupon", "PIN HOLE COUPON 4.8 / 4.9 / 5.0 / 5.1")]
+    for index, (name, title) in enumerate(names):
         t = printed_part(name)
-        draw_3d(fig.add_subplot(1, 3, index + 1, projection="3d"), [(t, shaded(t, COLORS["printed"]))],
-                28, -55, title)
+        draw_3d(fig.add_subplot(1, len(names), index + 1, projection="3d"),
+                [(t, shaded(t, COLORS["printed"]))], 28, -55, title)
     fig.subplots_adjust(left=.02, right=.98, top=.85, bottom=.03, wspace=.05)
     fig.savefig(OUT / "parts.png", dpi=110, facecolor=BG)
 

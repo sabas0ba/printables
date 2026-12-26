@@ -10,6 +10,7 @@
 // part の値 (印刷部品は印刷姿勢で出力し、build.py が最下点を Z=0 に移す):
 //   bracket       アームとサーボ金具をつなぐ台座 (前後で 2 個)
 //   sensor_arm    サーボホイールとセンサをつなぐ腕 (前後で 2 個)
+//   pin           部品どうしを留める割りピン (18 個。キット付属の黒ピンで置き換えてもよい)
 //   coupon        ピン穴径の試験片 (任意)
 // 表示・検査用 (車体座標。tilt はセンサの上向き角 deg、servo_pos は金具の位置 1 または -1):
 //   printed       台座とセンサ腕 (前後とも)
@@ -117,6 +118,18 @@ hub_r     = 13;
 hub_center_d = 7;     // ホイール中心のねじ頭の逃げ
 wall      = 2.4;
 coupon_d  = [4.8, 4.9, 5.0, 5.1];
+// 割りピン: 中央のつばの両側に軸。つばは相手側部品のざぐりに入る。
+// 横倒しで印刷し、上下を平らに落とす。先端の割りが印刷面内でたわみ、山が穴の内面を押す。
+pin_half    = 7.1;    // つばの面から先端まで (ざぐりの先の穴の長さ 7.2 以下)
+pin_d_shaft = 4.8;    // 軸径
+pin_ridge_d = 5.1;    // 先端寄りの山の径
+pin_ridge_w = 1.2;    // 山の幅
+pin_ridge_at = 1.6;   // 先端から山の中心まで
+pin_tip_ch  = 0.5;    // 先端の面取り
+pin_collar_d = 6.0;   // つばの径 (ざぐり 6.4)
+pin_collar_t = 0.7;   // つばの厚さ (ざぐり 0.8)
+pin_flat    = 3.4;    // 上下の平面の間隔 (印刷時の高さ)。軸の縁の張り出しを 45° 以内にする
+pin_slot    = [1.0, 5.0];  // 割りの幅と先端からの深さ
 check_inset = 0.05;   // 干渉検査で相手の外形を縮める量
 
 hub_x1 = wheel_out_x;
@@ -231,6 +244,39 @@ module sensor_arm() {
     }
 }
 
+// ---- 割りピン ----
+// x 方向が軸、原点がつばの中央。印刷姿勢 (平面を下) で出力する。
+assert(pin_collar_t <= cb_h && pin_collar_d < cb_d, "pin collar larger than the counterbore");
+assert(pin_collar_t + pin_half <= min(br_t, hub_t, boss_d), "pin longer than the printed hole");
+assert(pin_flat / 2 <= pin_d_shaft / 2 * sin(45) + 0.01, "pin edge overhang above 45 deg");
+module pin_half_shaft() {
+    // つばの面 (x = 0) から +x へ。
+    rotate([0, 90, 0]) {
+        cylinder(d = pin_d_shaft, h = pin_half - pin_tip_ch);
+        translate([0, 0, pin_half - pin_tip_ch])
+            cylinder(d1 = pin_d_shaft, d2 = pin_d_shaft - 2 * pin_tip_ch, h = pin_tip_ch);
+        translate([0, 0, pin_half - pin_ridge_at - pin_ridge_w / 2]) {
+            cylinder(d1 = pin_d_shaft, d2 = pin_ridge_d, h = pin_ridge_w / 2);
+            translate([0, 0, pin_ridge_w / 2]) cylinder(d1 = pin_ridge_d, d2 = pin_d_shaft, h = pin_ridge_w / 2);
+        }
+    }
+}
+
+module pin() {
+    translate([0, 0, pin_flat / 2]) difference() {
+        intersection() {
+            union() {
+                rotate([0, 90, 0]) cylinder(d = pin_collar_d, h = pin_collar_t, center = true);
+                for (m = [0, 1]) mirror([m, 0, 0]) translate([pin_collar_t / 2 - eps, 0, 0]) pin_half_shaft();
+            }
+            cube([2 * (pin_half + pin_collar_t), 2 * pin_collar_d, pin_flat], center = true);
+        }
+        for (m = [0, 1]) mirror([m, 0, 0])
+            translate([pin_collar_t / 2 + pin_half - pin_slot[1], -pin_slot[0] / 2, -pin_flat])
+                cube([pin_slot[1] + eps, pin_slot[0], 2 * pin_flat]);
+    }
+}
+
 // ---- 試験片 ----
 module coupon() {
     pitch = 9;
@@ -296,6 +342,7 @@ module print_sensor_arm() { rotate([-90, 0, 0]) sensor_arm(); }
 
 if (part == "bracket") print_bracket();
 else if (part == "sensor_arm") print_sensor_arm();
+else if (part == "pin") pin();
 else if (part == "coupon") coupon();
 else if (part == "printed") front_and_rear() { bracket(); tilted(tilt) sensor_arm(); }
 else if (part == "sensors") front_and_rear() tilted(tilt) sensor();

@@ -11,7 +11,7 @@
     "triangles": 3720,
     "watertight": true,
     "components": 1,
-    "sha256": "b65ee82df4656925d736e16d895c37d7286a086a3812e6a855aeb04db6ae257c"
+    "sha256": "caf01d113958936bd311b9728c9377fccb2b6cc98a156f792428cbb0ffc1f4e4"
   },
   "sensor_arm": {
     "quantity": 2,
@@ -25,7 +25,21 @@
     "triangles": 3108,
     "watertight": true,
     "components": 1,
-    "sha256": "1a43ebcbbd11ed8a520583c8fdde681a73db44d056393f04f5461c24927f9bac"
+    "sha256": "8d88d3d2573dea1b435dae582c1333af37072f511d65bf07e89bceb0a0cea1d9"
+  },
+  "pin": {
+    "quantity": 18,
+    "print_z_shift_mm": -0.0,
+    "size_mm": [
+      14.88,
+      6.0,
+      3.4
+    ],
+    "solid_volume_cm3": 0.189,
+    "triangles": 1236,
+    "watertight": true,
+    "components": 1,
+    "sha256": "5362eba32eda26778de4f2b1163aff07f9d70604af81bc6759c020dfa0ba78de"
   },
   "coupon": {
     "quantity": 0,
@@ -39,7 +53,7 @@
     "triangles": 2236,
     "watertight": true,
     "components": 1,
-    "sha256": "2651146a8ad5242149ac52bbc03ec85d2c532c4eba1c942a8324ccd08ce3bd94"
+    "sha256": "2b679a7eb74acda5ae78743ebbadfb38fa287524de9e0d9d07c1674d2eb3d839"
   },
   "assembly_checks": {
     "layout_mm": {
@@ -101,9 +115,11 @@
     "mass_g": {
       "bracket_print_estimate": 6.8,
       "sensor_arm_print_estimate": 9.8,
+      "pin_print_estimate": 0.2,
+      "pins_per_unit": 9,
       "sensor": 4.1,
       "servo": 9.0,
-      "per_unit_without_clamp_wheel_pins": 29.7,
+      "per_unit_with_printed_pins_without_clamp_wheel": 31.5,
       "robot": 161.0
     }
   }
