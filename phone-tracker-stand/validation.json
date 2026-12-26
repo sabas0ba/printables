@@ -1,0 +1,162 @@
+{
+  "parts": {
+    "base": {
+      "size_mm": [
+        116.0,
+        138.0,
+        57.0
+      ],
+      "volume_cm3": 111.6,
+      "overhang_beyond_45deg_mm2": 410
+    },
+    "ring": {
+      "size_mm": [
+        62.0,
+        62.0,
+        4.0
+      ],
+      "volume_cm3": 9.3,
+      "overhang_beyond_45deg_mm2": 0
+    },
+    "yoke": {
+      "size_mm": [
+        160.2,
+        166.4,
+        34.0
+      ],
+      "volume_cm3": 58.1,
+      "overhang_beyond_45deg_mm2": 1300
+    },
+    "frame": {
+      "size_mm": [
+        124.0,
+        36.0,
+        43.0
+      ],
+      "volume_cm3": 38.0,
+      "overhang_beyond_45deg_mm2": 220
+    },
+    "screw": {
+      "size_mm": [
+        104.0,
+        9.6,
+        9.5
+      ],
+      "volume_cm3": 5.4,
+      "overhang_beyond_45deg_mm2": 100
+    },
+    "knob": {
+      "size_mm": [
+        20.8,
+        20.8,
+        9.0
+      ],
+      "volume_cm3": 2.1,
+      "overhang_beyond_45deg_mm2": 0
+    },
+    "jaw-right": {
+      "size_mm": [
+        28.0,
+        37.7,
+        18.0
+      ],
+      "volume_cm3": 9.5,
+      "overhang_beyond_45deg_mm2": 180
+    },
+    "jaw-left": {
+      "size_mm": [
+        28.0,
+        37.7,
+        18.0
+      ],
+      "volume_cm3": 9.5,
+      "overhang_beyond_45deg_mm2": 190
+    }
+  },
+  "overlap_mm3": {
+    "base / stack": 0.0,
+    "base / roller_fixed": 0.0,
+    "base / ring": 0.0,
+    "ring / roller_fixed": 0.0,
+    "ring / roller_rotor": 0.0,
+    "yoke / roller_rotor": 0.0,
+    "yoke / servo": 0.0,
+    "yoke / frame": 0.0,
+    "servo / frame": 0.0,
+    "yoke / wheel": 0.0,
+    "stack / roller_fixed": 0.0,
+    "stack / roller_rotor": 0.0,
+    "stack / ring": 0.0,
+    "base / dc_plug": 0.0,
+    "base / rs485_plug": 0.0,
+    "base / port_a_plug": 0.0,
+    "base / roller_plug": 0.0,
+    "ring / roller_plug": 0.0,
+    "roller_plug / rs485_plug": 0.0,
+    "roller_plug / dc_plug": 0.0,
+    "roller_plug / stack": 0.0
+  },
+  "clamp_by_groove_position_mm": {
+    "24.5": {
+      "jaw_frame_overlap_mm3": 0.0,
+      "thread_gap_mm": 0.3
+    },
+    "32.0": {
+      "jaw_frame_overlap_mm3": 0.0,
+      "thread_gap_mm": 0.3
+    },
+    "41.3": {
+      "jaw_frame_overlap_mm3": 0.0,
+      "thread_gap_mm": 0.3
+    },
+    "50.0": {
+      "jaw_frame_overlap_mm3": 0.0,
+      "thread_gap_mm": 0.3
+    }
+  },
+  "pan_clearance_any_angle_mm": {
+    "yoke / base": 8.1,
+    "yoke / ring": 24.0,
+    "yoke / stack": 5.5,
+    "yoke / port_a_plug": 4.0,
+    "yoke / dc_plug": 29.9,
+    "yoke / rs485_plug": 19.8,
+    "servo / base": 104.4,
+    "servo / ring": 146.8,
+    "servo / stack": 98.3,
+    "servo / port_a_plug": 90.8,
+    "servo / dc_plug": 129.1,
+    "servo / rs485_plug": 112.1,
+    "tilting parts / highest fixed point": 19.7
+  },
+  "tilt_clearance_any_angle_mm": {
+    "frame / yoke": 0.5,
+    "frame / servo": 9.2,
+    "jaws / yoke": 9.5,
+    "jaws / servo": 18.2,
+    "phone / yoke": 7.8,
+    "phone / servo": 28.2
+  },
+  "servo_cable": {
+    "taut_neutral_mm": 40,
+    "taut_max_mm": 94,
+    "free_length_mm": 110.0,
+    "fixed_side_mm": 141,
+    "moving_side_mm": 178,
+    "total_mm": 428,
+    "available_extensions_mm": 600.0
+  },
+  "balance": {
+    "phone_mass_g": 300.0,
+    "rotating_mass_g": 476,
+    "phone_mass_limit_by_roller_g": 324,
+    "tilting_parts_without_phone_g": 80,
+    "cradle_torque_kgfcm": 0.13,
+    "phone_offset_torque_kgfcm": 0.21,
+    "servo_stall_ratio": 0.21,
+    "total_mass_g": 726,
+    "center_of_mass_height_mm": 118,
+    "min_tip_angle_deg": 24.3,
+    "push_at_phone_centre_to_tip_N": 2.1
+  }
+}
