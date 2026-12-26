@@ -1,0 +1,17 @@
+title = "SO-101 wrist holder for Logitech C615"
+summary = "Wrist-view holder for the SO-101 follower arm with no hardware: a band snaps onto the gripper body with two pegs in its M3 holes and carries a holder tilted toward the fingertips; the C615 slides in with its clip folded and a snap-on end clip closes it, so the cavity, sized to the published outer dimensions plus 0.3 mm, keeps the clip from opening; clear of the moving jaw and of the wrist over the full wrist roll and flex ranges in the SO-101 MuJoCo model; fit, snap forces and strength not yet checked on a print"
+prototype = true
+added = 2026-12-26
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "mount.stl"
+quantity = 1
+description = "Band and holder, one piece, in print orientation"
+
+[[parts]]
+file = "clip.stl"
+quantity = 1
+description = "End clip that closes the holder, in print orientation"

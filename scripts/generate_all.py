@@ -26,6 +26,7 @@ MODELS = {
                                  "output/verification_report.json"),
     "cmf-watch-3-pro-charging-dock": ("dock.stl", "coupon.stl", "views.png", "sections.png",
                                       "preview.png", "usage.png"),
+    "so101-c615-wrist-mount": ("mount.stl", "clip.stl", "views.png", "preview.png"),
     "yubikey-5c-nfc-case": ("sleeve.stl", "views.png", "sections.png", "preview.png"),
 }
 
