@@ -11,7 +11,7 @@
     "triangles": 3720,
     "watertight": true,
     "components": 1,
-    "sha256": "caf01d113958936bd311b9728c9377fccb2b6cc98a156f792428cbb0ffc1f4e4"
+    "sha256": "79a62d2e11319890d3563edffeafb94b3f347466d1e37797f5367bacc60fbe4b"
   },
   "sensor_arm": {
     "quantity": 2,
@@ -25,7 +25,21 @@
     "triangles": 3108,
     "watertight": true,
     "components": 1,
-    "sha256": "8d88d3d2573dea1b435dae582c1333af37072f511d65bf07e89bceb0a0cea1d9"
+    "sha256": "c824eed1654f15490b25be982890aac577f0bafcd8de5b9e28922e7535e3ecd7"
+  },
+  "servo_holder": {
+    "quantity": 2,
+    "print_z_shift_mm": -0.0,
+    "size_mm": [
+      17.72,
+      40.0,
+      16.6
+    ],
+    "solid_volume_cm3": 3.027,
+    "triangles": 728,
+    "watertight": true,
+    "components": 1,
+    "sha256": "d06cfdff4845306a5bdded7effaa3a73d6d7705199f964d6d23f32dd59ee8753"
   },
   "pin": {
     "quantity": 18,
@@ -39,7 +53,7 @@
     "triangles": 1236,
     "watertight": true,
     "components": 1,
-    "sha256": "5362eba32eda26778de4f2b1163aff07f9d70604af81bc6759c020dfa0ba78de"
+    "sha256": "d8f2cdce83d14272dcadea7bf439ea6b0ecbf06981be861e09495f8ee9dfbc3f"
   },
   "coupon": {
     "quantity": 0,
@@ -53,7 +67,7 @@
     "triangles": 2236,
     "watertight": true,
     "components": 1,
-    "sha256": "2b679a7eb74acda5ae78743ebbadfb38fa287524de9e0d9d07c1674d2eb3d839"
+    "sha256": "60ce5f07c5d7620b897a0295c2f181165f463949a034039d7e6f1617c3d589f4"
   },
   "assembly_checks": {
     "layout_mm": {
@@ -67,6 +81,7 @@
     "interference": {
       "bracket_servo": false,
       "sensor_arm_sensor": false,
+      "holder_servo_bracket": false,
       "parts_robot": false,
       "moving_parts": false
     },
@@ -115,11 +130,12 @@
     "mass_g": {
       "bracket_print_estimate": 6.8,
       "sensor_arm_print_estimate": 9.8,
+      "servo_holder_print_estimate": 3.5,
       "pin_print_estimate": 0.2,
       "pins_per_unit": 9,
       "sensor": 4.1,
       "servo": 9.0,
-      "per_unit_with_printed_pins_without_clamp_wheel": 31.5,
+      "per_unit_with_printed_holder_pins_without_wheel": 35.0,
       "robot": 161.0
     }
   }

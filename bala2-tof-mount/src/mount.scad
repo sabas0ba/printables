@@ -10,6 +10,7 @@
 // part の値 (印刷部品は印刷姿勢で出力し、build.py が最下点を Z=0 に移す):
 //   bracket       アームとサーボ金具をつなぐ台座 (前後で 2 個)
 //   sensor_arm    サーボホイールとセンサをつなぐ腕 (前後で 2 個)
+//   servo_holder  付属の金具の代わりにサーボを抱える金具 (前後で 2 個。付属の金具 A・B でもよい)
 //   pin           部品どうしを留める割りピン (18 個。キット付属の黒ピンで置き換えてもよい)
 //   coupon        ピン穴径の試験片 (任意)
 // 表示・検査用 (車体座標。tilt はセンサの上向き角 deg、servo_pos は金具の位置 1 または -1):
@@ -22,6 +23,8 @@
 //   check_bracket 台座と金具・サーボの交差 (空なら合格)
 //   check_moving  センサ腕・センサと、台座・金具・サーボ本体の交差 (空なら合格)
 //   check_sensor  センサ腕とセンサの交差 (空なら合格)
+//   check_holder  印刷金具とサーボ本体・ケーブル出口・bracket の交差 (空なら合格)
+//   servo_model   表示用のサーボ本体・ケーブル出口・ホイール (前後とも)
 
 part = "bracket";
 tilt = 0;
@@ -59,6 +62,12 @@ sv_cable_h    = 4.3;    // 金具底面からケーブル中心まで
 sv_cable_t    = 4;      // 金具の高さ方向の厚み
 sv_cable_y    = [5, 11.5];  // 金具背面からの範囲
 sv_cable_len  = 10;     // 金具端から先 (直線部と曲げの余裕)
+// サーボ本体 (SG90): 外形は公式仕様 23.0 x 12.2 x 29.0。本体底面は金具底面と同じ高さとみなす。
+// 金具背面から本体背面までと、本体中心が金具中心にあることは金具 A の公式 STL の内面から読んだ値。
+sg90_len      = 23.0;   // 長さ (金具の長さ方向)
+sg90_thk      = 12.2;   // 厚さ (金具の奥行き方向)
+sg90_back     = 2.1;    // 金具背面から本体背面まで
+sg90_tab_min  = 15.4;   // 本体底面からこの高さまでに取付耳がないとみなす (金具 A の耳の上端 15.65 より下)
 
 // ---- Unit ToF U010 (VL53L0X): 公式仕様と公式 STL ----
 s_len    = 32;        // 長辺 (Grove 端からの方向)
@@ -131,6 +140,25 @@ pin_collar_t = 0.7;   // つばの厚さ (ざぐり 0.8)
 pin_flat    = 3.4;    // 上下の平面の間隔 (印刷時の高さ)。軸の縁の張り出しを 45° 以内にする
 pin_slot    = [1.0, 5.0];  // 割りの幅と先端からの深さ
 check_inset = 0.05;   // 干渉検査で相手の外形を縮める量
+// 印刷金具: 背板・底・両端の壁でサーボを囲み、両端の壁の前縁の爪で前へ抜けないようにする。
+// サーボは前から押し込み (ケーブルは壁の溝に入る)、軸と反対側の本体上面を結束バンドで底へ引きつけて留める。
+// 長さ方向に対称なので、金具の位置 1 と -1 (付属の金具 A と B に相当) に同じ部品を使う。
+hd_fit     = 0.15;    // 本体との片側の隙間
+hd_wall    = 2;       // 両端の壁の厚さ
+hd_floor   = 2.4;     // 底の厚さ (本体底面より外へ出る)
+hd_h       = 12;      // 本体底面から壁の上端まで
+hd_lip     = 0.6;     // 爪の張り出し
+hd_lip_h   = 4;       // 爪の長さ (壁の上端から)
+hd_rib     = [0.5, 0.3];  // 両端の壁の内面の圧入リブ (半径, 張り出し)
+hd_rib_h   = [1, 9];  // リブの本体底面からの高さ
+hd_tie_dz  = 7.5;     // 結束バンドの溝の、本体中心から長さ方向の位置 (±、使うのは軸と反対側)
+hd_tie     = [3.2, 1.3];  // 溝の幅と深さ
+hd_ear_y   = 8;       // 耳の奥行き (ピンを差す深さ)
+hd_ear_low = 4.5;     // 耳の下部 (ケーブルの下) の奥行き
+hd_ear_top = clamp_hole_h + pin_d / 2 + 1.2;  // 本体底面から耳の上端まで
+assert(hd_ear_top <= sg90_tab_min, "holder ear reaches the servo mounting tabs");
+assert(hd_ear_low <= sv_cable_y[0], "holder ear lower part reaches the servo cable");
+assert(clamp_hole_h - pin_d / 2 - 1 >= sv_cable_h + sv_cable_t / 2, "holder ear upper part reaches the servo cable");
 
 hub_x1 = wheel_out_x;
 hub_x0 = wheel_out_x - hub_t;
@@ -277,6 +305,67 @@ module pin() {
     }
 }
 
+// ---- 印刷金具 ----
+// 金具の座標: 原点は金具の背面・本体底面・長さ方向の中心。u は本体の高さ方向 (軸側が正)、v は奥行き、w は長さ。
+hd_pocket = [sg90_len + 2 * hd_fit, sg90_thk + 2 * hd_fit];
+hd_half   = hd_pocket[0] / 2 + hd_wall;   // 壁の外面まで
+module holder_local() {
+    pv = [sg90_back, sg90_back + hd_pocket[1]];
+    difference() {
+        union() {
+            // 背板・底・両端の壁
+            translate([-hd_floor, 0, -hd_half]) cube([hd_floor + hd_h, sg90_back, 2 * hd_half]);
+            translate([-hd_floor, 0, -hd_half]) cube([hd_floor, clamp_depth, 2 * hd_half]);
+            for (s = [-1, 1]) translate([-hd_floor, 0, s > 0 ? hd_half - hd_wall : -hd_half])
+                cube([hd_floor + hd_h, clamp_depth, hd_wall]);
+            // 耳: 穴の周りは奥行き 8、その下はケーブルを避けて奥行き 4.5
+            for (s = [-1, 1]) mirror([0, 0, s > 0 ? 0 : 1]) {
+                translate([-hd_floor, 0, hd_half - eps]) cube([hd_floor + hd_ear_top, hd_ear_low, clamp_len / 2 - hd_half + eps]);
+                translate([clamp_hole_h - pin_d / 2 - 1, 0, hd_half - eps])
+                    cube([hd_ear_top - (clamp_hole_h - pin_d / 2 - 1), hd_ear_y, clamp_len / 2 - hd_half + eps]);
+            }
+            // 爪と圧入リブ。爪は押し込み側を面取りし、奥側の面は 45° (印刷時の下面)
+            for (s = [-1, 1]) mirror([0, 0, s > 0 ? 0 : 1]) {
+                translate([hd_h - hd_lip_h, 0, hd_pocket[0] / 2 + eps]) rotate([0, 90, 0]) linear_extrude(hd_lip_h)
+                    polygon([[0, pv[1]], [hd_lip, pv[1] + hd_lip], [hd_lip, clamp_depth - 0.5],
+                             [0.15, clamp_depth], [0, clamp_depth]]);
+                for (u = hd_rib_h) translate([u, pv[0] - eps, hd_pocket[0] / 2 + hd_rib[0] - hd_rib[1]])
+                    rotate([-90, 0, 0]) cylinder(r = hd_rib[0], h = pv[1] - pv[0] + eps, $fn = 24);
+            }
+        }
+        // サーボ本体の空間
+        translate([0, pv[0], -hd_pocket[0] / 2]) cube([hd_h + eps, hd_pocket[1], hd_pocket[0]]);
+        // ケーブル出口の溝 (両端の壁。前縁まで開け、サーボと一緒に前から入れる)
+        for (s = [-1, 1]) translate([sv_cable_h - sv_cable_t / 2 - 0.5, sv_cable_y[0], s > 0 ? hd_half - hd_wall - eps : -hd_half - eps])
+            cube([sv_cable_t + 1, clamp_depth - sv_cable_y[0] + eps, hd_wall + 2 * eps]);
+        // ピン穴
+        for (s = [-1, 1]) translate([clamp_hole_h, -eps, s * clamp_hole_p / 2]) hole_y(pin_d, hd_ear_y + 2 * eps);
+        // 結束バンドの溝: 背板の背面と底の外面に沿う。バンドは前を回ってサーボ本体の上面へ掛ける
+        for (s = [-1, 1]) translate([0, 0, s * hd_tie_dz - hd_tie[0] / 2]) {
+            translate([-hd_floor - eps, -eps, 0]) cube([hd_floor + hd_h + 2 * eps, hd_tie[1] + eps, hd_tie[0]]);
+            translate([-hd_floor - eps, -eps, 0]) cube([hd_tie[1] + eps, clamp_depth + 2 * eps, hd_tie[0]]);
+        }
+    }
+}
+
+// 車体座標へ: u = clamp_x0 - x、v = y - clamp_back_y、w = z - clamp_zc(pos)。
+module at_clamp(pos) {
+    translate([clamp_x0, clamp_back_y, clamp_zc(pos)]) mirror([1, 0, 0]) children();
+}
+module servo_holder(pos) { at_clamp(pos) holder_local(); }
+
+// サーボ本体 (軸の台座までを直方体とみなす) とケーブル出口。
+module sg90(pos, inset = 0) {
+    at_clamp(pos) translate([inset, sg90_back + inset, -sg90_len / 2 + inset])
+        cube([servo_top_h - 2 * inset, sg90_thk - 2 * inset, sg90_len - 2 * inset]);
+    translate([sv_cable_x[0] + inset, clamp_back_y + sv_cable_y[0] + inset, sv_cable_z(pos)[0] + inset])
+        cube([sv_cable_t - 2 * inset, sv_cable_y[1] - sv_cable_y[0] - 2 * inset, sv_cable_len - 2 * inset]);
+    // 本体端からケーブル出口の始まりまで
+    translate([sv_cable_x[0] + inset, clamp_back_y + sv_cable_y[0] + inset,
+               pos > 0 ? sv_cable_z(pos)[1] - eps : clamp_zc(pos) + sg90_len / 2])
+        cube([sv_cable_t - 2 * inset, sv_cable_y[1] - sv_cable_y[0] - 2 * inset, clamp_len / 2 - sg90_len / 2 + eps]);
+}
+
 // ---- 試験片 ----
 module coupon() {
     pitch = 9;
@@ -339,19 +428,23 @@ module robot(inset = 0) {
 // 台座: アーム側の面を下 (y → z)。センサ腕: センサ側の面を下 (-y → z)。
 module print_bracket() { rotate([90, 0, 0]) bracket(); }
 module print_sensor_arm() { rotate([-90, 0, 0]) sensor_arm(); }
+// 印刷金具: 背面を下 (v → z)。
+module print_servo_holder() { rotate([90, 0, 0]) holder_local(); }
 
 if (part == "bracket") print_bracket();
 else if (part == "sensor_arm") print_sensor_arm();
+else if (part == "servo_holder") print_servo_holder();
 else if (part == "pin") pin();
 else if (part == "coupon") coupon();
-else if (part == "printed") front_and_rear() { bracket(); tilted(tilt) sensor_arm(); }
+else if (part == "printed") front_and_rear() { bracket(); servo_holder(servo_pos); tilted(tilt) sensor_arm(); }
 else if (part == "sensors") front_and_rear() tilted(tilt) sensor();
 else if (part == "servos") front_and_rear() { servo_body(servo_pos); tilted(tilt) servo_wheel(); }
+else if (part == "servo_model") front_and_rear() { sg90(servo_pos); tilted(tilt) servo_wheel(); }
 else if (part == "robot") robot();
 else if (part == "moving") tilted(tilt) { sensor_arm(); sensor(); }
 else if (part == "check_robot")
     intersection() {
-        front_and_rear() { bracket(); servo_body(servo_pos); tilted(tilt) { sensor_arm(); sensor(); servo_wheel(); } }
+        front_and_rear() { bracket(); servo_body(servo_pos); servo_holder(servo_pos); tilted(tilt) { sensor_arm(); sensor(); servo_wheel(); } }
         robot(check_inset);
     }
 else if (part == "check_bracket")
@@ -359,7 +452,12 @@ else if (part == "check_bracket")
 else if (part == "check_moving")
     intersection() {
         tilted(tilt) union() { sensor_arm(); sensor(); }
-        union() { bracket(); servo_body(servo_pos, check_inset); }
+        union() { bracket(); servo_body(servo_pos, check_inset); servo_holder(servo_pos); }
     }
 else if (part == "check_sensor") intersection() { sensor_arm(); sensor(check_inset); }
+// bracket は背面で接するので、背面方向へ check_inset ずらして重なりだけを見る。
+else if (part == "check_holder") intersection() {
+    servo_holder(servo_pos);
+    union() { sg90(servo_pos, 0.25); translate([0, -check_inset, 0]) bracket(); }
+}
 else assert(false, str("unknown part: ", part));

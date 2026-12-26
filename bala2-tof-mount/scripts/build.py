@@ -15,13 +15,14 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
 WORK = ROOT.parent / ".work" / ROOT.name
 SOURCE = ROOT / "src" / "mount.scad"
-PARTS = {"bracket": 2, "sensor_arm": 2, "pin": 18, "coupon": 0}
+PARTS = {"bracket": 2, "sensor_arm": 2, "servo_holder": 2, "pin": 18, "coupon": 0}
 PINS_PER_UNIT = 9            # アーム 3、金具 2、ホイール 2、センサ 2
 TILTS = (-30, 0, 30)          # deg, 検査と確認画像に使うチルト角 (上向きが正)
 SERVO_POSITIONS = (1, -1)     # サーボ金具の取り付け位置 (軸のずれの向き 2 通り)
-SCENES = [(name, tilt) for tilt in TILTS for name in ("printed", "sensors", "servos")]
+SCENES = [(name, tilt) for tilt in TILTS for name in ("printed", "sensors", "servos", "servo_model")]
 SCENES += [("robot", 0), ("moving", 0)]
 CHECKS = [("check_bracket", 0, 1), ("check_sensor", 0, 1)]
+CHECKS += [("check_holder", 0, pos) for pos in SERVO_POSITIONS]
 CHECKS += [(name, tilt, pos) for name in ("check_robot", "check_moving")
            for tilt in TILTS for pos in SERVO_POSITIONS]
 
@@ -201,7 +202,10 @@ def box_distance(points, low, high):
 
 
 def obstacles(lay, pos):
-    """前側の可動部が避けるもの。mount.scad の bracket・servo_body・robot と同じ直方体。"""
+    """前側の可動部が避けるもの。mount.scad の bracket・servo_body・robot と同じ直方体。
+
+    servo は印刷金具の底 (金具底面より外) までを含める。
+    """
     arm_face, half = parameter("arm_face_y"), parameter("clamp_len") / 2
     clamp_back = arm_face + parameter("br_t")
     zc = lay["axis_z"] + pos * (half - parameter("shaft_end"))
@@ -212,7 +216,7 @@ def obstacles(lay, pos):
         "bracket": ([lay["br_x"][0], arm_face, lay["br_z"][0]],
                     [lay["br_x"][1], clamp_back, lay["br_z"][1]]),
         "servo": ([lay["wheel_in_x"], clamp_back, zc - half],
-                  [parameter("clamp_x0"), clamp_back + parameter("clamp_depth"), zc + half]),
+                  [parameter("clamp_x0") + parameter("hd_floor"), clamp_back + parameter("clamp_depth"), zc + half]),
         "servo_cable": ([lay["sv_cable_x"][0], clamp_back + cable_y[0], cable_z[0]],
                         [lay["sv_cable_x"][1], clamp_back + cable_y[1], cable_z[1]]),
         "cable_fin": ([lay["br_x"][1], arm_face, lay["fin_z"][0]],
@@ -357,15 +361,16 @@ def assembly_report():
     limits = sweep(moving, lay)
     m_bracket = print_mass(triangles(OUT / "bracket.stl"))
     m_arm = print_mass(triangles(OUT / "sensor_arm.stl"))
+    m_holder = print_mass(triangles(OUT / "servo_holder.stl"))
     m_pin = print_mass(triangles(OUT / "pin.stl"), voxel=0.1)
-    unit = m_bracket + m_arm + PINS_PER_UNIT * m_pin + SENSOR_MASS + SERVO_MASS
+    unit = m_bracket + m_arm + m_holder + PINS_PER_UNIT * m_pin + SENSOR_MASS + SERVO_MASS
     return {
         "layout_mm": {"tilt_axis_y": lay["axis_y"], "tilt_axis_z": lay["axis_z"],
                       "cable_x": lay["fin_x"][1] + parameter("cable_r"),
                       "sensor_back_y": lay["sensor_back_y"],
                       "front_y": round(float(sensor0[:, :, 1].max()), 2),
                       "overall_width": round(float(upright[:, 0].max() - upright[:, 0].min()), 1)},
-        "interference": {"bracket_servo": False, "sensor_arm_sensor": False,
+        "interference": {"bracket_servo": False, "sensor_arm_sensor": False, "holder_servo_bracket": False,
                          "parts_robot": False, "moving_parts": False},
         "tilt_range": {**limits, "margin_mm": SWEEP_MARGIN},
         "servo_cable_route": servo_cable_report(moving, lay, limits),
@@ -373,9 +378,10 @@ def assembly_report():
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),
         "mass_g": {"bracket_print_estimate": m_bracket, "sensor_arm_print_estimate": m_arm,
+                   "servo_holder_print_estimate": m_holder,
                    "pin_print_estimate": m_pin, "pins_per_unit": PINS_PER_UNIT,
                    "sensor": SENSOR_MASS, "servo": SERVO_MASS,
-                   "per_unit_with_printed_pins_without_clamp_wheel": round(unit, 1),
+                   "per_unit_with_printed_holder_pins_without_wheel": round(unit, 1),
                    "robot": ROBOT_MASS},
     }
 

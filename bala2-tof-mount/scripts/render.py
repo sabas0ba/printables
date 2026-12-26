@@ -12,8 +12,8 @@ from build import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, layout, parameter
 
 BG = "#f3f5f7"
 GROVE, SERVO_CABLE = "#c0392b", "#e67e22"
-COLORS = {"printed": "#527387", "servos": "#3d3d44", "sensors": "#d6a557", "robot": "#b9c0c7"}
-SCENE = ("robot", "printed", "servos", "sensors")
+COLORS = {"printed": "#527387", "servo_model": "#3d3d44", "sensors": "#d6a557", "robot": "#b9c0c7"}
+SCENE = ("robot", "printed", "servo_model", "sensors")
 
 
 def load(name, tilt=0):
@@ -128,7 +128,7 @@ def main():
         f"Body tilt until a part touches the floor: forward {report['forward_tilt_to_ground_deg']} deg, "
         f"backward {report['backward_tilt_to_ground_deg']} deg",
         f"Sensor front at y = {report['layout_mm']['front_y']} mm (axle = 0)",
-        "Blue: printed parts.  Dark: servo and clamp envelope (official drawing).",
+        "Blue: printed parts.  Dark: servo body (official size) and wheel (official drawing).",
         "Gold: sensor and Grove plug (plug estimated).  Gray: BALA2 Fire estimated from photos.",
         "Red: Grove cable, tied on the tilt axis. Route from the arm face to the port: not designed.",
         "Orange: assumed servo cable route from the exit (scaled from the drawing) to the fin root.",
@@ -137,10 +137,11 @@ def main():
     fig.subplots_adjust(left=.04, right=.98, top=.93, bottom=.03, wspace=.08, hspace=.18)
     fig.savefig(OUT / "preview.png", dpi=100, facecolor=BG)
 
-    fig = plt.figure(figsize=(18, 5), facecolor=BG)
+    fig = plt.figure(figsize=(22, 5), facecolor=BG)
     fig.suptitle("PRINTED PARTS (PRINT AS SHOWN, Z UP, NO SUPPORTS)", fontsize=18,
                  fontweight="bold", y=.97)
     names = [("bracket", "BRACKET x2"), ("sensor_arm", "SENSOR ARM x2"),
+             ("servo_holder", "SERVO HOLDER x2"),
              ("pin", "SPLIT PIN x18 (LYING ON ITS FLAT)"),
              ("coupon", "PIN HOLE COUPON 4.8 / 4.9 / 5.0 / 5.1")]
     for index, (name, title) in enumerate(names):
