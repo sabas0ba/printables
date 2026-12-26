@@ -1,0 +1,12 @@
+title = "YubiKey 5C NFC side-swing case"
+summary = "One-piece side-swing sheath for one key; the sleeve and the key share a single keyring hole so a split ring or small carabiner stays on permanently; snap flaps click shut and swing 110 degrees open for direct USB-C use; inner reliefs clear the gold touch area; no metal parts, support-free; key dimensions are nominal until measured"
+prototype = true
+added = 2026-12-19
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "sleeve.stl"
+quantity = 2
+description = "One-piece side-swing sleeve, printed spine-down without supports; one per case"
