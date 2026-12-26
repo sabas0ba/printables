@@ -28,7 +28,7 @@ PHONE = (60, 66, 74)
 SCREEN = (70, 130, 190)
 CABLE = (190, 60, 60)
 COLORS = {"base": FIXED, "race-lower": (160, 182, 192), "race-upper": (160, 182, 192),
-          "turntable": (92, 146, 176), "balls": (225, 225, 230), "yoke": TURNING, "frame": TILTING,
+          "turntable": (92, 146, 176), "rollers": (240, 200, 120), "bolts": (214, 120, 84), "yoke": TURNING, "frame": TILTING,
           "jaw-left": SCREW, "jaw-right": SCREW, "screw": FIXED, "knob": SCREW,
           "stack": DEVICE, "roller_fixed": DEVICE, "roller_rotor": (70, 76, 84),
           "servo": DEVICE, "wheel": (70, 150, 130), "phone": PHONE,
@@ -162,12 +162,12 @@ def print_layout():
     """Printed parts side by side in their print orientation."""
     positions = {"base": (0, 0), "yoke": (185, 5), "frame": (370, 60), "race-lower": (335, -10),
                  "race-upper": (420, -10), "turntable": (490, 45), "jaw-right": (480, -20),
-                 "jaw-left": (530, -20), "screw": (350, -75), "knob": (430, -75)}
+                 "jaw-left": (530, -20), "screw": (350, -75), "knob": (430, -75), "bolt": (470, -75), "roller": (505, -75)}
     parts = []
     for name, workplane in g.printed_parts().items():
         vertices, normals = mesh(workplane)
         parts.append(with_color(vertices + np.array([*positions[name], 0.0]), normals,
-                                COLORS[name]))
+                                COLORS.get(name, COLORS.get(name + "s"))))
     return parts
 
 
@@ -188,14 +188,14 @@ def main():
                *camera((0.75, 1.0, 0.45)), "REAR  ·  PHONE HIDDEN, SERVO LEAD IN RED")
     preview.save(DIRECTORY / "preview.png", optimize=True)
 
-    # Half of the lower stand cut away through the ball race.
+    # Half of the lower stand cut away through the roller race.
     keep = cq.Workplane("XY").box(200, 100, 60, centered=(True, False, False)).translate((0, 0, -1))
     cut = [with_color(*mesh(shapes[name].intersect(keep)), COLORS[name]) for name in
-           ("base", "race-lower", "race-upper", "turntable", "balls", "roller_fixed",
+           ("base", "race-lower", "race-upper", "turntable", "rollers", "roller_fixed",
             "roller_rotor", "yoke")]
     section = Image.new("RGB", (1600, 760), BACKGROUND)
     draw_scene(section, cut, (20, 20, 1560, 720), (1, 0, 0), (0, 0, 1), (0, -1, 0),
-               "SECTION AT y = 0  ·  BALLS CARRY THE WEIGHT, THIN ARMS TURN THE TABLE", padding=50)
+               "SECTION AT y = 0  ·  ROLLERS CARRY THE WEIGHT, THIN ARMS TURN THE TABLE", padding=50)
     section.save(DIRECTORY / "section.png", optimize=True)
 
     motion = Image.new("RGB", (1800, 1240), BACKGROUND)

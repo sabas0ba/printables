@@ -18,7 +18,6 @@ PLA = 1.24                     # g/cm3
 GRAVITY = 9.81
 PHONE_MASS = 300.0             # g, design value including a case
 MASS = {"roller485": 82.9, "pwrcan": 27.8, "servo_kit_half": 48.6 / 2}
-BALL_MASS = 28 * 0.88          # g, 6 mm steel
 CORES3_MASS = 40.0             # g, assumed low (78.2 g is with the DIN base)
 FRICTION = 0.3                 # printed saddle, assumed
 SERVO_TORQUE = 1.6             # kgf cm at 4.8 V (stall)
@@ -90,13 +89,39 @@ def wheel():
             .union(g.cylinder("x", (g.JOURNAL_END + 6.2, 0, 0), 8, 2.5)))
 
 
-def balls():
+def rollers():
+    """Rollers in the race, axes leaning by +45 and -45 degrees in turn."""
     items = []
-    for index in range(g.BALL_COUNT):
-        angle = 2 * math.pi * index / g.BALL_COUNT
-        items.append(cq.Workplane("XY").sphere(g.BALL / 2).val().translate(cq.Vector(
-            g.BALL_CIRCLE * math.cos(angle), g.BALL_CIRCLE * math.sin(angle), g.BALL_Z)))
+    for index in range(g.ROLLER_COUNT):
+        lean = 45 if index % 2 else -45
+        items.append(g.roller().translate((0, 0, -g.ROLLER_LENGTH / 2))
+                     .rotate((0, 0, 0), (0, 1, 0), lean)
+                     .translate((g.ROLLER_CIRCLE, 0, g.RACE_Z))
+                     .rotate((0, 0, 0), (0, 0, 1), 360 * index / g.ROLLER_COUNT).val())
     return cq.Workplane().add(cq.Compound.makeCompound(items))
+
+
+def bolts():
+    places = [(x, y) for x in (-g.RING_SCREW, g.RING_SCREW) for y in (-g.RING_SCREW, g.RING_SCREW)]
+    return cq.Workplane().add(cq.Compound.makeCompound(
+        [shape_of(g.bolt()).translate(cq.Vector(x, y, 0)) for x, y in places]))
+
+
+def bolt_thread_gap(turn=0.0):
+    """Radial gap between the printed bolt, turned by turn degrees, and the base."""
+    axis = np.array([g.RING_SCREW, g.RING_SCREW, 0])
+    limit = g.THREAD_RADIUS + g.THREAD_OFFSET + g.THREAD_FIT + 0.05
+    hole, shank = vertices(g.base()) - axis, vertices(g.bolt().rotate((0, 0, 0), (0, 0, 1), turn))
+    top = g.FLOOR + g.ROLLER_FLANGE - g.RING_PRELOAD
+
+    def radius(cloud):
+        cloud = cloud[(np.hypot(cloud[:, 0], cloud[:, 1]) < limit)
+                      & (cloud[:, 2] > g.FLOOR + 0.1) & (cloud[:, 2] < top + 0.01)]
+        angle = np.radians(360.0 * (cloud[:, 2] - g.FLOOR) / g.THREAD_PITCH)
+        x, y = cloud[:, 0], cloud[:, 1]
+        return np.hypot(x * np.cos(angle) + y * np.sin(angle) - g.THREAD_OFFSET,
+                        y * np.cos(angle) - x * np.sin(angle))
+    return round(float(radius(hole).min() - radius(shank).max()), 2)
 
 
 def phone(width, thickness):
@@ -214,8 +239,9 @@ def interference(parts):
              ("race-lower", "race-upper"), ("race-lower", "roller_fixed"),
              ("race-lower", "roller_rotor"), ("race-lower", "turntable"),
              ("race-upper", "turntable"), ("turntable", "roller_rotor"),
-             ("turntable", "yoke"), ("yoke", "roller_rotor"), ("balls", "race-lower"),
-             ("balls", "race-upper"), ("balls", "turntable"),
+             ("turntable", "yoke"), ("yoke", "roller_rotor"), ("rollers", "race-lower"),
+             ("rollers", "race-upper"), ("bolts", "race-lower"),
+             ("bolts", "race-upper"), ("bolts", "stack"), ("rollers", "turntable"),
              ("yoke", "servo"), ("yoke", "frame"), ("servo", "frame"), ("yoke", "wheel"),
              ("stack", "roller_fixed"), ("stack", "roller_rotor"),
              ("stack", "race-lower"), ("stack", "race-upper")]
@@ -385,7 +411,7 @@ def structure(tilt_mass):
 
 
 def motor_arms():
-    """Force that a height error between the ball race and the motor puts on the motor."""
+    """Force that a height error between the roller race and the motor puts on the motor."""
     inner, outer = g.ARM_RADII
     length = math.radians(g.ARM_ANGLE - 26) * (inner + outer) / 2
     inertia = (outer - inner) * g.ARM_THICKNESS ** 3 / 12
@@ -409,10 +435,10 @@ def balance(parts):
         center = cq.Shape.centerOfMass(shape)
         return (printed_mass(shape, solid) if mass is None else mass, np.array(center.toTuple()))
     tilting = [item(n) for n in ("frame", "jaw-left", "jaw-right", "screw", "knob")]
-    turning = tilting + [item("yoke"), item("turntable"), item("balls", BALL_MASS), item("servo", MASS["servo_kit_half"]),
+    turning = tilting + [item("yoke"), item("turntable"), item("rollers"), item("servo", MASS["servo_kit_half"]),
                          item("phone", PHONE_MASS)]
     fixed = [item("base", solid=False), item("race-lower", solid=False),
-             item("race-upper", solid=False),
+             item("race-upper", solid=False), item("bolts"),
              item("stack", CORES3_MASS + MASS["pwrcan"]),
              item("roller_fixed", MASS["roller485"])]
 
@@ -457,7 +483,7 @@ def scene(width=71.5, thickness=8.0):
     apex = (width + thickness) / 2
     screw = g.screw().rotate((0, 0, 0), (1, 0, 0), screw_angle(apex)).translate((0, g.SCREW_Y, 0))
     parts = {"base": g.base(), "race-lower": g.race_lower(),
-             "race-upper": g.race_upper(), "turntable": g.turntable(), "balls": balls(),
+             "race-upper": g.race_upper(), "turntable": g.turntable(), "rollers": rollers(), "bolts": bolts(),
              "yoke": g.yoke(),
              "frame": raise_to_axis(g.frame()), "screw": raise_to_axis(screw),
              "knob": raise_to_axis(g.knob().translate((0, g.SCREW_Y, 0))),
@@ -474,7 +500,7 @@ def assembly_report():
     clamp = clamp_checks()
 
     clouds = {name: points(parts[name]) for name in
-              ("base", "race-lower", "race-upper", "turntable", "stack", "yoke", "servo", "frame", "port_a_plug",
+              ("base", "race-lower", "race-upper", "bolts", "turntable", "stack", "yoke", "servo", "frame", "port_a_plug",
                "dc_plug", "rs485_plug")}
     wide = raise_to_axis(phone(g.PHONE_WIDTHS[1], g.PHONE_THICKNESS[1]))
     jaws = [raise_to_axis(g.jaw(side, g.APEX_RANGE[1])) for side in (-1, 1)]
@@ -487,7 +513,7 @@ def assembly_report():
     lowest = g.AXIS_Z - max(float(np.hypot(c[:, 1], c[:, 2] - g.AXIS_Z).max())
                             for c in (clouds["frame"], clouds["phone"], clouds["jaws"]))
     fixed = {n: swept(clouds[n], 2) for n in
-             ("base", "race-lower", "race-upper", "stack", "port_a_plug", "dc_plug", "rs485_plug")}
+             ("base", "race-lower", "race-upper", "bolts", "stack", "port_a_plug", "dc_plug", "rs485_plug")}
     pan = {}
     for name, cloud in turning.items():
         moving = swept(cloud, 2)
@@ -507,7 +533,8 @@ def assembly_report():
     report = {"overlap_mm3": overlaps, "clamp_by_groove_position_mm": clamp,
               "pan_clearance_any_angle_mm": pan, "tilt_clearance_any_angle_mm": tilt,
               "servo_cable": wires, "balance": load,
-              "yoke_structure": strength, "motor_coupling": arms}
+              "yoke_structure": strength, "motor_coupling": arms,
+              "race_bolt_thread_gap_mm": bolt_thread_gap()}
     problems = [k for k, v in overlaps.items() if v > 0.5]
     problems += [f"clamp at {k}" for k, v in clamp.items()
                  if v["jaw_frame_overlap_mm3"] > 0.5 or v["thread_gap_mm"] < 0.15]
@@ -515,6 +542,8 @@ def assembly_report():
     problems += [k for k, v in tilt.items() if v < g.PIVOT_GAP - 0.3]
     if wires["taut_max_mm"] + 10 > CABLE_FREE or wires["total_mm"] > 2 * EXTENSION:
         problems.append("servo cable length")
+    if report["race_bolt_thread_gap_mm"] < 0.15:
+        problems.append("race bolt thread")
     if strength["weight"]["phone_centre_moves_mm"] > MAX_SAG:
         problems.append("sag")
     for name, case in strength.items():

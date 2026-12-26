@@ -6,8 +6,8 @@
         164.0,
         60.0
       ],
-      "volume_cm3": 159.9,
-      "overhang_beyond_45deg_mm2": 480
+      "volume_cm3": 158.2,
+      "overhang_beyond_45deg_mm2": 950
     },
     "race-lower": {
       "size_mm": [
@@ -15,7 +15,7 @@
         74.0,
         8.0
       ],
-      "volume_cm3": 23.8,
+      "volume_cm3": 21.6,
       "overhang_beyond_45deg_mm2": 0
     },
     "race-upper": {
@@ -24,8 +24,26 @@
         74.0,
         7.0
       ],
-      "volume_cm3": 16.8,
-      "overhang_beyond_45deg_mm2": 80
+      "volume_cm3": 15.2,
+      "overhang_beyond_45deg_mm2": 0
+    },
+    "roller": {
+      "size_mm": [
+        6.0,
+        6.0,
+        5.4
+      ],
+      "volume_cm3": 0.1,
+      "overhang_beyond_45deg_mm2": 0
+    },
+    "bolt": {
+      "size_mm": [
+        31.0,
+        13.0,
+        11.1
+      ],
+      "volume_cm3": 1.9,
+      "overhang_beyond_45deg_mm2": 10
     },
     "turntable": {
       "size_mm": [
@@ -103,9 +121,12 @@
     "turntable / roller_rotor": 0.0,
     "turntable / yoke": 0.0,
     "yoke / roller_rotor": 0.0,
-    "balls / race-lower": 0.0,
-    "balls / race-upper": 0.0,
-    "balls / turntable": 0.0,
+    "rollers / race-lower": 0.0,
+    "rollers / race-upper": 0.0,
+    "bolts / race-lower": 0.0,
+    "bolts / race-upper": 0.0,
+    "bolts / stack": 0.0,
+    "rollers / turntable": 0.0,
     "yoke / servo": 0.0,
     "yoke / frame": 0.0,
     "servo / frame": 0.0,
@@ -145,6 +166,7 @@
     "turntable / base": 4.0,
     "turntable / race-lower": 0.8,
     "turntable / race-upper": 2.0,
+    "turntable / bolts": 5.8,
     "turntable / stack": 11.2,
     "turntable / port_a_plug": 29.9,
     "turntable / dc_plug": 26.7,
@@ -152,6 +174,7 @@
     "yoke / base": 11.7,
     "yoke / race-lower": 22.3,
     "yoke / race-upper": 15.0,
+    "yoke / bolts": 11.5,
     "yoke / stack": 9.8,
     "yoke / port_a_plug": 4.0,
     "yoke / dc_plug": 32.2,
@@ -159,6 +182,7 @@
     "servo / base": 106.5,
     "servo / race-lower": 146.3,
     "servo / race-upper": 139.7,
+    "servo / bolts": 135.5,
     "servo / stack": 101.2,
     "servo / port_a_plug": 93.0,
     "servo / dc_plug": 133.1,
@@ -184,16 +208,16 @@
   },
   "balance": {
     "phone_mass_g": 300.0,
-    "rotating_mass_g": 621,
+    "rotating_mass_g": 601,
     "tilting_parts_without_phone_g": 92,
     "cradle_torque_kgfcm": 0.15,
     "phone_offset_torque_kgfcm": 0.21,
     "saddle_friction_torque_kgfcm": 0.09,
     "servo_stall_ratio": 0.28,
-    "total_mass_g": 924,
-    "center_of_mass_height_mm": 109,
-    "min_tip_angle_deg": 30.3,
-    "push_at_phone_centre_to_tip_N": 3.1
+    "total_mass_g": 914,
+    "center_of_mass_height_mm": 110,
+    "min_tip_angle_deg": 30.0,
+    "push_at_phone_centre_to_tip_N": 3.0
   },
   "yoke_structure": {
     "weight": {
@@ -217,5 +241,6 @@
     "arm_free_length_mm": 24.1,
     "axial_stiffness_N_per_mm": 3.0,
     "motor_load_at_0.3mm_error_N": 0.9
-  }
+  },
+  "race_bolt_thread_gap_mm": 0.3
 }

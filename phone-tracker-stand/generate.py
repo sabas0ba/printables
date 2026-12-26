@@ -5,7 +5,7 @@ The phone stands in portrait in the plane y = 0 with its centre on the tilt
 axis (parallel to x, through y = 0, z = AXIS_Z), so its weight puts no torque
 on the servo. The cradle and jaws are modelled relative to the tilt axis.
 
-Weight does not rest on the actuators. A ball race around the Roller485 carries
+Weight does not rest on the actuators. A roller race around the Roller485 carries
 the turning parts and the motor drives them through flexible arms; a saddle on
 the yoke carries the tilting frame beside the servo.
 
@@ -58,20 +58,26 @@ RING_PRELOAD = 0.3             # gap between block and ring before tightening
 RING_BORE = 43.2
 NUT_FLATS = 5.7
 NUT_SLOT = 2.8
-NUT_FLOOR = 9.0
 
-# Ball race: 6 mm balls between 45 degree faces, so it takes weight, uplift
-# and tilting moment. The fixed race is split at the ball centre.
-BALL = 6.0
-BALL_CIRCLE = 29.0             # radius of the ball centres
-BALL_Z = 24.0
-BALL_FIT = 0.1                 # clearance normal to each face
-BALL_COUNT = 28
-RACE_GAP = 1.0                 # radial gap from the ball circle to either race
+# Crossed roller race: printed cylinders between 45 degree faces, their axes
+# leaning in and out in turn, so the race takes weight, uplift and tilting
+# moment. The fixed race is split at the roller centre.
+ROLLER = 6.0
+ROLLER_LENGTH = 5.4
+ROLLER_CHAMFER = 0.4
+ROLLER_CIRCLE = 29.0           # radius of the roller centres
+RACE_Z = 24.0
+RACE_FIT = 0.1                 # clearance normal to each face
+ROLLER_COUNT = 26
+RACE_GAP = 1.0                 # radial gap from the roller circle to either race
 RACE_LIP_TOP = 19.0            # clamping lip of the lower race over the Roller485
 RACE_TOP = 31.0
-RACE_SCREW = 20.0              # M3 x 20 socket head
-HEAD = (6.2, 3.2)              # counterbore for the head
+
+# Printed bolts for the race, same thread form as the clamp screw.
+BOLT_HOLE = 10.0
+BOLT_LENGTH = 26.0
+BOLT_HEAD = (13.0, 5.0)        # across flats, height
+BOLT_CUT = 3.6                 # flat for printing it lying down
 
 # Turntable: skirt around the motor, rigid rim, flexible arms to the motor.
 SKIRT_BORE = 22.0
@@ -193,17 +199,17 @@ def countersunk(x, y, top, length):
 
 
 def check_parameters():
-    if RACE_TOP - HEAD[1] - RACE_SCREW > NUT_FLOOR - 0.5:
-        raise ValueError("M3 x 20 does not pass through the nut under the race")
+    if RACE_TOP - BOLT_LENGTH < FLOOR + 0.5 - RING_PRELOAD:
+        raise ValueError("The printed bolts reach the bottom of their holes")
     if TABLE_TOP + YOKE_FLANGE - 12.0 > YOKE_NUT_FLOOR - 0.5:
         raise ValueError("M3 x 12 does not pass through the nut in the turntable")
-    groove = BALL / math.sqrt(2)
-    if BALL_CIRCLE - groove - SKIRT_BORE < 2.5 or BLOCK - BALL_CIRCLE - groove < 2.5:
+    groove = ROLLER / math.sqrt(2)
+    if ROLLER_CIRCLE - groove - SKIRT_BORE < 2.5 or BLOCK - ROLLER_CIRCLE - groove < 2.5:
         raise ValueError("The race groove leaves too little material")
-    if RIM_RADIUS > BALL_CIRCLE + RACE_GAP - 0.4:
+    if RIM_RADIUS > ROLLER_CIRCLE + RACE_GAP - 0.4:
         raise ValueError("The upper race cannot be put over the turntable")
-    if 2 * math.pi * BALL_CIRCLE < BALL_COUNT * BALL + 3:
-        raise ValueError("Too many balls for the race")
+    if 2 * math.pi * (ROLLER_CIRCLE - ROLLER_LENGTH / 2 / math.sqrt(2)) < ROLLER_COUNT * ROLLER + 3:
+        raise ValueError("Too many rollers for the race")
     if RING_BORE < MOTOR_DIAMETER + 2.0:
         raise ValueError("The ring touches the motor")
     tip = EAR_OUT + PIVOT_GAP + IDLE_POST - PIVOT_SCREW
@@ -251,10 +257,8 @@ def base():
     for sx in (-1, 1):
         for sy in (-1, 1):
             x, y = sx * RING_SCREW, sy * RING_SCREW
-            body = body.cut(cylinder("z", (x, y, FLOOR + 1), SCREW_CLEARANCE, 20))
-            reach = sorted((sx * (RING_SCREW - NUT_FLATS / math.sqrt(3)), sx * (BLOCK + 1)))
-            body = body.cut(box(reach, (y - NUT_FLATS / 2, y + NUT_FLATS / 2),
-                                (NUT_FLOOR, NUT_FLOOR + NUT_SLOT)))
+            body = body.cut(rope(THREAD_RADIUS + THREAD_FIT, rim + 1 - FLOOR, 1)
+                            .translate((x, y, FLOOR)))
     # Cable posts: the servo lead is woven through two windows, without a tie.
     rear = box((-9, 9), (POST_Y, POST_Y + 5), (0, 60)).cut(
         cable_windows("y", (0, POST_Y + 2), (44, 52)))
@@ -273,10 +277,10 @@ def cable_windows(axis, center, heights):
 
 
 def groove():
-    """Diamond ring that cuts the race grooves; a ball touches all four faces."""
-    reach = (BALL / 2 + BALL_FIT) * math.sqrt(2)
-    return (cq.Workplane("XZ").polyline([(BALL_CIRCLE - reach, BALL_Z), (BALL_CIRCLE, BALL_Z - reach),
-                                         (BALL_CIRCLE + reach, BALL_Z), (BALL_CIRCLE, BALL_Z + reach)])
+    """Diamond ring that cuts the race grooves; the rollers run on its four faces."""
+    reach = (ROLLER / 2 + RACE_FIT) * math.sqrt(2)
+    return (cq.Workplane("XZ").polyline([(ROLLER_CIRCLE - reach, RACE_Z), (ROLLER_CIRCLE, RACE_Z - reach),
+                                         (ROLLER_CIRCLE + reach, RACE_Z), (ROLLER_CIRCLE, RACE_Z + reach)])
             .close().revolve(360, (0, 0, 0), (0, 1, 0)))
 
 
@@ -284,23 +288,39 @@ def race(z0, z1):
     body = box((-BLOCK, BLOCK), (-BLOCK, BLOCK), (z0, z1)).edges("|Z").fillet(3)
     for x in (-RING_SCREW, RING_SCREW):
         for y in (-RING_SCREW, RING_SCREW):
-            body = body.cut(cylinder("z", (x, y, z0 - 1), SCREW_CLEARANCE, 30))
-    return body.cut(cylinder("z", (0, 0, RACE_LIP_TOP), 2 * (BALL_CIRCLE + RACE_GAP), 30)).cut(groove())
+            body = body.cut(cylinder("z", (x, y, z0 - 1), BOLT_HOLE, 30))
+    return body.cut(cylinder("z", (0, 0, RACE_LIP_TOP), 2 * (ROLLER_CIRCLE + RACE_GAP), 30)).cut(groove())
 
 
 @cache
 def race_lower():
     """Lower half of the fixed race; its lip clamps the corners of the Roller485 flange."""
-    return race(FLOOR + ROLLER_FLANGE, BALL_Z).cut(cylinder("z", (0, 0, 0), RING_BORE, 40))
+    return race(FLOOR + ROLLER_FLANGE, RACE_Z).cut(cylinder("z", (0, 0, 0), RING_BORE, 40))
 
 
 @cache
 def race_upper():
-    body = race(BALL_Z, RACE_TOP)
-    for x in (-RING_SCREW, RING_SCREW):
-        for y in (-RING_SCREW, RING_SCREW):
-            body = body.cut(cylinder("z", (x, y, RACE_TOP - HEAD[1]), HEAD[0], 9))
-    return body
+    return race(RACE_Z, RACE_TOP)
+
+
+@cache
+def roller():
+    """One roller, standing on its end; every second one leans the other way in the race."""
+    return (cylinder("z", (0, 0, 0), ROLLER, ROLLER_LENGTH)
+            .faces("<Z or >Z").chamfer(ROLLER_CHAMFER))
+
+
+@cache
+def bolt():
+    """Printed race bolt on the z axis at its height in the assembly."""
+    bottom = RACE_TOP - BOLT_LENGTH
+    # Same phase as the thread in the base, which starts at z = FLOOR.
+    thread = (rope(THREAD_RADIUS, BOLT_LENGTH + 1, 1)
+              .rotate((0, 0, 0), (0, 0, 1), 360 * (bottom - FLOOR) / THREAD_PITCH)
+              .translate((0, 0, bottom)))
+    head = (cq.Workplane("XY", origin=(0, 0, RACE_TOP))
+            .polygon(6, BOLT_HEAD[0] / math.cos(math.pi / 6)).extrude(BOLT_HEAD[1]))
+    return thread.union(head).intersect(box((-BOLT_CUT, 20), (-20, 20), (0, 99)))
 
 
 def sector(r0, r1, a0, a1, z0, z1):
@@ -315,9 +335,9 @@ def sector(r0, r1, a0, a1, z0, z1):
 
 @cache
 def turntable():
-    """Inner race, carried by the balls and turned by the motor through flexible arms."""
+    """Inner race, carried by the rollers and turned by the motor through flexible arms."""
     body = cylinder("z", (0, 0, RIM_BOTTOM), 2 * RIM_RADIUS, TABLE_TOP - RIM_BOTTOM)
-    body = body.union(cylinder("z", (0, 0, SKIRT_BOTTOM), 2 * (BALL_CIRCLE - RACE_GAP),
+    body = body.union(cylinder("z", (0, 0, SKIRT_BOTTOM), 2 * (ROLLER_CIRCLE - RACE_GAP),
                                RIM_BOTTOM - SKIRT_BOTTOM + 1))
     body = body.cut(cylinder("z", (0, 0, 0), 2 * SKIRT_BORE, 99)).cut(groove())
     hub = cylinder("z", (0, 0, CAP_TOP), 2 * HUB_RADIUS, OFFICIAL_FLANGE)
@@ -538,6 +558,8 @@ def printed_parts():
         "base": on_bed(base()),
         "race-lower": on_bed(race_lower()),
         "race-upper": on_bed(race_upper().rotate((0, 0, 0), (1, 0, 0), 180)),
+        "roller": on_bed(roller()),
+        "bolt": on_bed(bolt().rotate((0, 0, 0), (0, 1, 0), -90)),
         "turntable": on_bed(turntable().rotate((0, 0, 0), (1, 0, 0), 180)),
         "yoke": back_down(yoke()),
         "frame": back_down(frame()),
@@ -583,7 +605,7 @@ def main():
             "volume_cm3": round(shape.Volume() / 1000, 1),
             "overhang_beyond_45deg_mm2": int(round(overhang, -1)),
         }
-        threaded = name in ("screw", "jaw-left", "jaw-right")   # keeps these files small
+        threaded = name in ("base", "bolt", "screw", "jaw-left", "jaw-right")   # keeps these files small
         cq.exporters.export(cq.Workplane().add(shape), str(DIRECTORY / f"{name}.stl"),
                             tolerance=0.05 if threaded else 0.03,
                             angularTolerance=0.4 if threaded else 0.15)

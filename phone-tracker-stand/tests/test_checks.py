@@ -37,16 +37,23 @@ class Overlap(unittest.TestCase):
 
 
 class Race(unittest.TestCase):
-    def test_balls_hold_the_turntable_in_every_direction(self):
-        """Lifting, dropping or tilting the turntable presses balls against both races."""
-        ball = check.balls()
+    def test_rollers_hold_the_turntable_in_every_direction(self):
+        """Lifting, dropping or tilting the turntable presses rollers against both races."""
+        rollers = check.rollers()
         table = g.turntable()
         fixed = g.race_lower().union(g.race_upper())
         for shift in ((0, 0, 0.5), (0, 0, -0.5), (0.5, 0, 0)):
             with self.subTest(shift):
-                self.assertGreater(check.overlap(ball, table.translate(shift)), 0.5)
-                self.assertGreater(check.overlap(ball.translate(shift), fixed), 0.5)
-        self.assertGreater(check.overlap(ball, table.rotate((0, 0, g.BALL_Z), (1, 0, g.BALL_Z), 1.0)), 0.5)
+                self.assertGreater(check.overlap(rollers, table.translate(shift)), 0.5)
+                self.assertGreater(check.overlap(rollers.translate(shift), fixed), 0.5)
+        self.assertGreater(check.overlap(rollers, table.rotate((0, 0, g.RACE_Z), (1, 0, g.RACE_Z), 1.0)), 0.5)
+
+
+    def test_neighbouring_rollers_do_not_touch(self):
+        solids = check.shape_of(check.rollers()).Solids()
+        self.assertEqual(len(solids), g.ROLLER_COUNT)
+        for first, second in zip(solids[:2], solids[1:3]):
+            self.assertGreater(first.distance(second), 0.05)
 
 
 class AssemblyOrder(unittest.TestCase):
@@ -99,6 +106,12 @@ class Thread(unittest.TestCase):
             self.assertLess(check.thread_gap(self.screw, side, 41.3, check.screw_angle(42.8)), 0)
 
 
+class RaceBolt(unittest.TestCase):
+    def test_thread_fits_in_phase_only(self):
+        self.assertGreater(check.bolt_thread_gap(), 0.15)
+        self.assertLess(check.bolt_thread_gap(180), 0)
+
+
 class Sweep(unittest.TestCase):
     def test_gap(self):
         first = np.array([[0.0, 0.0], [10.0, 0.0], [50.0, 50.0]])
@@ -127,7 +140,9 @@ class Parameters(unittest.TestCase):
 
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTH", 190.0), ("PHONE_WIDTHS", (58.0, 96.0)),
-                            ("RING_BORE", 41.5), ("RIM_RADIUS", 31.0), ("BALL_COUNT", 31), ("PIVOT_SCREW", 16.0), ("NUT_FLOOR", 7.0)):
+                            ("RING_BORE", 41.5), ("RIM_RADIUS", 31.0),
+                            ("ROLLER_COUNT", 29), ("BOLT_LENGTH", 28.0),
+                            ("PIVOT_SCREW", 16.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 self.assertRaises(ValueError, g.check_parameters)
 

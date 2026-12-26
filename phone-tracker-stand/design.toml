@@ -1,5 +1,5 @@
 title = "Two-axis phone tracking stand for M5Stack"
-summary = "Pan and tilt stand for a phone in portrait: Unit Roller485 pans, a Servo Kit 180 servo tilts a self-centring screw clamp for phones 58 to 86 mm wide, CoreS3 with Module13.2 PwrCAN sits in the base; a printed race with 6 mm steel balls and a saddle beside the servo carry the weight, so the actuators only turn; the phone centre lies on both axes; no interference over the full tilt and pan ranges in the CAD model; needs balls, a few M3 screws and a separate 5 V supply for the servo; not yet printed"
+summary = "Pan and tilt stand for a phone in portrait: Unit Roller485 pans, a Servo Kit 180 servo tilts a self-centring screw clamp for phones 58 to 86 mm wide, CoreS3 with Module13.2 PwrCAN sits in the base; a crossed roller race, printed rollers included, and a saddle beside the servo carry the weight, so the actuators only turn; the phone centre lies on both axes; no interference over the full tilt and pan ranges in the CAD model; no hardware to buy beyond the units themselves, but a separate 5 V supply for the servo is needed; not yet printed"
 prototype = true
 added = 2026-12-26
 lang = "ja"
@@ -14,12 +14,22 @@ description = "Base: CoreS3 and PwrCAN holder, Roller485 seat, cable posts, conv
 [[parts]]
 file = "race-lower.stl"
 quantity = 1
-description = "Lower half of the fixed ball race; clamps the Roller485 flange to the base"
+description = "Lower half of the fixed roller race; clamps the Roller485 flange to the base"
 
 [[parts]]
 file = "race-upper.stl"
 quantity = 1
-description = "Upper half of the fixed ball race"
+description = "Upper half of the fixed roller race"
+
+[[parts]]
+file = "roller.stl"
+quantity = 26
+description = "Roller of the crossed roller race; print a few spares"
+
+[[parts]]
+file = "bolt.stl"
+quantity = 4
+description = "Bolt that holds the race and the Roller485 to the base"
 
 [[parts]]
 file = "turntable.stl"
