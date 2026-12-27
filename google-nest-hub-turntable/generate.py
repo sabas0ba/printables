@@ -1,4 +1,4 @@
-"""Two-part printed turntable for a Google Nest Hub (1st or 2nd gen), millimetres.
+"""Two-part printed turntable for a Google Nest Hub (2nd gen), millimetres.
 
 base.stl sits on the table. Its flat annular thrust land carries the platter,
 a hollow spigot centres it, and a low outer rim catches it if the display is
@@ -10,13 +10,15 @@ base runs in a channel under the platter and meets a dam in that channel,
 limiting the turn to just under half a turn each way so the power cable never
 winds up.
 
-The power cable leaves the display's rear through a notch in the seat wall,
-runs along an open groove in the platter top, down through the spigot and out
-of the base along an open groove in the base underside.
+The power jack sits in the display's rear, off centre. The cable leaves it
+through an opening in the rear of the seat wall, runs along an open groove in
+the platter top to the centre, down through the spigot and out of the base
+along an open groove in the base underside. An arrow engraved in the deck
+marks the side the display faces.
 
 Model axes: the origin is on the table at the rotation axis. +Z is up and +Y
 is the direction the display faces at the centre of its travel; the cable
-leaves toward -Y. base.stl is exported as modelled (underside on the bed).
+leaves toward -Y. Seen from the display's rear, +X is to the right. base.stl is exported as modelled (underside on the bed).
 platter.stl is exported in print orientation, with its flat underside on the
 bed (z = 0). Both parts print without supports or bridges.
 """
@@ -36,12 +38,13 @@ NEST_HUB = {
     "2nd gen": {"width": 177.4, "depth": 69.5, "height": 120.4, "mass_g": 558},
 }
 
-# Foot of the display. Google publishes no footprint. Its photos show a
-# stadium-shaped foot (straight sides, semicircular ends) narrower than the
-# display. Width and depth are estimated from those photos as (min, nominal,
-# max) ranges, and the seat is sized to centre any foot inside them.
-FOOT_WIDTH = (105.0, 115.0, 125.0)
-FOOT_DEPTH = (56.0, 62.0, 68.0)
+# Foot of the display. Google publishes no footprint. The foot is a stadium
+# (straight sides, semicircular ends) narrower than the display. Width and
+# depth are (min, nominal, max) ranges estimated from photos of a 2nd gen
+# resting in a printed test seat of known size, and the seat is sized to
+# centre any foot inside them.
+FOOT_WIDTH = (115.0, 121.0, 127.0)
+FOOT_DEPTH = (64.0, 67.0, 70.0)
 SCREEN_LIFT = 10.0         # lowest estimated height of the display's lower edge above the foot
 
 # Bambu Lab A2L build volume (X, Y, Z) from Bambu Lab.
@@ -52,12 +55,16 @@ CABLE_DIAMETER = 4.0       # upper bound for the thin DC cable
 PLUG_DIAMETER = 14.0       # upper bound for the DC plug and its strain relief
 
 # Seat for the foot: a stadium recess whose walls slope out at 45 degrees.
-SEAT_FLOOR_WIDTH = 118.0   # stadium at the seat floor (deck top)
-SEAT_FLOOR_DEPTH = 54.0
+SEAT_FLOOR_WIDTH = 117.0   # stadium at the seat floor (deck top)
+SEAT_FLOOR_DEPTH = 61.0
 SEAT_HEIGHT = 8.0          # wall height; the top stadium is larger by 2 * SEAT_HEIGHT
 SEAT_WALL = 3.0            # flat top of the seat wall
 SEAT_CHAMFER = 0.8         # on the outer top edge of the seat wall
-CABLE_NOTCH_WIDTH = 24.0   # opening in the rear of the seat wall for the cable
+JACK_X = 30.0              # power jack centre, right of the foot centre seen from the rear
+PLUG_LENGTH = 25.0         # plug and strain relief, straight back from the foot's rear
+CABLE_OPENING_WIDTH = 30.0 # opening in the rear of the seat wall, centred on JACK_X
+MARK_SIZE = 10.0           # front arrow engraved in the deck
+MARK_DEPTH = 0.6
 LIFT_LOCK = 0.5            # foot rise that defines the reported locking angle
 
 # Platter
@@ -113,6 +120,9 @@ BLOCK_HALF = CHANNEL_WIDTH / 2 - STOP_CLEARANCE
 BLOCK_SHOULDER = PLATTER_Z0 + CHANNEL_WALL
 BLOCK_PEAK = BLOCK_SHOULDER + BLOCK_HALF
 BASE_GROOVE_PEAK = BASE_GROOVE_WALL + BASE_GROOVE_WIDTH / 2
+# The deck groove runs from the centre to the point behind the plug where the cable bends down.
+GROOVE_ANGLE = math.degrees(math.atan2(-(FOOT_DEPTH[1] / 2 + PLUG_LENGTH), JACK_X))
+MARK_Y0 = (SEAT_OUTER_DEPTH / 2 + PLATTER_RADIUS - MARK_SIZE) / 2      # arrow base line
 
 
 def foot_cases():
@@ -144,10 +154,12 @@ def check_parameters():
         raise ValueError("The front and rear slopes do not cover FOOT_DEPTH")
     if SEAT_TOP_WIDTH < FOOT_WIDTH[2] + 1.0:
         raise ValueError("The seat is narrower than the widest foot")
-    if CABLE_NOTCH_WIDTH < PLUG_DIAMETER + 6.0:
-        raise ValueError("The cable notch is too narrow")
-    if (FOOT_WIDTH[0] - FOOT_DEPTH[2]) / 2 < CABLE_NOTCH_WIDTH / 2 + 2.0:
-        raise ValueError("The rear corners of the shortest foot fall into the cable notch")
+    if CABLE_OPENING_WIDTH < PLUG_DIAMETER + 6.0:
+        raise ValueError("The cable opening is too narrow")
+    if JACK_X - CABLE_OPENING_WIDTH / 2 < 2.0:
+        raise ValueError("The cable opening leaves no rear wall on the left")
+    if SEAT_OUTER_DEPTH / 2 + 2.0 > MARK_Y0 or MARK_Y0 + MARK_SIZE > PLATTER_RADIUS - 3.0:
+        raise ValueError("The front arrow does not fit between the seat and the deck edge")
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -243,19 +255,26 @@ def make_platter():
             .faces(">Z").edges().chamfer(SEAT_CHAMFER))
     platter = platter.union(wall).cut(seat_cut())
 
-    # Notch in the rear of the seat wall for the cable leaving the display.
-    n = CABLE_NOTCH_WIDTH / 2
-    platter = platter.cut(box(-n, n, -SEAT_OUTER_DEPTH / 2 - 1.0, -SEAT_FLOOR_DEPTH / 2 + 1.0,
-                              DECK_Z, DECK_Z + SEAT_HEIGHT + 1.0))
+    # Opening in the rear of the seat wall behind the power jack.
+    n = CABLE_OPENING_WIDTH / 2
+    platter = platter.cut(box(JACK_X - n, JACK_X + n, -SEAT_OUTER_DEPTH / 2 - 1.0,
+                              -SEAT_FLOOR_DEPTH / 2 + 1.0, DECK_Z, DECK_Z + SEAT_HEIGHT + 1.0))
 
     # Bore for the spigot and the cable.
     platter = platter.cut(cq.Workplane("XY", origin=(0, 0, PLATTER_Z0 - 1))
                           .circle(BORE_RADIUS).extrude(PLATTER_THICKNESS + 2))
 
-    # Open cable groove in the deck toward -Y.
+    # Open cable groove in the deck from the centre out through the opening.
     g = CABLE_GROOVE_WIDTH / 2
-    platter = platter.cut(box(-g, g, -PLATTER_RADIUS - 2, 0.0, GROOVE_FLOOR,
-                              DECK_Z + SEAT_HEIGHT + 1.0))
+    groove = box(0.0, PLATTER_RADIUS + 2, -g, g, GROOVE_FLOOR, DECK_Z + SEAT_HEIGHT + 1.0)
+    platter = platter.cut(groove.rotate((0, 0, 0), (0, 0, 1), GROOVE_ANGLE))
+
+    # Arrow engraved in the deck, pointing the way the display faces.
+    half = MARK_SIZE / 2
+    arrow = (cq.Workplane("XY", origin=(0, 0, DECK_Z - MARK_DEPTH))
+             .polyline([(-half, MARK_Y0), (half, MARK_Y0), (0.0, MARK_Y0 + MARK_SIZE)]).close()
+             .extrude(MARK_DEPTH + 1.0))
+    platter = platter.cut(arrow)
 
     # Stop channel under the platter, interrupted by the dam on the -Y side.
     channel = revolve_profile([
@@ -382,8 +401,16 @@ def check_assembly(base, platter):
               f"side play {play:.1f} mm, lifts {LIFT_LOCK} mm by {lock:.1f} deg of turn")
         results[f"foot {width:.0f} x {depth:.0f}"] = {
             "rest_mm": round(z, 2), "side_play_mm": round(play, 2), "lock_deg": lock}
+        # Corridor of the plug straight back from the jack, from the foot's underside up.
+        p = PLUG_DIAMETER / 2
+        plug = box(JACK_X - p, JACK_X + p, -depth / 2 - PLUG_LENGTH, -depth / 2,
+                   DECK_Z + z, DECK_Z + z + 30.0).val()
+        if overlap(platter, plug) > 1e-6:
+            raise ValueError(f"The plug runs into the seat wall with foot {width} x {depth}")
     if lowest + SCREEN_LIFT < SEAT_HEIGHT + 1.0:
         raise ValueError("The display's lower edge may touch the seat wall")
+    print(f"plug corridor {PLUG_DIAMETER:.0f} x {PLUG_LENGTH:.0f} mm at x = {JACK_X:.0f} mm clear of the seat wall "
+          f"for every foot, deck groove at {GROOVE_ANGLE:.1f} deg")
     print(f"seat wall {SEAT_HEIGHT:.1f} mm, display lower edge at least "
           f"{lowest + SCREEN_LIFT:.1f} mm above the seat floor")
     return results

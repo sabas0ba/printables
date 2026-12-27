@@ -36,7 +36,7 @@ PREVIEW_TURN = 35.0
 LABEL_HEIGHT = 52
 FOOT_W, FOOT_D = FOOT_WIDTH[1], FOOT_DEPTH[1]
 FOOT_Z = DECK_Z + rest_height(FOOT_W, FOOT_D)
-SEAT_SECTION_X = 20.0
+SEAT_SECTION_X = -20.0  # left of the cable opening, through the rear wall
 
 
 def unit(v):
@@ -271,9 +271,8 @@ def render_sections():
 
     outline = foot_outline(0.0)
     r = CABLE_DIAMETER / 2
-    cable = [((0, -PLATTER_RADIUS - 8, GROOVE_FLOOR + r + 6), (0, -PLATTER_RADIUS + 2, GROOVE_FLOOR + r)),
-             ((0, -PLATTER_RADIUS + 2, GROOVE_FLOOR + r), (0, -SPIGOT_R_IN + r, GROOVE_FLOOR + r)),
-             ((0, -SPIGOT_R_IN + r, GROOVE_FLOOR + r), (0, -SPIGOT_R_IN + r, r + 0.3)),
+    # The deck groove leaves the section plane at the centre; the cable is drawn from there down.
+    cable = [((0, -SPIGOT_R_IN + r, GROOVE_FLOOR + r), (0, -SPIGOT_R_IN + r, r + 0.3)),
              ((0, -SPIGOT_R_IN + r, r + 0.3), (0, -BASE_RADIUS - 10, r + 0.3))]
 
     canvas = Image.new("RGB", (1600, 1756), BACKGROUND)

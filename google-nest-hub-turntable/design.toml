@@ -1,5 +1,5 @@
 title = "Google Nest Hub turntable"
-summary = "Two printed plates for the 7-inch Nest Hub (1st or 2nd gen): the display's stadium-shaped foot sits in a 45-degree stadium seat, the platter slides on a flat thrust land and turns up to 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free"
+summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot sits in a 45-degree stadium seat with an opening behind the power jack, the platter slides on a flat thrust land and turns up to 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free"
 prototype = true
 added = 2026-12-27
 lang = "ja"
@@ -14,4 +14,4 @@ description = "Base on the table: thrust land, centring spigot, anti-tilt rim, s
 [[parts]]
 file = "platter.stl"
 quantity = 1
-description = "Turning platter with the stadium seat for the display's foot, cable groove and stop channel; printed with its flat underside on the bed"
+description = "Turning platter with the stadium seat for the display's foot, cable opening and groove, front mark and stop channel; printed with its flat underside on the bed"
