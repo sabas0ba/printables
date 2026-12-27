@@ -3,19 +3,37 @@
     "base": {
       "size_mm": [
         140.0,
-        184.0,
+        204.0,
         161.0
       ],
-      "volume_cm3": 343.4,
-      "overhang_beyond_45deg_mm2": 570
+      "volume_cm3": 354.8,
+      "overhang_beyond_45deg_mm2": 660
+    },
+    "azimuth-plate": {
+      "size_mm": [
+        140.0,
+        208.0,
+        27.0
+      ],
+      "volume_cm3": 114.3,
+      "overhang_beyond_45deg_mm2": 50
+    },
+    "adjuster": {
+      "size_mm": [
+        21.8,
+        21.8,
+        10.0
+      ],
+      "volume_cm3": 3.5,
+      "overhang_beyond_45deg_mm2": 0
     },
     "polar-head": {
       "size_mm": [
         107.2,
-        113.1,
+        130.1,
         80.2
       ],
-      "volume_cm3": 251.4,
+      "volume_cm3": 260.8,
       "overhang_beyond_45deg_mm2": 450
     },
     "arm": {
@@ -316,7 +334,41 @@
     }
   },
   "stand": {
-    "total_mass_g": 1298,
-    "min_tip_angle_deg": 18.9
+    "total_mass_g": 1309,
+    "min_tip_angle_deg": 19.1
+  },
+  "fine_adjustment": {
+    "overlap_mm3": {
+      "latitude screw / towers, latitude 24": 0.0,
+      "latitude screw / CoreS3, latitude 24": 0.0,
+      "latitude screw / polar-head, latitude 24": 0.0,
+      "latitude screw / polar motor, latitude 24": 0.0,
+      "latitude screw / polar spindle, latitude 24": 0.0,
+      "latitude screw / towers, latitude 35": 0.0,
+      "latitude screw / CoreS3, latitude 35": 0.0,
+      "latitude screw / polar-head, latitude 35": 0.0,
+      "latitude screw / polar motor, latitude 35": 0.0,
+      "latitude screw / polar spindle, latitude 35": 0.0,
+      "latitude screw / towers, latitude 46": 0.0,
+      "latitude screw / CoreS3, latitude 46": 0.0,
+      "latitude screw / polar-head, latitude 46": 0.0,
+      "latitude screw / polar motor, latitude 46": 0.0,
+      "latitude screw / polar spindle, latitude 46": 0.0,
+      "base / azimuth plate, -4 deg": 0.0,
+      "azimuth screw -1 / base, -4 deg": 0.0,
+      "azimuth screw +1 / base, -4 deg": 0.0,
+      "base / azimuth plate, +0 deg": 0.0,
+      "azimuth screw -1 / base, +0 deg": 0.0,
+      "azimuth screw +1 / base, +0 deg": 0.0,
+      "base / azimuth plate, +4 deg": 0.0,
+      "azimuth screw -1 / base, +4 deg": 0.0,
+      "azimuth screw +1 / base, +4 deg": 0.0
+    },
+    "latitude_screw_force_N": [
+      7.6,
+      12.1
+    ],
+    "latitude_deg_per_turn": 3.8,
+    "azimuth_deg_per_turn": 1.5
   }
 }

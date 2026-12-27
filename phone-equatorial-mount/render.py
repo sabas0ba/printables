@@ -25,7 +25,7 @@ COLORS = {"base": FIXED, "polar-head": (180, 196, 204), "arm": POLAR, "arm bolts
           "dec-head": POLAR, "polar spindle": (92, 146, 176), "dec spindle": (222, 150, 70),
           "cradle": DEC, "ledges": CLAMP, "ledge bolts": FIXED, "jaw-left": CLAMP,
           "jaw-right": CLAMP, "screw": FIXED, "knob": CLAMP, "phone": DARK, "screen": SCREEN,
-          "camera": LENS, "stack": DEVICE, "display": SCREEN}
+          "camera": LENS, "hand screws": CLAMP, "azimuth plate": (150, 168, 178), "stack": DEVICE, "display": SCREEN}
 
 
 def color_of(name):
@@ -143,7 +143,7 @@ def pose(meshes, latitude=35.0, hour=0.0, dec=0.0, hidden=()):
 
 def print_layout():
     """One of each printed part in its print orientation."""
-    positions = {"base": (0, 0), "polar-head": (150, 45), "dec-head": (150, -60), "arm": (290, 65),
+    positions = {"base": (0, 0), "azimuth-plate": (0, -205), "adjuster": (540, -60), "polar-head": (150, 45), "dec-head": (150, -60), "arm": (290, 65),
                  "cradle": (300, -45), "spindle": (420, 50), "worm-rollercan-lite": (420, -10),
                  "worm-roller485": (465, -10), "motor-clamp": (505, 45), "ledge": (505, -15),
                  "jaw-right": (420, -60), "jaw-left": (455, -60), "screw": (290, 120),
@@ -151,7 +151,8 @@ def print_layout():
     parts = []
     for name, workplane in g.printed_parts().items():
         vertices, normals = mesh(workplane, name)
-        color = COLORS.get(name) or {"spindle": (92, 146, 176), "ledge": CLAMP, "bolt": CLAMP,
+        color = COLORS.get(name) or {"spindle": (92, 146, 176), "ledge": CLAMP, "bolt": CLAMP, "adjuster": CLAMP,
+                                     "azimuth-plate": (150, 168, 178),
                                      "motor-clamp": FIXED}.get(name, WORM)
         parts.append(with_color(vertices + np.array([*positions[name], 0.0]), normals, color))
     return parts
@@ -164,13 +165,19 @@ def main():
     scene["pointing"]["camera"] = g.cradle_place(check.compound(
         [g.cylinder("y", (x, -7.5, z), 13, 3) for x, z in ((25, -66), (9, -66), (17, -51))]))
     half = g.STACK_WIDTH / 2
-    scene["world"] = {"base": g.base(), "stack": check.stack(),
+    (y, z), direction = g.latitude_screw(35.0)
+    hand = g.place(g.adjuster().translate((0, 0, g.ADJUSTER_LENGTH)), (g.LATITUDE_SCREW_X, y, z),
+                   (1, 0, 0), (0, -direction[0], -direction[1]))
+    sides = [g.place(g.adjuster().translate((0, 0, g.ADJUSTER_LENGTH)),
+                     (side * g.AZIMUTH_TAB, *g.AZIMUTH_SCREW), (0, 1, 0), (side, 0, 0)) for side in (-1, 1)]
+    scene["world"] = {"base": g.base(), "azimuth plate": g.azimuth_plate(),
+                      "hand screws": check.compound([hand, *sides]), "stack": check.stack(),
                       "display": g.stack_frame(g.box((-half + 6, half - 6), (-0.4, 0), (6, 48)))}
     meshes = {group: {name: with_color(*mesh(part, name), color_of(name)) for name, part in parts.items()}
               for group, parts in scene.items()}
 
     preview = Image.new("RGB", (1600, 900), BACKGROUND)
-    draw_scene(preview, pose(meshes, hour=-20, dec=15), (20, 20, 770, 860), *camera((0.8, -1.0, 0.55)),
+    draw_scene(preview, pose(meshes, hour=-20, dec=15), (20, 20, 770, 860), *camera((0.8, -1.0, 0.50)),
                "SOUTH-EAST  ·  LATITUDE 35 deg", padding=45)
     draw_scene(preview, pose(meshes, hour=-20, dec=15), (810, 20, 770, 860), *camera((-0.9, 0.8, 0.45)),
                "NORTH-WEST  ·  SCREEN SIDE", padding=45)
@@ -194,8 +201,8 @@ def main():
                "IN THE POLAR HEAD", padding=50)
     drive.save(DIRECTORY / "drive.png", optimize=True)
 
-    layout = Image.new("RGB", (1800, 900), BACKGROUND)
-    draw_scene(layout, print_layout(), (20, 20, 1760, 860), *camera((-0.1, -1.0, 1.1)),
+    layout = Image.new("RGB", (1800, 1240), BACKGROUND)
+    draw_scene(layout, print_layout(), (20, 20, 1760, 1200), *camera((-0.1, -1.0, 1.1)),
                "PRINTED PARTS IN PRINT ORIENTATION", padding=50)
     layout.save(DIRECTORY / "parts.png", optimize=True)
 

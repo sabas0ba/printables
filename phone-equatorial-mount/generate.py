@@ -144,6 +144,22 @@ LATITUDES = (24.0, 46.0)
 PLATE_X = 70.0
 PLATE_Y = (-92.0, 92.0)
 FLOOR = 5.0
+
+# Fine adjustment. The latitude screw pushes a lever on the polar head; the
+# azimuth screws push a tab of the base between two posts of the plate below.
+ADJUSTER_LENGTH = 37.0
+ADJUSTER_KNOB = (22.0, 10.0)
+LEVER = 45.0                   # hinge to the latitude screw
+LEVER_X = (19.0, 41.5)
+LATITUDE_SCREW_X = 30.0
+LATITUDE_MIDDLE = 35.0         # latitude at which the screw is square to the lever
+LATITUDE_BLOCK_Y = (4.0, 15.0)
+AZIMUTH_RANGE = 4.0            # degrees each way
+AZIMUTH_PIVOT = (10.0, 24.0)   # y, diameter
+AZIMUTH_SCREW = (-106.0, 13.0) # y, height over the plate
+AZIMUTH_TAB = 8.0              # half width
+AZIMUTH_POST = (17.5, 29.5)
+AZIMUTH_PLATE = 6.0
 STACK_WIDTH = 54.0
 STACK_DEPTH = 15.5 + 13.2 + 16.0
 STACK_FIT = 0.25
@@ -388,6 +404,8 @@ def polar_head():
     for side in (-1, 1):
         x = sorted((side * (HALF - 1), side * CHEEK_X))
         body = body.union(box(x, (HINGE[0] - 11, HINGE[0] + LOCK_RADIUS + 9), (CHEEK_Z, 0)))
+    # Lever for the latitude screw; its lower face passes through the hinge.
+    body = body.union(box(LEVER_X, (HINGE[0], HINGE[0] + LEVER + 8), (HINGE[1], 0)))
     for cutter in cutters:
         body = body.cut(cutter)
     for side in (-1, 1):
@@ -558,6 +576,21 @@ def bolt():
     return thread.union(head).intersect(box((-BOLT_CUT, 20), (-20, 20), (-99, 99)))
 
 
+@cache
+def adjuster():
+    """Hand screw on z: the knob's seat at z = 0, the tip at z = -ADJUSTER_LENGTH."""
+    thread = rope(THREAD_RADIUS, ADJUSTER_LENGTH + 1).translate((0, 0, -ADJUSTER_LENGTH))
+    head = cylinder("z", (0, 0, 0), *ADJUSTER_KNOB)
+    for index in range(12):
+        angle = math.radians(30 * index)
+        radius = ADJUSTER_KNOB[0] / 2
+        head = head.cut(cylinder("z", (radius * math.cos(angle), radius * math.sin(angle), -1), 2.6, 20))
+    # Conical tip: the lever tilts against the latitude screw.
+    keep = (cq.Workplane("XZ").polyline([(0, -ADJUSTER_LENGTH), (1.6, -ADJUSTER_LENGTH), (6, -ADJUSTER_LENGTH + 4.4),
+                                         (6, 1), (0, 1)]).close().revolve(360, (0, 0, 0), (0, 1, 0)))
+    return thread.intersect(keep).union(head)
+
+
 # Base --------------------------------------------------------------------------------
 
 def world(shape, latitude):
@@ -588,6 +621,54 @@ def holder():
     return stack_frame(channel).intersect(box((-99, 99), (-150, 99), (0, 99)))
 
 
+def azimuth_shift(degrees):
+    """Sideways movement of the tab at the azimuth screws."""
+    return (AZIMUTH_PIVOT[0] - AZIMUTH_SCREW[0]) * math.tan(math.radians(degrees))
+
+
+def latitude_screw(latitude):
+    """Tip of the latitude screw and its direction in the world y-z plane."""
+    middle = math.radians(LATITUDE_MIDDLE)
+    direction = (math.cos(middle), math.sin(middle))
+    travel = -LEVER * math.tan(math.radians(LATITUDE_MIDDLE - latitude))
+    tip = (LEVER * math.sin(middle) + travel * direction[0],
+           HINGE_Z - LEVER * math.cos(middle) + travel * direction[1])
+    return tip, direction
+
+
+def latitude_block():
+    """Threaded block on the inside of the east tower; the underside is 45 degrees."""
+    y, top, low, inner = LATITUDE_BLOCK_Y, HINGE_Z - 35.5, HINGE_Z - 62.0, LATITUDE_SCREW_X - 10.0
+    outer = TOWER[0] + 1
+    block = (cq.Workplane("XZ", origin=(0, y[1], 0))
+             .polyline([(outer, top), (inner, top), (inner, low), (outer, low - (outer - inner))])
+             .close().extrude(y[1] - y[0]))
+    # The top follows the screw, so that the hinge cheek passes above it.
+    block = block.intersect(cq.Workplane("YZ", origin=(inner - 1, 0, 0)).polyline(
+        [(y[0], 0), (y[1], 0), (y[1], HINGE_Z - 36.5), (y[0], HINGE_Z - 44.2)]).close().extrude(40))
+    tip, direction = latitude_screw(LATITUDE_MIDDLE)
+    start = tuple(c - 45 * d for c, d in zip(tip, direction))
+    hole = rope(THREAD_RADIUS + THREAD_FIT, 50)
+    return block, place(hole, (LATITUDE_SCREW_X, *start), (1, 0, 0), (0, *direction))
+
+
+@cache
+def azimuth_plate():
+    """Plate under the base with the pivot and the posts of the azimuth screws; top at z = 0."""
+    y0 = AZIMUTH_SCREW[0] - 10
+    body = box((-PLATE_X, PLATE_X), (y0, PLATE_Y[1]), (-AZIMUTH_PLATE, 0)).edges("|Z").fillet(10)
+    for x in ((-58, -6), (6, 58)):
+        for y in ((-84, -20), (34, 80)):
+            body = body.cut(box(x, y, (-9, 1)))
+    body = body.union(cylinder("z", (0, AZIMUTH_PIVOT[0], -1), AZIMUTH_PIVOT[1], FLOOR + 0.6))
+    for side in (-1, 1):
+        x = sorted(side * v for v in AZIMUTH_POST)
+        post = box(x, (AZIMUTH_SCREW[0] - 8, AZIMUTH_SCREW[0] + 8), (-1, AZIMUTH_SCREW[1] + 8))
+        hole = rope(THREAD_RADIUS + THREAD_FIT, 20)
+        body = body.union(post).cut(place(hole, (x[0] - 4, *AZIMUTH_SCREW), (0, 1, 0), (1, 0, 0)))
+    return body
+
+
 @cache
 def base():
     plate = box((-PLATE_X, PLATE_X), PLATE_Y, (0, FLOOR)).edges("|Z").fillet(10)
@@ -604,7 +685,18 @@ def base():
                               (side * (TOWER[1] - 1), 90)]).close().extrude(6))
             tower = tower.union(rib)
         parts.append(tower)
-    body = union(parts)
+    block, hole = latitude_block()
+    tab = box((-AZIMUTH_TAB, AZIMUTH_TAB), (AZIMUTH_SCREW[0] - 6, PLATE_Y[0] + 1), (0, 20))
+    body = union([*parts, block, tab]).cut(hole)
+    body = body.cut(cylinder("z", (0, AZIMUTH_PIVOT[0], -1), AZIMUTH_PIVOT[1] + 0.4, FLOOR + 2))
+    # Latitude scale on the outer faces: a groove every 5 degrees, read at the lock bolt.
+    for side in (-1, 1):
+        for latitude in range(25, 46, 5):
+            mark = box((-0.7, 0.7), (LOCK_RADIUS + 9, LOCK_RADIUS + (14 if latitude % 10 else 12)), (-0.6, 1))
+            angle = math.radians(latitude)
+            out = (0, math.sin(angle), -math.cos(angle))
+            along = (0, side * out[2], -side * out[1])
+            body = body.cut(place(mark, (side * TOWER[1], 0, HINGE_Z), along, (side, 0, 0)))
     steps = 24
     first, last = LATITUDES[0] - 1, LATITUDES[1] + 1
     for side in (-1, 1):
@@ -634,6 +726,15 @@ def check_parameters():
     for length in PHONE_LENGTHS:
         if not LEDGE_SLOT[0] + 5 <= length / 2 - LEDGE_FOOT / 2 <= LEDGE_SLOT[1] - 5:
             raise ValueError("The end stops do not reach the phone length range")
+    span = LEVER * math.tan(math.radians(max(LATITUDE_MIDDLE - LATITUDES[0], LATITUDES[1] - LATITUDE_MIDDLE)))
+    middle = math.radians(LATITUDE_MIDDLE)
+    outer = (LEVER * math.sin(middle) - LATITUDE_BLOCK_Y[0]) / math.cos(middle)
+    if outer + span > ADJUSTER_LENGTH:
+        raise ValueError("The latitude screw is too short for the range")
+    if AZIMUTH_POST[1] - AZIMUTH_TAB + azimuth_shift(AZIMUTH_RANGE) > ADJUSTER_LENGTH:
+        raise ValueError("The azimuth screws are too short for the range")
+    if AZIMUTH_TAB + azimuth_shift(AZIMUTH_RANGE) > AZIMUTH_POST[0] - 1:
+        raise ValueError("The tab reaches the azimuth posts")
     if PHONE_LENGTHS[1] / 2 + LEDGE_WALL > JOINT_Z - JOINT_HEAD:
         raise ValueError("The end stop hits the joint of the declination shaft")
 
@@ -649,6 +750,8 @@ def printed_parts():
     x, y = (1, 0, 0), (0, 1, 0)
     return {
         "base": on_bed(base()),
+        "azimuth-plate": on_bed(azimuth_plate()),
+        "adjuster": turn(adjuster(), x, 180),
         "polar-head": turn(polar_head(), x, 180),
         "arm": turn(arm(), x, 180),
         "dec-head": turn(dec_head(), x, 180),
@@ -666,7 +769,7 @@ def printed_parts():
     }
 
 
-THREADED = ("polar-head", "dec-head", "ledge", "screw", "jaw-left", "jaw-right", "bolt",
+THREADED = ("base", "azimuth-plate", "adjuster", "polar-head", "dec-head", "ledge", "screw", "jaw-left", "jaw-right", "bolt",
             "worm-rollercan-lite", "worm-roller485")
 
 

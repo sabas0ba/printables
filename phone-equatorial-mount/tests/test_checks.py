@@ -84,6 +84,30 @@ class Mesh(unittest.TestCase):
         self.assertLess(np.abs((angle - half) * radius)[flank].max(), 0.05)
 
 
+class FineAdjustment(unittest.TestCase):
+    def test_latitude_screw_tip_lies_on_the_lever(self):
+        for latitude in (24.0, 30.0, 35.0, 46.0):
+            (y, z), _ = g.latitude_screw(latitude)
+            angle = math.radians(latitude)
+            height = y * math.cos(angle) + (z - g.HINGE_Z) * math.sin(angle)
+            reach = y * math.sin(angle) - (z - g.HINGE_Z) * math.cos(angle)
+            self.assertAlmostEqual(height, 0, places=9)
+            self.assertLess(reach, g.LEVER + 3)
+
+    def test_lever_presses_on_the_screw(self):
+        """The head must hit the screw when the latitude is lowered, not when it is raised."""
+        (y, z), direction = g.latitude_screw(35.0)
+        screw = check.adjuster_envelope((g.LATITUDE_SCREW_X, y, z), (0, *direction))
+        self.assertGreater(check.overlap(screw, g.world(g.polar_head(), 32.0)), 1.0)
+        self.assertLess(check.overlap(screw, g.world(g.polar_head(), 38.0)), 0.5)
+
+    def test_base_turns_only_as_far_as_the_posts(self):
+        pivot, axis = (0, g.AZIMUTH_PIVOT[0], 0), (0, g.AZIMUTH_PIVOT[0], 1)
+        plate = g.azimuth_plate()
+        self.assertGreater(check.overlap(g.base().rotate(pivot, axis, 7), plate), 1.0)
+        self.assertGreater(check.overlap(g.base().translate((1, 0, 0)), plate), 1.0)
+
+
 class Structure(unittest.TestCase):
     def test_cantilever_matches_the_closed_form(self):
         load, length, depth, width = 2.0, 100.0, 10.0, 5.0
@@ -121,7 +145,8 @@ class Parameters(unittest.TestCase):
 
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTHS", (120.0, 185.0)), ("PHONE_WIDTHS", (58.0, 96.0)),
-                            ("MOTOR_THREAD_DEPTH", 2.0), ("DEC_X", 50.0)):
+                            ("MOTOR_THREAD_DEPTH", 2.0),
+                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("DEC_X", 50.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 if name == "DEC_X":
                     with mock.patch.object(g, "JOINT_Z", value - g.PHONE_X):

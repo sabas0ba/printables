@@ -468,6 +468,58 @@ def clearances(parts):
     return dec, polar, free
 
 
+def adjuster_envelope(tip, direction):
+    """Hand screw as two cylinders, the tip at the given point."""
+    # Up to 11 degrees of tilt lifts the edge of the 1.6 mm tip by 0.35 mm.
+    radius, end = g.THREAD_RADIUS + g.THREAD_OFFSET, g.ADJUSTER_LENGTH - 0.35
+    screw = (cq.Workplane("XZ").polyline([(0, 0), (radius, 0), (radius, end - radius + 1.6), (1.6, end), (0, end)])
+             .close().revolve(360, (0, 0, 0), (0, 1, 0)))
+    screw = screw.union(g.cylinder("z", (0, 0, -g.ADJUSTER_KNOB[1]), *g.ADJUSTER_KNOB))
+    screw = screw.translate((0, 0, -g.ADJUSTER_LENGTH))
+    side = (1, 0, 0) if abs(direction[0]) < 0.5 else (0, 1, 0)
+    return g.place(screw, tip, side, direction)
+
+
+def adjustment(parts):
+    """Fine adjustment: screws against their surroundings, travel and load."""
+    plate, base, cores = g.azimuth_plate(), g.base(), stack()
+    result, clear = {}, {}
+    for latitude in LATITUDES:
+        (y, z), direction = g.latitude_screw(latitude)
+        screw = adjuster_envelope((g.LATITUDE_SCREW_X, y, z), (0, *direction))
+        block = g.box((g.LATITUDE_SCREW_X - 11, g.TOWER[0] - 0.01), (-60, 60), (0, 200))
+        clear[f"latitude screw / towers, latitude {latitude:.0f}"] = overlap(screw, base.cut(block))
+        clear[f"latitude screw / CoreS3, latitude {latitude:.0f}"] = overlap(screw, cores)
+        for name in ("polar-head", "polar motor", "polar spindle"):
+            part = parts["fixed"].get(name) or parts["turning"][name]
+            clear[f"latitude screw / {name}, latitude {latitude:.0f}"] = overlap(screw, g.world(part, latitude))
+    pivot = (0, g.AZIMUTH_PIVOT[0], 0)
+    for angle in (-g.AZIMUTH_RANGE, 0, g.AZIMUTH_RANGE):
+        turned = base.rotate(pivot, (0, g.AZIMUTH_PIVOT[0], 1), angle)
+        clear[f"base / azimuth plate, {angle:+.0f} deg"] = overlap(turned, plate)
+        shift = g.azimuth_shift(angle)
+        for side in (-1, 1):
+            tip = (side * (g.AZIMUTH_TAB + 0.6) + shift, *g.AZIMUTH_SCREW)
+            screw = adjuster_envelope(tip, (-side, 0, 0))
+            clear[f"azimuth screw {side:+d} / base, {angle:+.0f} deg"] = overlap(screw, turned)
+    result["overlap_mm3"] = clear
+    items = mass_items(parts["fixed"]) + mass_items(parts["turning"]) + mass_items(parts["pointing"])
+    push = []
+    for latitude in LATITUDES:
+        tilt = math.radians(latitude - 90)
+        for flip in (-1, 1):       # hour angle 0 and 12 h, worst offsets in y
+            moment = sum(m * ((flip * c[1] if index >= len(parts["fixed"]) - 1 else c[1]) - g.HINGE[0])
+                         * math.cos(tilt) - m * (c[2] - g.HINGE[1]) * math.sin(tilt)
+                         for index, (m, c) in enumerate(items))
+            push.append(moment * GRAVITY / 1000 / g.LEVER)
+    turn = math.degrees(g.THREAD_PITCH / g.LEVER)
+    result["latitude_screw_force_N"] = [round(float(min(push)), 1), round(float(max(push)), 1)]
+    result["latitude_deg_per_turn"] = round(turn, 1)
+    result["azimuth_deg_per_turn"] = round(math.degrees(g.THREAD_PITCH / (g.AZIMUTH_PIVOT[0]
+                                                                         - g.AZIMUTH_SCREW[0])), 1)
+    return result
+
+
 def camera_view(parts, phone_length=163.0, phone_width=78.0):
     """Lowest declination at which nothing of the mount stands in the camera's view.
 
@@ -541,10 +593,11 @@ def assembly_report():
     drive, teeth = drive_numbers(), mesh_report()
     load = loads(parts, drive["output_torque_Nm"])
     bend, stand = structure(parts), tipping(parts)
+    fine = adjustment(parts)
     report = {"motors": {n: {"corner_plane_x_mm": g.corner_plane(n), **m} for n, m in g.MOTORS.items()},
               "overlap_mm3": overlaps, "gear_mesh": teeth, "drive": drive,
               "dec_clearance_any_angle_mm": dec, "polar_clearance_any_angle_mm": polar,
-              "free_hour_angle_deg": free, "lowest_free_declination_deg": camera_view(parts), "loads": load, "structure": bend, "stand": stand}
+              "free_hour_angle_deg": free, "lowest_free_declination_deg": camera_view(parts), "loads": load, "structure": bend, "stand": stand, "fine_adjustment": fine}
     problems = [k for k, v in overlaps.items() if v > 0.5]
     problems += [k for k, v in dec.items() if v < 0.15 or (v < MIN_CLEARANCE and k != "cradle / dec-head")]
     problems += [k for k, v in polar.items() if v < 0.15 or (v < MIN_CLEARANCE and "polar drive" not in k)]
@@ -557,6 +610,9 @@ def assembly_report():
     for name, item in bend.items():
         if item["phone_turns_deg"] > MAX_BEND or item["stress_MPa"] > ALLOWED_STRESS:
             problems.append(f"structure {name}")
+    problems += [k for k, v in fine["overlap_mm3"].items() if v > 0.5]
+    if fine["latitude_screw_force_N"][0] < 1.0:
+        problems.append("the weight does not hold the polar head on the latitude screw")
     if stand["min_tip_angle_deg"] < MIN_TIP_ANGLE:
         problems.append("tipping")
     if problems:
