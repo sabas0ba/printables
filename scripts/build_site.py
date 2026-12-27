@@ -3,10 +3,13 @@
   build_site.py                 build the site into .work/site
   build_site.py --write-readme  also rewrite the design table in README.md
   build_site.py --check         build, then verify links, README table and vendored files
+
+A design whose design.toml names an `assembly` file also gets an assembly guide page;
+scripts/assembly_guide.py describes that file.
 """
 
 import argparse
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import datetime
 from html import escape
 from html.parser import HTMLParser
@@ -18,6 +21,7 @@ import sys
 import tomllib
 from urllib.parse import urlsplit
 
+import assembly_guide
 import markdown_subset
 import vendor_three
 
@@ -57,6 +61,7 @@ class Design:
     cover: str
     pages: tuple[str, ...]
     parts: tuple[Part, ...]
+    assembly: assembly_guide.Guide | None = None
 
     @property
     def printed_parts(self) -> int:
@@ -85,13 +90,24 @@ def load_design(directory: Path) -> Design:
             parts=parts)
     except KeyError as error:
         raise SiteError(f"{path.relative_to(directory.parent)}: missing key {error}") from error
+    guide = data.get("assembly")
     if not isinstance(design.added, datetime.date):
         raise SiteError(f"{path.relative_to(directory.parent)}: 'added' must be a TOML date")
-    for name in [design.cover, "README.md", *design.pages, *(p.file for p in parts)]:
+    names = [design.cover, "README.md", *design.pages, *(p.file for p in parts)]
+    if guide is not None:
+        names.append(guide)
+    for name in names:
         if not (directory / name).is_file():
             raise SiteError(f"{path.relative_to(directory.parent)}: file not found: {name}")
     if any(part.quantity < 0 for part in parts):
         raise SiteError(f"{path.relative_to(directory.parent)}: negative quantity")
+    if guide is not None:
+        if PurePosixPath(guide).suffix != ".toml" or guide in design.pages:
+            raise SiteError(f"{path.relative_to(directory.parent)}: 'assembly' must name a .toml file")
+        try:
+            design = replace(design, assembly=assembly_guide.load(directory, guide))
+        except assembly_guide.GuideError as error:
+            raise SiteError(str(error)) from error
     return design
 
 
@@ -121,6 +137,7 @@ class LinkContext:
     doc: str
     pages: frozenset[str]
     published: set[str]
+    assembly: str | None = None
 
     def rewrite(self, url: str) -> str:
         if not is_relative_url(url):
@@ -138,7 +155,7 @@ class LinkContext:
             return posixpath.relpath("index.html", page_dir) + fragment
         inside = repo_path.startswith(self.slug + "/")
         local = repo_path.removeprefix(self.slug + "/")
-        if inside and (local in self.pages or local == "README.md"):
+        if inside and (local in self.pages or local == "README.md" or local == self.assembly):
             return posixpath.relpath(posixpath.join(self.slug, output_name(local)),
                                      page_dir) + fragment
         if inside and PurePosixPath(local).suffix.lower() in PUBLISHED_SUFFIXES:
@@ -260,12 +277,17 @@ def design_page(design: Design, readme_html: str, root: Path) -> str:
     head = (f'<script type="importmap">{importmap}</script>\n'
             '<script type="module" src="../assets/viewer.js"></script>\n')
     source_url = f"{REPOSITORY_URL}/tree/main/{design.slug}"
+    guide_link = ""
+    if design.assembly:
+        steps = plural(len(design.assembly.data["steps"]), "step")
+        guide_link = (f'\n<a href="{escape(design.assembly.page)}">Assembly guide</a>'
+                      f' <span>({steps})</span>')
     body = f"""<nav class="crumbs"><a href="../index.html">{escape(SITE_TITLE)}</a> /</nav>
 <header class="design-head">
 <h1>{escape(design.title)}</h1>
 <p class="summary">{escape(design.summary)}</p>
 <p class="meta">{badges(design)} <span>{escape(parts_summary(design))}</span>
-<a href="{escape(source_url)}">Source files</a></p>
+<a href="{escape(source_url)}">Source files</a>{guide_link}</p>
 </header>
 <section class="viewer" data-viewer aria-label="3D view of the STL files">
 <div class="viewer-stage">
@@ -308,6 +330,94 @@ def extra_page(design: Design, doc: str, title: str, html: str) -> str:
     return layout(title, body, depth=depth, description=design.summary)
 
 
+def assembly_page(design: Design, rendered: dict) -> str:
+    """The assembly guide: a 3D view driven by assembly.js, with every step also in the HTML.
+
+    `rendered` holds the guide data with its Markdown already converted to HTML. Without
+    JavaScript or WebGL the steps remain readable as a numbered list.
+    """
+    guide = design.assembly
+    depth = 1 + guide.page.count("/")
+    up = "../" * depth
+    page_dir = posixpath.dirname(guide.page)
+    data = dict(rendered)
+    data["meshes"] = {name: posixpath.relpath(posixpath.join(posixpath.dirname(guide.path), path),
+                                              page_dir or ".")
+                      for name, path in rendered["meshes"].items()}
+    data["steps"] = [{k: v for k, v in step.items() if k not in ("title", "body")}
+                     for step in rendered["steps"]]
+    for key in ("intro", "notes", "title"):
+        data.pop(key)
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    importmap = json.dumps({"imports": {
+        "three": f"{up}assets/vendor/three/three.module.js",
+        "three/addons/": f"{up}assets/vendor/three/addons/"}})
+    head = (f'<script type="importmap">{importmap}</script>\n'
+            f'<script type="module" src="{up}assets/assembly.js"></script>\n')
+    items = []
+    for number, step in enumerate(rendered["steps"], start=1):
+        items.append(f"""<li class="asm-step" id="step-{number}">
+<h3><span class="asm-n">{number}</span> {escape(step["title"])}</h3>
+{step["body"]}
+</li>""")
+    joints = []
+    for joint in rendered["joints"]:
+        low, high = joint["min"], joint["max"]
+        joints.append(f"""<div class="asm-joint" data-joint="{escape(joint["id"])}" hidden>
+<label for="joint-{escape(joint["id"])}">{escape(joint["label"])}</label>
+<input type="range" id="joint-{escape(joint["id"])}" min="{low:g}" max="{high:g}" step="0.5" value="0">
+<output for="joint-{escape(joint["id"])}">0.0°</output>
+<button type="button" data-sweep>Sweep</button>
+</div>""")
+    pages_up = posixpath.relpath("index.html", page_dir or ".")
+    body = f"""<nav class="crumbs"><a href="{up}index.html">{escape(SITE_TITLE)}</a> /
+<a href="{escape(pages_up)}">{escape(design.title)}</a> /</nav>
+<header class="design-head" lang="{escape(design.lang)}">
+<h1>{escape(rendered["title"])}</h1>
+{rendered["intro"]}
+</header>
+<section class="asm" data-assembly aria-label="Assembly steps">
+<div class="asm-view">
+<div class="asm-stage">
+<p class="asm-status" aria-live="polite">The 3D view needs JavaScript and WebGL; the steps below remain readable.</p>
+</div>
+<div class="asm-controls">
+{chr(10).join(joints)}
+<button type="button" data-reset>Reset view</button>
+</div>
+</div>
+<div class="asm-panel">
+<div class="asm-nav" hidden>
+<button type="button" data-prev>Previous</button>
+<span data-count aria-live="polite"></span>
+<button type="button" data-next>Next</button>
+</div>
+<ol class="asm-steps" lang="{escape(design.lang)}">
+{chr(10).join(items)}
+</ol>
+</div>
+</section>
+<article class="notes" lang="{escape(design.lang)}">
+{rendered["notes"]}
+</article>
+<script type="application/json" id="assembly-data">{payload}</script>"""
+    return layout(f"{rendered['title']} – {design.title}", body, depth=depth, head=head,
+                  description=design.summary)
+
+
+def render_guide(design: Design, root: Path, published: set[str]) -> dict:
+    """Guide data with the introduction, notes and step bodies rendered to HTML."""
+    guide = design.assembly
+    context = LinkContext(root, design.slug, guide.path, frozenset(design.pages), published,
+                          guide.path)
+    data = dict(guide.data)
+    for key in ("intro", "notes"):
+        data[key] = render_markdown(data[key], context, drop_title=False) if data[key] else ""
+    data["steps"] = [{**step, "body": render_markdown(step["body"], context, drop_title=False)}
+                     for step in data["steps"]]
+    return data
+
+
 # Build -----------------------------------------------------------------------
 
 def write(path: Path, text: str) -> None:
@@ -326,9 +436,15 @@ def build(out: Path, root: Path = ROOT) -> list[Design]:
     for design in designs:
         published = {design.cover, *(part.file for part in design.parts)}
         pages = frozenset(design.pages)
+        guide = design.assembly
+        if guide:
+            published.update(guide.meshes)
+            write(out / design.slug / guide.page,
+                  assembly_page(design, render_guide(design, root, published)))
         for doc in ("README.md", *design.pages):
             text = (root / design.slug / doc).read_text(encoding="utf-8")
-            context = LinkContext(root, design.slug, doc, pages, published)
+            context = LinkContext(root, design.slug, doc, pages, published,
+                                  guide.path if guide else None)
             is_readme = doc == "README.md"
             html = render_markdown(text, context, drop_title=is_readme)
             target = out / design.slug / output_name(doc)

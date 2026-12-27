@@ -150,3 +150,74 @@ main { padding-top: 1.5rem; padding-bottom: 3rem; }
 .notes img { max-width: 100%; height: auto; display: block; margin: 1rem 0; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .notes pre { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 0.75rem 1rem; overflow-x: auto; }
 .notes code { font-size: 0.9em; }
+
+/* Assembly guide pages (assembly.js) */
+.asm { display: grid; grid-template-columns: minmax(0, 3fr) minmax(16rem, 2fr); gap: 1.25rem; margin: 1.5rem 0 2rem; align-items: start; }
+.asm-view { position: sticky; top: 0.75rem; }
+.asm-stage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 75vh;
+  width: 100%;
+  background: var(--stage);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.asm-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.asm-status { position: absolute; inset: auto 0 0 0; margin: 0; padding: 0.6rem 0.9rem; color: var(--muted); font-size: 0.85rem; }
+.asm-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; margin-top: 0.5rem; font-size: 0.9rem; }
+.asm-joint { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 18rem; }
+.asm-joint[hidden] { display: none; }
+.asm-joint label { white-space: nowrap; }
+.asm-joint input { flex: 1; min-width: 6rem; }
+.asm-joint output { min-width: 3.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+.asm button, .asm-nav button {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.asm button:disabled { opacity: 0.5; cursor: default; }
+.asm-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.5rem; }
+.asm-nav[hidden] { display: none; }
+.asm-nav span { color: var(--muted); font-size: 0.9rem; }
+.asm-steps { list-style: none; margin: 0; padding: 0; }
+.asm-step { border-top: 1px solid var(--line); padding: 0.4rem 0 0.6rem; }
+.asm-step h3 { font-size: 1rem; margin: 0.2rem 0 0.4rem; display: flex; gap: 0.5rem; align-items: baseline; }
+.asm-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--badge-bg);
+  font-size: 0.8rem;
+  flex: none;
+}
+.asm-step p, .asm-step ol, .asm-step ul { margin: 0.3rem 0; }
+.asm-step ol, .asm-step ul { padding-left: 1.3rem; }
+.asm-step .table { font-size: 0.85rem; }
+.asm-ready .asm-step h3 { cursor: pointer; margin-bottom: 0.2rem; }
+.asm-ready .asm-step:not(.asm-current) > :not(h3) { display: none; }
+.asm-ready .asm-step:not(.asm-current) h3 { color: var(--muted); font-weight: 500; }
+.asm-current .asm-n { background: var(--accent); color: #fff; }
+.asm-chips { display: flex; flex-wrap: wrap; gap: 0.3rem 0.5rem; font-size: 0.8rem; color: var(--muted); }
+.asm-chip { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; color: var(--fg); }
+.asm-chip i { width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--light); border: 1px solid var(--line); }
+.asm-chip-done { color: var(--muted); }
+.asm-chip-done i { background: var(--line); }
+@media (prefers-color-scheme: dark) {
+  .asm-chip i { background: var(--dark); }
+  .asm-chip-done i { background: var(--line); }
+}
+@media (max-width: 760px) {
+  .asm { grid-template-columns: 1fr; }
+  .asm-view { position: static; }
+  .asm-stage { aspect-ratio: 1 / 1; max-height: 60vh; }
+}
