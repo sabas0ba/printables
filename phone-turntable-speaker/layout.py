@@ -154,9 +154,24 @@ HOOD_TOP_Z = PHONE_REST_Z + HOOD_REACH * math.tan(math.radians(WEDGE_ANGLE)) + H
 PLATTER_CENTER = (PHONE_X, HOOD_Y1 + PLATTER_GAP + PLATTER_DIAMETER / 2)
 
 
+def elementwise(function, values):
+    """Apply a math function to a scalar or an array.
+
+    NumPy's own exp, log, sin and cos pick SIMD code by CPU and can differ in
+    the last bit between machines; the math module gives the same value on
+    every x86-64 CPU, so the geometry and the STL bytes do not depend on it.
+    """
+    array = np.asarray(values, dtype=np.float64)
+    if array.ndim == 0:
+        return function(float(array))
+    flat = np.fromiter((function(float(v)) for v in array.ravel()), dtype=np.float64,
+                       count=array.size)
+    return flat.reshape(array.shape)
+
+
 def area(s):
     """Design cross-sectional area (mm^2) at path coordinate s (mm) from the slot."""
-    return THROAT_AREA * np.exp(FLARE * np.asarray(s, dtype=np.float64))
+    return elementwise(lambda v: THROAT_AREA * math.exp(FLARE * v), s)
 
 
 def cutoff_frequency():

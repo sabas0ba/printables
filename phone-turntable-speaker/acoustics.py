@@ -20,22 +20,23 @@ import layout as L
 
 
 STEP = 1.0                      # mm, length of one cylindrical step
-FREQUENCIES = np.geomspace(100.0, 10000.0, 401)
+FREQUENCIES = np.array([100.0 * 10.0 ** (2.0 * i / 400) for i in range(401)])
 BAND = (700.0, 5000.0)          # band used for the summary numbers
 
 
 def bessel_j(order, x):
     """J_order(x) from Bessel's integral; numpy has no Bessel functions."""
     tau = np.linspace(0.0, math.pi, 2001)
-    values = np.cos(order * tau[None, :] - np.asarray(x)[:, None] * np.sin(tau[None, :]))
+    phase = order * tau[None, :] - np.asarray(x)[:, None] * L.elementwise(math.sin, tau)[None, :]
+    values = L.elementwise(math.cos, phase)
     return np.trapezoid(values, tau, axis=1) / math.pi
 
 
 def struve_h1(x):
     """Struve H1, approximation of Aarts and Janssen (2003), error below 0.005."""
     x = np.asarray(x, dtype=np.float64)
-    return (2 / math.pi - bessel_j(0, x) + (16 / math.pi - 5) * np.sin(x) / x
-            + (12 - 36 / math.pi) * (1 - np.cos(x)) / x ** 2)
+    return (2 / math.pi - bessel_j(0, x) + (16 / math.pi - 5) * L.elementwise(math.sin, x) / x
+            + (12 - 36 / math.pi) * (1 - L.elementwise(math.cos, x)) / x ** 2)
 
 
 def piston_impedance(frequency, area_m2):
@@ -78,7 +79,8 @@ def throat_impedance(frequencies=FREQUENCIES):
         k = 2 * math.pi * frequencies / L.SPEED_OF_SOUND
         kl = k * length * 1e-3
         zc = rho_c / (step_area * 1e-6)
-        z = zc * (z * np.cos(kl) + 1j * zc * np.sin(kl)) / (zc * np.cos(kl) + 1j * z * np.sin(kl))
+        cos, sin = L.elementwise(math.cos, kl), L.elementwise(math.sin, kl)
+        z = zc * (z * cos + 1j * zc * sin) / (zc * cos + 1j * z * sin)
     return z * (L.THROAT_AREA * 1e-6) / rho_c
 
 
@@ -97,7 +99,7 @@ def mouth_frequency():
 
 def third_octave_mean(frequencies, values):
     """Running mean over one third of an octave on the logarithmic grid."""
-    log_f = np.log2(frequencies)
+    log_f = L.elementwise(math.log2, frequencies)
     return np.array([values[np.abs(log_f - lf) <= 1 / 6].mean() for lf in log_f])
 
 
@@ -116,7 +118,7 @@ def summary():
     z = throat_impedance()
     bare = bare_throat_impedance()
     band = (FREQUENCIES >= BAND[0]) & (FREQUENCIES <= BAND[1])
-    gain = 10 * np.log10(z.real / bare.real)
+    gain = 10 * L.elementwise(math.log10, z.real / bare.real)
     return {
         "flare_cutoff_hz": round(L.cutoff_frequency(), 1),
         "mouth_frequency_hz": round(mouth_frequency(), 1),
