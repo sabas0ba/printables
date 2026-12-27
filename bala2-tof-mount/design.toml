@@ -5,6 +5,7 @@ added = 2026-12-19
 lang = "ja"
 source = "OpenSCAD"
 cover = "output/preview.png"
+assembly = "assembly.toml"
 
 [[parts]]
 file = "output/bracket.stl"

@@ -442,6 +442,16 @@ else if (part == "servos") front_and_rear() { servo_body(servo_pos); tilted(tilt
 else if (part == "servo_model") front_and_rear() { sg90(servo_pos); tilted(tilt) servo_wheel(); }
 else if (part == "robot") robot();
 else if (part == "moving") tilted(tilt) { sensor_arm(); sensor(); }
+// 組み立て手順ページ用: 前側ユニットの部品を組立位置 (車体座標、チルト 0、金具位置 1) で出す。
+// ピンは軸を x に向け、中心を原点に置く。
+else if (part == "asm_bracket") bracket();
+else if (part == "asm_servo_holder") servo_holder(1);
+else if (part == "asm_servo") sg90(1);
+else if (part == "asm_servo_wheel") servo_wheel();
+else if (part == "asm_sensor_arm") sensor_arm();
+else if (part == "asm_sensor") sensor();
+else if (part == "asm_robot") robot();
+else if (part == "asm_pin") translate([0, 0, -pin_flat / 2]) pin();
 else if (part == "check_robot")
     intersection() {
         front_and_rear() { bracket(); servo_body(servo_pos); servo_holder(servo_pos); tilted(tilt) { sensor_arm(); sensor(); servo_wheel(); } }

@@ -28,7 +28,7 @@ M5Stack BALA2 Fire の前後の LEGO アームに、M5Stack Unit ToF（U010、VL
 
 ## 取り付け
 
-1 ユニットの手順。後側も同じ部品を使う。ピンは 1 ユニットあたり 9 本（アーム 3、servo_holder 2、ホイール 2、センサ 2）。印刷した pin の代わりに LEGO Technic 摩擦ピン（2 スタッド）やキット付属の黒ピンを使ってもよい。ピンのつばは、印刷部品のざぐりの側（相手の部品との合わせ面）に来る。
+1 ユニットの手順。部品の位置と向きは [組み立て手順](assembly.toml) のページで、手順ごとに 3D で確かめられる。後側も同じ部品を使う。ピンは 1 ユニットあたり 9 本（アーム 3、servo_holder 2、ホイール 2、センサ 2）。印刷した pin の代わりに LEGO Technic 摩擦ピン（2 スタッド）やキット付属の黒ピンを使ってもよい。ピンのつばは、印刷部品のざぐりの側（相手の部品との合わせ面）に来る。
 
 1. bracket をアームの外面に当て、アームの +x 側（ロボットの右、中心から 16）の列の 3 段の Technic 穴にピン 3 本で固定する。
 2. サーボを軸側を上にして servo_holder の前から押し込み、ケーブルを軸側の端の壁の溝に通す。両端の壁の前縁の爪でサーボが前へ抜けなくなる。軸と反対側の端にある溝 2 本（背板の背面と底の外面）に結束バンドを通し、サーボの上面に回して締める。servo_holder の耳の LEGO 穴 2 個を bracket の穴にピン 2 本で固定する。サーボ軸はロボットの左（-x）へ向け、軸の高さがアーム中段の穴と同じになる側の 2 穴を使う。servo_holder は長さ方向に対称で、前後どちらのユニットでも同じ部品を使う。bracket の 4 穴は、サーボの向きによる軸のずれ（金具中心から 5.38）の両方に対応する。
@@ -104,7 +104,7 @@ M5Stack BALA2 Fire の前後の LEGO アームに、M5Stack Unit ToF（U010、VL
 
 ## 再生成と検査
 
-`python bala2-tof-mount/scripts/build.py`：OpenSCAD で STL を生成し、閉じたメッシュ・干渉・首振り範囲・視野・質量を検査して validation.json を書く。
+`python bala2-tof-mount/scripts/build.py`：OpenSCAD で STL を生成し、閉じたメッシュ・干渉・首振り範囲・視野・質量を検査して validation.json を書く。組み立て手順ページ（[assembly.toml](assembly.toml)）が読む組立位置のメッシュも `output/assembly/` に出力する。
 `python bala2-tof-mount/scripts/render.py`：STL から確認画像を出力する。
 `python bala2-tof-mount/scripts/check.py`：保存済み STL を validation.json と照合する。全体チェックにも組み込んでいる。
 

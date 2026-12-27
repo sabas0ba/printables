@@ -16,6 +16,10 @@ OUT = ROOT / "output"
 WORK = ROOT.parent / ".work" / ROOT.name
 SOURCE = ROOT / "src" / "mount.scad"
 PARTS = {"bracket": 2, "sensor_arm": 2, "servo_holder": 2, "pin": 18, "coupon": 0}
+# 組み立て手順ページ (assembly.toml) が読む、組立位置のメッシュ (バイナリ STL)。
+ASSEMBLY = OUT / "assembly"
+ASSEMBLY_MESHES = ("bracket", "servo_holder", "servo", "servo_wheel", "sensor_arm", "sensor",
+                   "robot", "pin")
 PINS_PER_UNIT = 9            # アーム 3、金具 2、ホイール 2、センサ 2
 TILTS = (-30, 0, 30)          # deg, 検査と確認画像に使うチルト角 (上向きが正)
 SERVO_POSITIONS = (1, -1)     # サーボ金具の取り付け位置 (軸のずれの向き 2 通り)
@@ -55,8 +59,9 @@ def layout():
             for key, value in re.findall(r"(\w+)=(\[[^\]]*\]|[-\d.]+)", line)}
 
 
-def openscad(part, target, tilt=0, pos=1):
-    result = subprocess.run(["openscad", "-o", str(target), "-D", f'part="{part}"',
+def openscad(part, target, tilt=0, pos=1, binary=False):
+    export = ["--export-format", "binstl"] if binary else []
+    result = subprocess.run(["openscad", "-o", str(target), *export, "-D", f'part="{part}"',
                              "-D", f"tilt={tilt}", "-D", f"servo_pos={pos}", str(SOURCE)],
                             capture_output=True, text=True)
     (WORK / f"{target.stem}.log").write_text(result.stdout + result.stderr)
@@ -397,6 +402,12 @@ def main():
         shift = -ground(target)
         report[part] = {"quantity": quantity, "print_z_shift_mm": round(shift, 6), **inspect(target)}
         print(f"Validated: {part}", flush=True)
+    ASSEMBLY.mkdir(exist_ok=True)
+    report["assembly_meshes"] = {}
+    for name in ASSEMBLY_MESHES:
+        target = ASSEMBLY / f"{name}.stl"
+        openscad(f"asm_{name}", target, binary=True).check_returncode()
+        report["assembly_meshes"][name] = hashlib.sha256(target.read_bytes()).hexdigest()
     for name, tilt in SCENES:
         openscad(name, WORK / f"{name}_{tilt}.stl", tilt).check_returncode()
     for name, tilt, pos in CHECKS:

@@ -1,7 +1,8 @@
 """保存済み STL を validation.json の記録と照合する。OpenSCAD は不要。"""
+import hashlib
 import json
 
-from build import MIN_SWEEP, OUT, PARTS, inspect
+from build import ASSEMBLY, ASSEMBLY_MESHES, MIN_SWEEP, OUT, PARTS, inspect
 
 
 def main():
@@ -14,6 +15,12 @@ def main():
         if report[part]["quantity"] != quantity:
             raise SystemExit(f"{part}: validation.json の quantity が一致しない")
         print(f"Validated snapshot: {part}")
+    if sorted(report["assembly_meshes"]) != sorted(ASSEMBLY_MESHES):
+        raise SystemExit("validation.json の組立メッシュの一覧が一致しない")
+    for name, digest in report["assembly_meshes"].items():
+        if hashlib.sha256((ASSEMBLY / f"{name}.stl").read_bytes()).hexdigest() != digest:
+            raise SystemExit(f"assembly/{name}.stl が validation.json と一致しない")
+    print("Validated assembly meshes")
     checks = report["assembly_checks"]
     if any(checks["interference"].values()):
         raise SystemExit("記録上の干渉がある")
