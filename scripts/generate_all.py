@@ -27,6 +27,8 @@ MODELS = {
     "cmf-watch-3-pro-charging-dock": ("dock.stl", "coupon.stl", "views.png", "sections.png",
                                       "preview.png", "usage.png"),
     "yubikey-5c-nfc-case": ("sleeve.stl", "views.png", "sections.png", "preview.png"),
+    "yubikey-5c-nfc-silicone-case": ("sleeve.stl", "views.png", "sections.png",
+                                     "preview.png"),
     "phone-turntable-speaker": ("base.stl", "divider.stl", "deck.stl", "hood.stl",
                                 "platter.stl", "tonearm-base.stl", "tonearm-arm.stl",
                                 "verification.json", "preview.png", "usage.png",
