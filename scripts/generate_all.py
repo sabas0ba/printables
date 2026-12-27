@@ -29,6 +29,8 @@ MODELS = {
     "yubikey-5c-nfc-case": ("sleeve.stl", "views.png", "sections.png", "preview.png"),
     "google-nest-hub-turntable": ("base.stl", "platter.stl", "views.png", "sections.png",
                                   "preview.png"),
+    "yubikey-5c-nfc-silicone-case": ("sleeve.stl", "views.png", "sections.png",
+                                     "preview.png"),
 }
 
 
