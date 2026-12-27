@@ -159,14 +159,18 @@ async function createViewer(root, data, instances, stepStates, reduceMotion) {
   const grey = new THREE.Color('#8f969e');
   const joints = new Map(data.joints.map((joint) => [joint.id, joint]));
 
-  // One group per copy (the base parts use scale 1). Inside it, each joint has a pivot at its
-  // origin, and each part sits in its own holder group, which is what the steps slide.
+  // One group per copy (the base parts use scale 1), scaled about the copy's origin. Inside it,
+  // each joint has a pivot at its origin, and each part sits in its own holder group, which is
+  // what the steps slide.
   const units = new Map();
   const unitFor = (copy) => {
     const key = copy?.id ?? '';
     if (units.has(key)) return units.get(key);
     const group = new THREE.Group();
-    if (copy) group.scale.set(...copy.scale);
+    if (copy) {
+      group.scale.set(...copy.scale);
+      group.position.set(...copy.origin.map((o, i) => o - copy.scale[i] * o));
+    }
     const pivots = new Map();
     for (const joint of data.joints) {
       const pivot = new THREE.Group();

@@ -12,8 +12,9 @@ Coordinates are millimetres with Z up; offsets and positions are [x, y, z].
                         optional position, rotation (degrees about x, y, z, applied before
                         position), joint (the part turns with it) and always = true
                         (reference geometry shown in every step, never added)
-  [[copies]]            id, label, scale (for example [1, -1, 1] mirrors y), parts and
-                        exclude (glob patterns); copy instances are named "<copy>/<part>"
+  [[copies]]            id, label, scale (for example [1, -1, 1] mirrors y), origin (the point
+                        the scale is taken about, default [0, 0, 0]), parts and exclude (glob
+                        patterns); copy instances are named "<copy>/<part>"
   [[steps]]             title, body (Markdown), camera = { target, position }, and
                         add, move, highlight (glob patterns of instances), from and to
                         (tables of pattern = offset), joints (ids shown in the step),
@@ -269,10 +270,11 @@ class _Loader:
         for index, value in enumerate(raw):
             where = f"copies[{index}]"
             value = self.table(value, where)
-            self.known(value, {"id", "label", "scale", "parts", "exclude"}, where)
+            self.known(value, {"id", "label", "scale", "origin", "parts", "exclude"}, where)
             copy = {"id": self.ident(value.get("id"), where, seen),
                     "label": self.text(value, "label", where),
-                    "scale": self.vector(value.get("scale", [1, 1, 1]), f"{where}.scale")}
+                    "scale": self.vector(value.get("scale", [1, 1, 1]), f"{where}.scale"),
+                    "origin": self.vector(value.get("origin", [0, 0, 0]), f"{where}.origin")}
             if not all(copy["scale"]):
                 self.fail(f"{where}: 'scale' must not contain zero")
             chosen = self.match(value.get("parts", ["*"]), movable, f"{where}.parts")

@@ -179,6 +179,13 @@ class LoadTest(GuideFixture):
         self.assertEqual(pin["joint"], "tilt")
         self.assertEqual(guide.data["parts"][4]["tube"]["smooth"], True)
         self.assertEqual(guide.data["copies"][0]["parts"], ["base", "pin-1", "pin-2"])
+        self.assertEqual(guide.data["copies"][0]["origin"], [0.0, 0.0, 0.0])
+
+    def test_copy_origin(self) -> None:
+        self.write_guide(GUIDE.replace('scale = [1, -1, 1]\n', 'scale = [1, -1, -1]\norigin = [0, 0, 36.6]\n'))
+        copy = self.load().data["copies"][0]
+        self.assertEqual(copy["scale"], [1.0, -1.0, -1.0])
+        self.assertEqual(copy["origin"], [0.0, 0.0, 36.6])
 
     def test_steps_are_resolved_to_positions(self) -> None:
         steps = self.load().data["steps"]
@@ -224,6 +231,10 @@ class ErrorTest(GuideFixture):
     def test_mesh_and_tube_together(self) -> None:
         self.assert_error(GUIDE.replace('kind = "printed"\ntube', 'kind = "printed"\nmesh = "pin"\ntube'),
                           "parts[4]: give exactly one of 'mesh' and 'tube'")
+
+    def test_bad_copy_origin(self) -> None:
+        self.assert_error(GUIDE.replace('scale = [1, -1, 1]\n', 'scale = [1, -1, 1]\norigin = [0, 0]\n'),
+                          "copies[0].origin must be an array of 3 numbers")
 
     def test_bad_vector(self) -> None:
         self.assert_error(GUIDE.replace("position = [1, 2, 3]", "position = [1, 2]"),
