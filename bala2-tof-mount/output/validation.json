@@ -15,17 +15,17 @@
   },
   "sensor_arm": {
     "quantity": 2,
-    "print_z_shift_mm": 71.98,
+    "print_z_shift_mm": 25.86,
     "size_mm": [
-      60.26,
       26.0,
-      40.0
+      61.0,
+      60.26
     ],
-    "solid_volume_cm3": 11.452,
-    "triangles": 3108,
+    "solid_volume_cm3": 9.892,
+    "triangles": 3468,
     "watertight": true,
     "components": 1,
-    "sha256": "c824eed1654f15490b25be982890aac577f0bafcd8de5b9e28922e7535e3ecd7"
+    "sha256": "6c588d57f7e58bc4dfd12cb067c0970cf3a6a193ea20c13d565538fea6e5718b"
   },
   "servo_holder": {
     "quantity": 2,
@@ -74,8 +74,8 @@
     "servo_holder": "48e38cf53d08aab84d333ce6e7cf03d5812152c0cf3df55702dffdbceea1bd5c",
     "servo": "6956decf8d3e092135a5a3421ff5c54f89cc3fc8addec6fde3ac5178cc6799cf",
     "servo_wheel": "75a42be5b41fb44f6ce437f2c842e0fa14dd4bd96f472f4f21011bfbc8c7e554",
-    "sensor_arm": "692e0b251eb7b59722083ca472efeb2441f78581f732a4287967f36a0466dd7e",
-    "sensor": "b297505cbb612bc60e4a9ab0da89dad02ef596b88b5d11b90e82922662af7270",
+    "sensor_arm": "404919c967f3638acb11057b2692f6b4f4017bb24acbf86d24788c2ca2335688",
+    "sensor": "d3ff04bacfc5a59e08dc47c8adf63cc2c0c7f21a32b9ae5620ea6325746294b7",
     "robot": "8519d182a77ee715fa08b1b91243f5cab88fd70b890ea8f8f696b4e9c61255a8",
     "pin": "b8dbcf78f1c2be9684235e82acb038dbce561632e5f568a0847f1b2c841cead2"
   },
@@ -84,8 +84,8 @@
       "tilt_axis_y": 44.98,
       "tilt_axis_z": 36.6,
       "cable_x": 36.0,
-      "sensor_back_y": 71.98,
-      "front_y": 79.98,
+      "sensor_back_y": 68.98,
+      "front_y": 92.98,
       "overall_width": 60.3
     },
     "interference": {
@@ -96,39 +96,39 @@
       "moving_parts": false
     },
     "tilt_range": {
-      "up_deg": 33.5,
+      "up_deg": 36.0,
       "up_limited_by": "servo_pos+1",
-      "down_deg": 33.5,
+      "down_deg": 36.0,
       "down_limited_by": "servo_pos-1",
       "margin_mm": 1.0
     },
     "servo_cable_route": {
       "servo_pos+1": {
-        "moving_clearance_mm": 8.31,
+        "moving_clearance_mm": 10.23,
         "robot_wheel_clearance_mm": 13.05
       },
       "servo_pos-1": {
-        "moving_clearance_mm": 8.7,
+        "moving_clearance_mm": 10.23,
         "robot_wheel_clearance_mm": 13.05
       }
     },
     "tilts": {
       "-30": {
-        "min_clearance_mm": 2.33,
+        "min_clearance_mm": 2.7,
         "nearest": "servo_pos-1",
         "view_obstruction_points": 0,
-        "floor_in_view_from_face_mm": 18.2,
-        "body_tilt_to_ground_deg": 7.4
+        "floor_in_view_from_face_mm": 9.5,
+        "body_tilt_to_ground_deg": 4.0
       },
       "0": {
         "min_clearance_mm": 3.48,
         "nearest": "robot_arm",
         "view_obstruction_points": 0,
-        "floor_in_view_from_face_mm": 152.5,
+        "floor_in_view_from_face_mm": 144.8,
         "body_tilt_to_ground_deg": 14.9
       },
       "30": {
-        "min_clearance_mm": 2.33,
+        "min_clearance_mm": 2.7,
         "nearest": "servo_pos+1",
         "view_obstruction_points": 0,
         "floor_in_view_from_face_mm": null,
@@ -139,13 +139,13 @@
     "backward_tilt_to_ground_deg": 14.9,
     "mass_g": {
       "bracket_print_estimate": 6.8,
-      "sensor_arm_print_estimate": 9.8,
+      "sensor_arm_print_estimate": 8.9,
       "servo_holder_print_estimate": 3.5,
       "pin_print_estimate": 0.2,
       "pins_per_unit": 9,
-      "sensor": 4.1,
+      "sensor": 1.7,
       "servo": 9.0,
-      "per_unit_with_printed_holder_pins_without_wheel": 35.0,
+      "per_unit_with_printed_holder_pins_without_wheel": 31.7,
       "robot": 161.0
     }
   }

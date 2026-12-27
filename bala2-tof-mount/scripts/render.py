@@ -36,13 +36,16 @@ def shaded(tris, color, alpha=1.0):
 
 
 def cable_path(lay, tilt):
-    """前側の Grove ケーブルの中心線 (プラグからアーム前面まで)。"""
+    """前側の Grove ケーブルの中心線 (プラグから壁の後面を通り、アーム前面まで)。"""
     x, axis_y, z = lay["fin_x"][1] + parameter("cable_r"), lay["axis_y"], lay["axis_z"]
-    front = lay["sensor_back_y"] + parameter("s_thk")
-    plug_end = parameter("win_g") + parameter("plug_len")
-    moving = np.array([[plug_end, front - parameter("plug_t") / 2, z],
-                       [x, front - parameter("plug_t") / 2 - 3, z],
-                       [x, axis_y + parameter("rib_r0") + 3, z]])
+    plug_z = z - parameter("win_h") + parameter("s_thk") - parameter("plug_h") / 2
+    plug_end = lay["sensor_back_y"] - parameter("plug_out")
+    behind = axis_y + parameter("wall_y0") - parameter("cable_r")
+    moving = np.array([[0, plug_end, plug_z],
+                       [0, plug_end - 2.5, z],
+                       [parameter("wall_x0") - 3, behind, z],
+                       [x - 2, behind, z],
+                       [x, behind - 2, z]])
     fixed = np.array([[x, axis_y, z], [x, parameter("arm_face_y"), z]])
     return np.concatenate([tilt_points(moving, tilt, lay), fixed])
 
@@ -104,7 +107,7 @@ def side_view(ax, tilt, lay):
 def main():
     lay = layout()
     fig = plt.figure(figsize=(15, 11), facecolor=BG)
-    fig.suptitle("BALA2 FIRE / UNIT TOF (VL53L0X) x2 TILT MOUNT", fontsize=21, fontweight="bold",
+    fig.suptitle("BALA2 FIRE / UNIT MINI TOF-90 (VL53L0X) x2 TILT MOUNT", fontsize=21, fontweight="bold",
                  y=.975)
     grid = fig.add_gridspec(3, 2, height_ratios=[1.3, 1, 1])
     items = [(load(n), shaded(load(n), COLORS[n], .55 if n == "robot" else 1.0)) for n in SCENE]

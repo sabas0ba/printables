@@ -1,11 +1,12 @@
-// M5Stack BALA2 Fire 用 チルト付き Unit ToF (VL53L0X) マウント (前後 1 組ずつ)
+// M5Stack BALA2 Fire 用 チルト付き Unit Mini ToF-90° (VL53L0X) マウント (前後 1 組ずつ)
 //
 // 座標系: 車軸中心の真下の床を原点とし、x は右、y は前、z は上。単位は mm。
-// 前側ユニットを定義し、後側ユニットは y を反転した鏡像 (金具 B を使う) とする。
-// 印刷部品は前後で同じ STL を使う。台座は y 反転で同形、センサ腕は z 対称なので
-// 鏡像が回転コピーになる。後側のセンサ腕とセンサは上下を反転して付ける。
-// Grove ケーブルはセンサの +x 端から出し、センサ腕のリブと台座のフィンに結束バンドで留める。
-// フィンの留め位置はチルト軸の上にあり、首振りでケーブルの長さが変わらない。
+// 前側ユニットを定義する。後側の台座・金具・サーボは y を反転した鏡像 (金具 B の位置) で、
+// 台座は y 反転で同形になる。後側のセンサ腕とセンサは、前側をチルト軸を通る x 軸まわりに
+// 180° 回した姿勢 (上下逆さ) で付く。tilt は前後とも、センサが上を向く向きを正とする。印刷部品は前後で同じ STL を使う。
+// センサは寝かせて腕の棚に載せ、厚さ方向の LEGO 穴 2 個をピンで棚に留める。受光窓は Grove 端子と
+// 反対の端面にあり、前を向く。Grove ケーブルはセンサの後端から出し、腕の壁の後面に沿わせて +x へ回し、
+// 台座のフィンに結束バンドで留める。フィンの留め位置はチルト軸の上にあり、首振りでケーブルの長さが変わらない。
 //
 // part の値 (印刷部品は印刷姿勢で出力し、build.py が最下点を Z=0 に移す):
 //   bracket       アームとサーボ金具をつなぐ台座 (前後で 2 個)
@@ -14,14 +15,17 @@
 //   pin           部品どうしを留める割りピン (18 個。キット付属の黒ピンで置き換えてもよい)
 //   coupon        ピン穴径の試験片 (任意)
 // 表示・検査用 (車体座標。tilt はセンサの上向き角 deg、servo_pos は金具の位置 1 または -1):
-//   printed       台座とセンサ腕 (前後とも)
+//   printed       台座・金具・センサ腕 (前後とも)
 //   sensors       センサ外形と Grove プラグの占有域 (前後とも)
 //   servos        金具とサーボの占有域・ホイール (前後とも)
 //   robot         BALA2 Fire の外形 (公式写真からの推定値)
 //   moving        前側のセンサ腕とセンサ (首振り範囲の計算用)
+//   moving_rear   後側のセンサ腕とセンサを前側の座標へ移したもの (前側を上下に反転した形)。
+//                 前側の座標では、後側の上向きの tilt も前側と同じ向きの回転になる。
 //   check_robot   台座・センサ腕・センサ・サーボと BALA2 外形の交差 (空なら合格)
 //   check_bracket 台座と金具・サーボの交差 (空なら合格)
 //   check_moving  センサ腕・センサと、台座・金具・サーボ本体の交差 (空なら合格)
+//   check_moving_rear  後側について同じ検査 (前側の座標で上下を反転して確かめる)
 //   check_sensor  センサ腕とセンサの交差 (空なら合格)
 //   check_holder  印刷金具とサーボ本体・ケーブル出口・bracket の交差 (空なら合格)
 //   servo_model   表示用のサーボ本体・ケーブル出口・ホイール (前後とも)
@@ -69,18 +73,20 @@ sg90_thk      = 12.2;   // 厚さ (金具の奥行き方向)
 sg90_back     = 2.1;    // 金具背面から本体背面まで
 sg90_tab_min  = 15.4;   // 本体底面からこの高さまでに取付耳がないとみなす (金具 A の耳の上端 15.65 より下)
 
-// ---- Unit ToF U010 (VL53L0X): 公式仕様と公式 STL ----
-s_len    = 32;        // 長辺 (Grove 端からの方向)
-s_wid    = 24;        // 短辺
-s_thk    = 8;         // ケース厚 (前面に受光窓、背面に刻印)
-s_hole_g = 12;        // Grove 端から LEGO 穴 (貫通、Ø4.85) まで
-s_hole_dz = 8;        // LEGO 穴の短辺方向位置 (±)
-win_g    = 24;        // Grove 端から受光窓の中心まで (短辺方向は中央)
-win_size = [2.9, 4.9];  // 受光窓 (長辺方向, 短辺方向)
-// Grove プラグの占有域 (推定値。ケースの切り欠き 10 mm 幅と前面側 6 mm から)
-plug_len = 10;
-plug_h   = 11;
-plug_t   = 6;
+// ---- Unit Mini ToF-90° U196 (VL53L0X): 公式寸法図と公式 STL ----
+// 寝かせた姿勢で、幅は x、奥行きは y (受光窓の端面が +y、Grove 端子の端面が -y)、厚さは z。
+s_wid    = 24;        // 幅
+s_len    = 24;        // 奥行き
+s_thk    = 8;         // 厚さ (底面に M5 の刻印、上面にスリット)
+s_hole_dx = 8;        // LEGO 穴 (厚さ方向に貫通、Ø4.85) の幅方向位置 (±)
+s_hole_g = 12;        // 受光窓の端面から LEGO 穴まで
+win_size = [8, 4];    // 受光窓の開口 (幅, 厚さ方向)
+win_h    = 4.8;       // 底面から受光窓の中心まで (開口は底面から 2.8〜6.8)
+// Grove プラグの占有域 (幅 10 と高さ 5.2 は端子の切り欠きの公式寸法、端面から出る長さは推定値)
+plug_w   = 10;
+plug_h   = 5.2;       // 上面から下へ
+plug_in  = 7;         // 端面からケース内の端子までの切り欠きの奥行き
+plug_out = 6;         // 端面から後ろへ出る長さ (推定値)
 
 // ---- 配置 (前側ユニット) ----
 br_t       = 8;               // 台座の厚さ (両面からピンを 8 mm 差す)
@@ -95,28 +101,31 @@ shaft_off  = clamp_len / 2 - shaft_end;   // 金具中心から軸までの長�
 // 金具中心の高さ。軸のずれの向きは金具 A と B で逆になるため、台座には両方の穴を開ける。
 function clamp_zc(pos) = axis_z + pos * shaft_off;
 
-plate_d    = 24;              // チルト軸からセンサ背板の後面まで (ボスがサーボの角を避ける)
-plate_t    = 3;               // センサ背板の厚さ
-boss_d     = 8;               // センサ固定ピンの穴の深さ (背板を含む)
-sensor_back = plate_d + plate_t;          // チルト軸からセンサ背面まで
-s_x1       = win_g;           // センサの Grove 端の x (+x 側。受光窓が x = 0 に来る)
-s_x0       = s_x1 - s_len;
-s_hole_x   = s_x1 - s_hole_g; // センサの LEGO 穴の x
+// センサは受光窓の中心がチルト軸の高さに来るように棚に載せ、幅の中央を x = 0 に置く。
+sensor_back = 24;             // チルト軸からセンサ後端 (Grove 端子の端面) まで
+sensor_z0  = axis_z - win_h;  // センサ底面 (棚の上面)
+shelf_t    = 3;               // 棚の厚さ
+boss_d     = 8;               // センサ固定ピンの穴の深さ (棚を含む)
+shelf_y0   = 17;              // チルト軸から棚の後縁まで (首振りで金具の前面を避ける)
+shelf_x1   = s_wid / 2 + 2;   // 棚の +x 端
+s_hole_y   = axis_y + sensor_back + s_len - s_hole_g;  // センサの LEGO 穴の y
 
 // ---- ケーブル押さえ ----
-// Grove ケーブルは x = cable_x を y 方向に通し、フィンとリブの +x 面に沿わせる。
+// Grove ケーブルはセンサの後端から出し、センサ腕の壁の後面 (チルト軸の高さ) に沿わせて +x へ回し、
+// x = cable_x で後ろへ曲げてフィンの +x 面に沿わせる。
 // 結束バンド (幅 2.5 mm 以下、厚さ 1.2 mm 以下) を、ケーブルを挟む 2 本の溝に通して締める。
 cable_r    = 1.6;             // ケーブル半径 (推定値)
-cable_x    = s_x1 + plug_len + 2;
-fin_t      = 3;               // フィンとリブの厚さ (x)
+cable_x    = 36;
+fin_t      = 3;               // フィンと壁の厚さ
 fin_x      = [cable_x - cable_r - fin_t, cable_x - cable_r];
-fin_h      = 12;              // フィンとリブの高さ (z、軸を中心に)
+fin_h      = 12;              // フィンと壁の高さ (z、軸を中心に)
 fin_tip    = 4;               // チルト軸からフィン先端まで (y)
-rib_r0     = 14;              // チルト軸からリブ内端まで (y)
 tie_slot   = [3.2, 1.8];      // 溝の断面 (y, z)
 tie_dz     = 3.2;             // 溝の中心の z (軸から ±)
 fin_tie_y  = [0, arm_face_y + br_t / 2 - axis_y];  // フィンの溝の y (軸から。軸上と台座の厚さの中央)
-rib_tie_y  = rib_r0 + 3;      // リブの溝の y (軸から)
+wall_y0    = 16;              // チルト軸から壁の後面まで (y。ケーブルは後面に沿う)
+wall_x0    = 8;               // 壁の -x 端 (ケーブルはこれより -x でプラグから曲がる)
+wall_tie_x = [22, 30];        // 壁の溝の x
 
 // ---- 造形 ----
 pin_d     = 4.9;      // Technic ピン穴 (印刷で縮む分を含む)
@@ -162,19 +171,20 @@ assert(clamp_hole_h - pin_d / 2 - 1 >= sv_cable_h + sv_cable_t / 2, "holder ear 
 
 hub_x1 = wheel_out_x;
 hub_x0 = wheel_out_x - hub_t;
-boss_x = [s_hole_x - pin_d / 2 - wall, s_hole_x + pin_d / 2 + wall];
+boss_x = [-s_hole_dx - pin_d / 2 - wall, s_hole_dx + pin_d / 2 + wall];
+boss_y = [s_hole_y - pin_d / 2 - wall, s_hole_y + pin_d / 2 + wall];
 br_x   = [clamp_hole_x - pin_d / 2 - wall, arm_hole_x + pin_d / 2 + wall];
 sv_cable_x = [clamp_x0 - sv_cable_h - sv_cable_t / 2, clamp_x0 - sv_cable_h + sv_cable_t / 2];
 // 軸側の金具端と、そこからケーブルが出る先の端 (z)。
 function sv_cable_z(pos) = let(end = clamp_zc(pos) - pos * clamp_len / 2)
     pos > 0 ? [end - sv_cable_len, end] : [end, end + sv_cable_len];
-plate_x = [hub_x0, fin_x[1]];
 br_z   = [clamp_zc(-1) - clamp_hole_p / 2 - pin_d / 2 - wall,
           clamp_zc(1) + clamp_hole_p / 2 + pin_d / 2 + wall];
 
 echo(str("LAYOUT axis_y=", axis_y, " axis_z=", axis_z, " wheel_out_x=", wheel_out_x,
          " wheel_in_x=", wheel_in_x, " clamp_hole_x=", clamp_hole_x, " hub_x0=", hub_x0,
-         " sensor_back_y=", axis_y + sensor_back, " br_x=", br_x, " br_z=", br_z,
+         " sensor_back_y=", axis_y + sensor_back, " sensor_front_y=", axis_y + sensor_back + s_len,
+         " br_x=", br_x, " br_z=", br_z,
          " fin_x=", fin_x, " fin_y=", [arm_face_y, axis_y + fin_tip],
          " fin_z=", [axis_z - fin_h / 2, axis_z + fin_h / 2],
          " sv_cable_x=", sv_cable_x, " sv_cable_zp=", sv_cable_z(1), " sv_cable_zn=", sv_cable_z(-1)));
@@ -192,8 +202,14 @@ module teardrop_x(d, h) {
     rotate([0, 90, 0]) linear_extrude(h) mirror([0, 1, 0]) teardrop2d(d);
 }
 
-// +y 方向に長さ h の穴 (印刷姿勢では縦穴)。
+// +y 方向に長さ h の穴 (台座の印刷姿勢では縦穴)。
 module hole_y(d, h) { rotate([-90, 0, 0]) cylinder(d = d, h = h); }
+
+// +z 方向に長さ h の横穴。センサ腕の印刷姿勢で上になる +x 側を 45° の屋根にする。
+module teardrop_z(d, h) { linear_extrude(h) rotate(-90) teardrop2d(d); }
+
+// +x 方向に長さ h の穴 (センサ腕の印刷姿勢では縦穴)。
+module hole_x(d, h) { rotate([0, 90, 0]) cylinder(d = d, h = h); }
 
 // x 方向の結束バンド溝 2 本 (z = ±tie_dz)。中心 (x0, y)、長さ h。
 module tie_slots(x0, y, h) {
@@ -228,11 +244,14 @@ module bracket() {
 }
 
 // ---- センサ腕 (前側、tilt = 0 の姿勢) ----
-// チルト軸まわりの yz 断面: ハブ円と背板をつなぐ外形。原点は軸。
+// ハブから前へ棚を出し、センサを棚に寝かせて載せる。棚の後縁の +x 側に、Grove ケーブルを
+// 後面に沿わせる壁を立てる。
+// チルト軸まわりの yz 断面: ハブ円と棚の後部をつなぐ外形。原点は軸。
+shelf_top = sensor_z0 - axis_z;   // 軸から棚の上面まで (負)
 module arm_profile() {
     hull() {
         circle(r = hub_r);
-        translate([sensor_back - plate_t, -s_wid / 2]) square([plate_t, s_wid]);
+        translate([shelf_y0, shelf_top - shelf_t]) square([10, shelf_t]);
     }
 }
 
@@ -243,13 +262,32 @@ module along_x(x0, x1) {
 
 module sensor_arm_body() {
     along_x(hub_x0, hub_x1) arm_profile();
-    // 背板 (ハブからリブまで)、センサ固定ピンのボス、ケーブルを留めるリブ
-    translate([plate_x[0], axis_y + plate_d, axis_z - s_wid / 2])
-        cube([plate_x[1] - plate_x[0], plate_t, s_wid]);
-    translate([boss_x[0], axis_y + sensor_back - boss_d, axis_z - s_wid / 2])
-        cube([boss_x[1] - boss_x[0], boss_d, s_wid]);
-    translate([fin_x[0], axis_y + rib_r0, axis_z - fin_h / 2])
-        cube([fin_t, plate_d - rib_r0 + eps, fin_h]);
+    // 棚 (ハブからセンサの前端まで)
+    translate([hub_x0, axis_y + shelf_y0, sensor_z0 - shelf_t])
+        cube([shelf_x1 - hub_x0, sensor_back + s_len - shelf_y0, shelf_t]);
+    // センサ固定ピンのボス。印刷姿勢 (+x が上) で下になる -x 側を 45° に落とす。
+    hull() {
+        translate([boss_x[0], boss_y[0], sensor_z0 - boss_d])
+            cube([boss_x[1] - boss_x[0], boss_y[1] - boss_y[0], boss_d]);
+        translate([boss_x[0] - (boss_d - shelf_t), boss_y[0], sensor_z0 - shelf_t - eps])
+            cube([boss_x[1] - boss_x[0] + boss_d - shelf_t, boss_y[1] - boss_y[0], eps]);
+    }
+    // ケーブルを留める壁と、壁を棚につなぐ帯。壁の -x 端は、印刷姿勢 (+x が上) で棚の上面から
+    // 45° で立ち上げる。
+    translate([0, axis_y + wall_y0 + fin_t, 0]) rotate([90, 0, 0]) linear_extrude(fin_t)
+        polygon([[wall_x0, axis_z - fin_h / 2], [fin_x[1], axis_z - fin_h / 2],
+                 [fin_x[1], axis_z + fin_h / 2],
+                 [wall_x0 + axis_z + fin_h / 2 - sensor_z0, axis_z + fin_h / 2],
+                 [wall_x0, sensor_z0]]);
+    translate([shelf_x1 - eps, axis_y + shelf_y0, sensor_z0 - shelf_t])
+        cube([fin_x[1] - shelf_x1 + eps, wall_y0 + fin_t - shelf_y0, shelf_t]);
+}
+
+// 壁の結束バンド溝: y 方向に貫通し、z = 軸 ± tie_dz。
+module wall_tie_slots() {
+    for (x = wall_tie_x, s = [-1, 1])
+        translate([x - tie_slot[0] / 2, axis_y + wall_y0 - eps, axis_z + s * tie_dz - tie_slot[1] / 2])
+            cube([tie_slot[0], fin_t + 2 * eps, tie_slot[1]]);
 }
 
 module sensor_arm() {
@@ -258,16 +296,16 @@ module sensor_arm() {
         // ホイールへのピン穴 4 個 (使うのは向かい合う 2 個) とつばのざぐり
         for (a = [0, 90, 180, 270])
             translate([hub_x0 - eps, axis_y + sv_wheel_hole_r * cos(a), axis_z + sv_wheel_hole_r * sin(a)]) {
-                teardrop_x(pin_d, hub_t + 2 * eps);
-                translate([hub_t - cb_h, 0, 0]) teardrop_x(cb_d, cb_h + 2 * eps);
+                hole_x(pin_d, hub_t + 2 * eps);
+                translate([hub_t - cb_h, 0, 0]) hole_x(cb_d, cb_h + 2 * eps);
             }
-        translate([hub_x0 - eps, axis_y, axis_z]) teardrop_x(hub_center_d, hub_t + 2 * eps);
-        tie_slots(fin_x[0], axis_y + rib_tie_y, fin_t);
-        // センサの LEGO 穴へのピン穴とつばのざぐり
+        translate([hub_x0 - eps, axis_y, axis_z]) hole_x(hub_center_d, hub_t + 2 * eps);
+        wall_tie_slots();
+        // センサの LEGO 穴へのピン穴とつばのざぐり (棚の上面側)
         for (s = [-1, 1])
-            translate([s_hole_x, axis_y + sensor_back - boss_d - eps, axis_z + s * s_hole_dz]) {
-                hole_y(pin_d, boss_d + 2 * eps);
-                translate([0, boss_d - cb_h, 0]) hole_y(cb_d, cb_h + 2 * eps);
+            translate([s * s_hole_dx, s_hole_y, sensor_z0 - boss_d - eps]) {
+                teardrop_z(pin_d, boss_d + 2 * eps);
+                translate([0, 0, boss_d - cb_h]) teardrop_z(cb_d, cb_h + 2 * eps);
             }
     }
 }
@@ -389,13 +427,26 @@ module tilted(a) {
     translate([0, axis_y, axis_z]) rotate([a, 0, 0]) translate([0, -axis_y, -axis_z]) children();
 }
 
+// 前側: 受光窓は +y、Grove 端子は -y を向く。検査用の外形 (ケースを包む直方体と Grove プラグ)。
 module sensor(inset = 0) {
-    // 前側: Grove 端は +x、受光窓は +y を向く。
-    translate([s_x0 + inset, axis_y + sensor_back + inset, axis_z - s_wid / 2 + inset])
-        cube([s_len - 2 * inset, s_thk - 2 * inset, s_wid - 2 * inset]);
-    // Grove プラグ (推定外形)
-    translate([s_x1 - eps, axis_y + sensor_back + s_thk - plug_t + inset, axis_z - plug_h / 2 + inset])
-        cube([plug_len + eps - inset, plug_t - 2 * inset, plug_h - 2 * inset]);
+    translate([-s_wid / 2 + inset, axis_y + sensor_back + inset, sensor_z0 + inset])
+        cube([s_wid - 2 * inset, s_len - 2 * inset, s_thk - 2 * inset]);
+    translate([-plug_w / 2 + inset, axis_y + sensor_back - plug_out + inset, sensor_z0 + s_thk - plug_h + inset])
+        cube([plug_w - 2 * inset, plug_out + plug_in - 2 * inset, plug_h - 2 * inset]);
+}
+
+// 表示用の外形: 角の丸み、LEGO 穴、受光窓と Grove 端子の切り欠きを付ける。
+module sensor_model() {
+    difference() {
+        translate([0, axis_y + sensor_back, sensor_z0]) linear_extrude(s_thk)
+            offset(r = 3) translate([-s_wid / 2 + 3, 3]) square([s_wid - 6, s_len - 6]);
+        for (s = [-1, 1]) translate([s * s_hole_dx, s_hole_y, sensor_z0 - eps])
+            cylinder(d = 4.85, h = s_thk + 2 * eps);
+        translate([-win_size[0] / 2, axis_y + sensor_back + s_len - 1, axis_z - win_size[1] / 2])
+            cube([win_size[0], 1 + eps, win_size[1]]);
+        translate([-plug_w / 2, axis_y + sensor_back - eps, sensor_z0 + s_thk - plug_h])
+            cube([plug_w, plug_in + eps, plug_h + eps]);
+    }
 }
 
 // 金具とサーボ本体の占有域 (公式寸法図の外形を包む直方体。ホイール裏面まで含む) と、
@@ -412,6 +463,11 @@ module servo_wheel(inset = 0) {
 }
 
 module front_and_rear() { children(); mirror([0, 1, 0]) children(); }
+// チルト軸の高さの水平面で上下に反転する。後側のセンサ腕とセンサは、前側をこれと y の反転で移した姿勢
+// (チルト軸を通る x 軸まわりの 180° 回転) になる。
+module flip_z() { translate([0, 0, axis_z]) mirror([0, 0, 1]) translate([0, 0, -axis_z]) children(); }
+// 可動部 (センサ腕・センサ) を前後に置く。後側は上下に反転するため、同じ上向きの tilt で逆に回す。
+module front_and_rear_tilted(t) { tilted(t) children(); mirror([0, 1, 0]) flip_z() tilted(-t) children(); }
 
 module robot(inset = 0) {
     translate([-body_half + inset, -body_half + inset, base_z + inset])
@@ -425,9 +481,9 @@ module robot(inset = 0) {
 }
 
 // ---- 印刷姿勢 ----
-// 台座: アーム側の面を下 (y → z)。センサ腕: センサ側の面を下 (-y → z)。
+// 台座: アーム側の面を下 (y → z)。センサ腕: ハブの外面 (-x) を下 (x → z)。
 module print_bracket() { rotate([90, 0, 0]) bracket(); }
-module print_sensor_arm() { rotate([-90, 0, 0]) sensor_arm(); }
+module print_sensor_arm() { rotate([0, -90, 0]) sensor_arm(); }
 // 印刷金具: 背面を下 (v → z)。
 module print_servo_holder() { rotate([90, 0, 0]) holder_local(); }
 
@@ -436,12 +492,16 @@ else if (part == "sensor_arm") print_sensor_arm();
 else if (part == "servo_holder") print_servo_holder();
 else if (part == "pin") pin();
 else if (part == "coupon") coupon();
-else if (part == "printed") front_and_rear() { bracket(); servo_holder(servo_pos); tilted(tilt) sensor_arm(); }
-else if (part == "sensors") front_and_rear() tilted(tilt) sensor();
+else if (part == "printed") {
+    front_and_rear() { bracket(); servo_holder(servo_pos); }
+    front_and_rear_tilted(tilt) sensor_arm();
+}
+else if (part == "sensors") front_and_rear_tilted(tilt) sensor();
 else if (part == "servos") front_and_rear() { servo_body(servo_pos); tilted(tilt) servo_wheel(); }
 else if (part == "servo_model") front_and_rear() { sg90(servo_pos); tilted(tilt) servo_wheel(); }
 else if (part == "robot") robot();
 else if (part == "moving") tilted(tilt) { sensor_arm(); sensor(); }
+else if (part == "moving_rear") flip_z() tilted(-tilt) { sensor_arm(); sensor(); }
 // 組み立て手順ページ用: 前側ユニットの部品を組立位置 (車体座標、チルト 0、金具位置 1) で出す。
 // ピンは軸を x に向け、中心を原点に置く。
 else if (part == "asm_bracket") bracket();
@@ -449,12 +509,15 @@ else if (part == "asm_servo_holder") servo_holder(1);
 else if (part == "asm_servo") sg90(1);
 else if (part == "asm_servo_wheel") servo_wheel();
 else if (part == "asm_sensor_arm") sensor_arm();
-else if (part == "asm_sensor") sensor();
+else if (part == "asm_sensor") sensor_model();
 else if (part == "asm_robot") robot();
 else if (part == "asm_pin") translate([0, 0, -pin_flat / 2]) pin();
 else if (part == "check_robot")
     intersection() {
-        front_and_rear() { bracket(); servo_body(servo_pos); servo_holder(servo_pos); tilted(tilt) { sensor_arm(); sensor(); servo_wheel(); } }
+        union() {
+            front_and_rear() { bracket(); servo_body(servo_pos); servo_holder(servo_pos); tilted(tilt) servo_wheel(); }
+            front_and_rear_tilted(tilt) { sensor_arm(); sensor(); }
+        }
         robot(check_inset);
     }
 else if (part == "check_bracket")
@@ -462,6 +525,11 @@ else if (part == "check_bracket")
 else if (part == "check_moving")
     intersection() {
         tilted(tilt) union() { sensor_arm(); sensor(); }
+        union() { bracket(); servo_body(servo_pos, check_inset); servo_holder(servo_pos); }
+    }
+else if (part == "check_moving_rear")
+    intersection() {
+        flip_z() tilted(-tilt) union() { sensor_arm(); sensor(); }
         union() { bracket(); servo_body(servo_pos, check_inset); servo_holder(servo_pos); }
     }
 else if (part == "check_sensor") intersection() { sensor_arm(); sensor(check_inset); }
