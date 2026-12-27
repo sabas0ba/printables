@@ -2,7 +2,8 @@
 
 platter.stl is stored in print orientation and is moved back onto the base
 here. The display is drawn only as a wire box of Google's published overall
-size (2nd gen), not as the product's shape. Projections and rotations use
+size (2nd gen) standing on the nominal estimated foot, outlined as a stadium,
+not as the product's shape. Projections and rotations use
 plain multiply-add and the math module, so the images do not depend on the
 CPU's vector units.
 """
@@ -15,9 +16,9 @@ import cadquery as cq
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from generate import (BASE_GROOVE_PEAK, BASE_RADIUS, BASE_TOP, CABLE_DIAMETER, DECK_Z,
-                      GROOVE_FLOOR, NEST_HUB, PLATTER_RADIUS, PLATTER_Z0, POCKET_FRONT_Y,
-                      SPIGOT_R_IN, STOP_RADIUS)
+from generate import (BASE_RADIUS, BASE_TOP, CABLE_DIAMETER, DECK_Z, FOOT_DEPTH, FOOT_WIDTH,
+                      GROOVE_FLOOR, NEST_HUB, PLATTER_RADIUS, PLATTER_Z0, SEAT_HEIGHT,
+                      SPIGOT_R_IN, STOP_RADIUS, rest_height)
 
 
 DIRECTORY = Path(__file__).resolve().parent
@@ -33,6 +34,9 @@ DEVICE_LINE = "#3f6fb5"
 CABLE_LINE = "#202020"
 PREVIEW_TURN = 35.0
 LABEL_HEIGHT = 52
+FOOT_W, FOOT_D = FOOT_WIDTH[1], FOOT_DEPTH[1]
+FOOT_Z = DECK_Z + rest_height(FOOT_W, FOOT_D)
+SEAT_SECTION_X = 20.0
 
 
 def unit(v):
@@ -178,15 +182,24 @@ def lines(image, view, segments, fill, width=3):
 
 
 def envelope_edges(name, angle_deg):
+    """Overall box with its rear on the foot's rear, plus the foot outline."""
     size = NEST_HUB[name]
-    hx, y1 = size["width"] / 2, POCKET_FRONT_Y
-    y0, z0, z1 = y1 - size["depth"], DECK_Z, DECK_Z + size["height"]
+    hx, y0 = size["width"] / 2, -FOOT_D / 2
+    y1, z0, z1 = y0 + size["depth"], FOOT_Z, FOOT_Z + size["height"]
     corners = [(x, y, z) for z in (z0, z1) for y in (y0, y1) for x in (-hx, hx)]
-    c, s = math.cos(math.radians(angle_deg)), math.sin(math.radians(angle_deg))
-    corners = [(x * c - y * s, x * s + y * c, z) for x, y, z in corners]
     pairs = [(0, 1), (2, 3), (4, 5), (6, 7), (0, 2), (1, 3), (4, 6), (5, 7),
              (0, 4), (1, 5), (2, 6), (3, 7)]
-    return [(corners[a], corners[b]) for a, b in pairs]
+    edges = [(corners[a], corners[b]) for a, b in pairs]
+    a, r = (FOOT_W - FOOT_D) / 2, FOOT_D / 2
+    outline = []
+    for side in (1, -1):
+        for step in range(19):
+            t = math.radians(-90 + 10 * step)
+            outline.append((side * (a + r * math.cos(t)), side * r * math.sin(t), FOOT_Z))
+    outline.append(outline[0])
+    edges += list(zip(outline[:-1], outline[1:]))
+    c, s = math.cos(math.radians(angle_deg)), math.sin(math.radians(angle_deg))
+    return [tuple((x * c - y * s, x * s + y * c, z) for x, y, z in edge) for edge in edges]
 
 
 def load_parts():
@@ -201,7 +214,7 @@ def render_preview(base, platter):
     canvas = Image.new("RGB", (1600, 1000), BACKGROUND)
     region = (25, 25, 1550, 950)
     panel(canvas, region, f"GOOGLE NEST HUB TURNTABLE  -  turned {PREVIEW_TURN:.0f} deg, "
-                          "blue box: 2nd gen overall size")
+                          "blue: 2nd gen overall size on the nominal foot")
     pv, pn = rotate_z(platter[0], platter[1], PREVIEW_TURN)
     parts = [(base[0], base[1], BASE_COLOR), (pv, pn, PLATTER_COLOR)]
     u, v, d = (0.80, -0.60, 0.0), (0.27, 0.36, 0.89), (-0.53, -0.71, 0.45)
@@ -219,7 +232,7 @@ def render_views(base, platter):
     flip_v = (platter[0] * np.array([1.0, -1.0, -1.0]), platter[1] * np.array([1.0, -1.0, -1.0]))
     flip_b = (base[0] * np.array([1.0, -1.0, -1.0]), base[1] * np.array([1.0, -1.0, -1.0]))
     panels = [
-        ((24, 24, 868, 600), "PLATTER TOP  -  187.5 x 160 mm", platter, PLATTER_COLOR),
+        ((24, 24, 868, 600), "PLATTER TOP  -  dia 160 mm, stadium seat", platter, PLATTER_COLOR),
         ((24, 648, 868, 628), "PLATTER UNDERSIDE  -  stop channel and dam", flip_v,
          PLATTER_COLOR),
         ((916, 24, 660, 600), "BASE TOP  -  dia 160 mm", base, BASE_COLOR),
@@ -238,32 +251,35 @@ def render_sections():
     import generate
     base = generate.make_base()
     platter = generate.make_platter()
-    keep = generate.box(0, 200, -200, 200, -10, 200).val()
-    cut_b = from_shape(base.intersect(keep))
-    cut_p = from_shape(platter.intersect(keep))
 
-    def colored(part, cut_color):
-        verts, normals = part
-        facing = (normals[:, 0] < -0.999) & (np.abs(verts[..., 0]).max(axis=1) < 1e-6)
-        return [(verts[facing], normals[facing], cut_color)]
+    def cut_faces(x):
+        keep = generate.box(x, 200, -200, 200, -10, 200).val()
+        parts = []
+        for shape, cut_color in ((base, CUT_BASE), (platter, CUT_PLATTER)):
+            verts, normals = from_shape(shape.intersect(keep))
+            facing = (normals[:, 0] < -0.999) & (np.abs(verts[..., 0] - x).max(axis=1) < 1e-6)
+            parts.append((verts[facing], normals[facing], cut_color))
+        return parts
 
-    parts = colored(cut_b, CUT_BASE) + colored(cut_p, CUT_PLATTER)
+    parts = cut_faces(0.0)
     u, v, d = (0, 1, 0), (0, 0, 1), (-1, 0, 0)
-    size = NEST_HUB["2nd gen"]
-    y1 = POCKET_FRONT_Y
-    outline = [((0, y1 - size["depth"], DECK_Z), (0, y1, DECK_Z)),
-               ((0, y1, DECK_Z), (0, y1, DECK_Z + 40)),
-               ((0, y1 - size["depth"], DECK_Z), (0, y1 - size["depth"], DECK_Z + 40))]
+
+    def foot_outline(x):
+        y = FOOT_D / 2
+        return [((x, -y, FOOT_Z), (x, y, FOOT_Z)), ((x, y, FOOT_Z), (x, y, FOOT_Z + 30)),
+                ((x, -y, FOOT_Z), (x, -y, FOOT_Z + 30))]
+
+    outline = foot_outline(0.0)
     r = CABLE_DIAMETER / 2
     cable = [((0, -PLATTER_RADIUS - 8, GROOVE_FLOOR + r + 6), (0, -PLATTER_RADIUS + 2, GROOVE_FLOOR + r)),
              ((0, -PLATTER_RADIUS + 2, GROOVE_FLOOR + r), (0, -SPIGOT_R_IN + r, GROOVE_FLOOR + r)),
              ((0, -SPIGOT_R_IN + r, GROOVE_FLOOR + r), (0, -SPIGOT_R_IN + r, r + 0.3)),
              ((0, -SPIGOT_R_IN + r, r + 0.3), (0, -BASE_RADIUS - 10, r + 0.3))]
 
-    canvas = Image.new("RGB", (1600, 1180), BACKGROUND)
+    canvas = Image.new("RGB", (1600, 1756), BACKGROUND)
     full = (24, 24, 1552, 560)
     panel(canvas, full, "SECTION x = 0  -  base dark, platter light, front of the display to the right, "
-                        "cable black, 2nd gen outline blue")
+                        "cable black, nominal foot outline blue")
     view = View(full, u, v, d, ((-BASE_RADIUS - 12, BASE_RADIUS + 4), (-2, DECK_Z + 42)))
     rasterize(canvas, view, parts)
     lines(canvas, view, outline, DEVICE_LINE, 3)
@@ -279,6 +295,13 @@ def render_sections():
         view = View(region, u, v, d, (ur, vr))
         rasterize(canvas, view, parts)
         lines(canvas, view, cable, CABLE_LINE, 6)
+
+    seat = (24, 1184, 1552, 548)
+    panel(canvas, seat, f"SEAT  -  section x = {SEAT_SECTION_X:.0f} mm, 45 deg slopes holding the "
+                        f"nominal foot ({FOOT_W:.0f} x {FOOT_D:.0f} mm) front and rear")
+    view = View(seat, u, v, d, ((-52, 52), (BASE_TOP - 2, DECK_Z + SEAT_HEIGHT + 14)))
+    rasterize(canvas, view, cut_faces(SEAT_SECTION_X))
+    lines(canvas, view, foot_outline(SEAT_SECTION_X), DEVICE_LINE, 4)
     canvas.save(DIRECTORY / "sections.png", optimize=True)
 
 

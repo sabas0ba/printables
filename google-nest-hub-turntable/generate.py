@@ -2,14 +2,17 @@
 
 base.stl sits on the table. Its flat annular thrust land carries the platter,
 a hollow spigot centres it, and a low outer rim catches it if the display is
-pushed and the platter starts to tilt. platter.stl carries the display in a
-pocket with a front wall and two end walls. A stop block on the base runs in
-a channel under the platter and meets a dam in that channel, limiting the turn
-to just under half a turn each way so the power cable never winds up.
+pushed and the platter starts to tilt. platter.stl carries the display's
+stadium-shaped foot in a stadium seat with 45-degree walls: the foot rests on
+the front and rear slopes, which centre it, and turning the foot in the seat
+lifts it up the slopes, so the display drives the platter. A stop block on the
+base runs in a channel under the platter and meets a dam in that channel,
+limiting the turn to just under half a turn each way so the power cable never
+winds up.
 
-The power cable runs from the display's rear, along an open groove in the
-platter top, down through the spigot and out of the base along an open groove
-in the base underside.
+The power cable leaves the display's rear through a notch in the seat wall,
+runs along an open groove in the platter top, down through the spigot and out
+of the base along an open groove in the base underside.
 
 Model axes: the origin is on the table at the rotation axis. +Z is up and +Y
 is the direction the display faces at the centre of its travel; the cable
@@ -32,8 +35,14 @@ NEST_HUB = {
     "1st gen": {"width": 178.5, "depth": 67.3, "height": 118.0, "mass_g": 480},
     "2nd gen": {"width": 177.4, "depth": 69.5, "height": 120.4, "mass_g": 558},
 }
-DEVICE_WIDTH = max(d["width"] for d in NEST_HUB.values())
-DEVICE_DEPTH = max(d["depth"] for d in NEST_HUB.values())
+
+# Foot of the display. Google publishes no footprint. Its photos show a
+# stadium-shaped foot (straight sides, semicircular ends) narrower than the
+# display. Width and depth are estimated from those photos as (min, nominal,
+# max) ranges, and the seat is sized to centre any foot inside them.
+FOOT_WIDTH = (105.0, 115.0, 125.0)
+FOOT_DEPTH = (56.0, 62.0, 68.0)
+SCREEN_LIFT = 10.0         # lowest estimated height of the display's lower edge above the foot
 
 # Bambu Lab A2L build volume (X, Y, Z) from Bambu Lab.
 BED = (330.0, 320.0, 325.0)
@@ -42,14 +51,14 @@ BED = (330.0, 320.0, 325.0)
 CABLE_DIAMETER = 4.0       # upper bound for the thin DC cable
 PLUG_DIAMETER = 14.0       # upper bound for the DC plug and its strain relief
 
-# Pocket for the display
-POCKET_CLEARANCE = 0.5     # per side, at the largest generation's width and depth
-END_WALL = 4.0             # thickness of the +/-X end walls
-END_WALL_HEIGHT = 12.0     # above the deck
-FRONT_WALL = 4.0           # thickness of the +Y front wall
-FRONT_WALL_HEIGHT = 6.0    # above the deck
-REAR_FLOOR = 5.0           # deck behind the deepest display
-WALL_CHAMFER = 1.0
+# Seat for the foot: a stadium recess whose walls slope out at 45 degrees.
+SEAT_FLOOR_WIDTH = 118.0   # stadium at the seat floor (deck top)
+SEAT_FLOOR_DEPTH = 54.0
+SEAT_HEIGHT = 8.0          # wall height; the top stadium is larger by 2 * SEAT_HEIGHT
+SEAT_WALL = 3.0            # flat top of the seat wall
+SEAT_CHAMFER = 0.8         # on the outer top edge of the seat wall
+CABLE_NOTCH_WIDTH = 24.0   # opening in the rear of the seat wall for the cable
+LIFT_LOCK = 0.5            # foot rise that defines the reported locking angle
 
 # Platter
 PLATTER_RADIUS = 80.0
@@ -88,12 +97,11 @@ MIN_SKIN = 2.0
 
 # Derived dimensions
 PLATTER_Z0 = BASE_TOP + THRUST_HEIGHT          # platter underside in the assembly
-DECK_Z = PLATTER_Z0 + PLATTER_THICKNESS        # deck top in the assembly
-POCKET_HALF_X = DEVICE_WIDTH / 2 + POCKET_CLEARANCE
-POCKET_FRONT_Y = DEVICE_DEPTH / 2 + POCKET_CLEARANCE
-DECK_HALF_X = POCKET_HALF_X + END_WALL
-DECK_FRONT_Y = POCKET_FRONT_Y + FRONT_WALL
-DECK_REAR_Y = -(POCKET_FRONT_Y + REAR_FLOOR - POCKET_CLEARANCE)
+DECK_Z = PLATTER_Z0 + PLATTER_THICKNESS        # deck top (seat floor) in the assembly
+SEAT_TOP_WIDTH = SEAT_FLOOR_WIDTH + 2 * SEAT_HEIGHT
+SEAT_TOP_DEPTH = SEAT_FLOOR_DEPTH + 2 * SEAT_HEIGHT
+SEAT_OUTER_WIDTH = SEAT_TOP_WIDTH + 2 * SEAT_WALL
+SEAT_OUTER_DEPTH = SEAT_TOP_DEPTH + 2 * SEAT_WALL
 BORE_RADIUS = SPIGOT_R_OUT + SPIGOT_CLEARANCE
 SPIGOT_TOP = PLATTER_Z0 + SPIGOT_HEIGHT
 RIM_TOP = PLATTER_Z0 - RIM_GAP
@@ -105,6 +113,12 @@ BLOCK_HALF = CHANNEL_WIDTH / 2 - STOP_CLEARANCE
 BLOCK_SHOULDER = PLATTER_Z0 + CHANNEL_WALL
 BLOCK_PEAK = BLOCK_SHOULDER + BLOCK_HALF
 BASE_GROOVE_PEAK = BASE_GROOVE_WALL + BASE_GROOVE_WIDTH / 2
+
+
+def foot_cases():
+    """Corners and centre of the estimated foot range, (width, depth)."""
+    cases = [(w, d) for w in (FOOT_WIDTH[0], FOOT_WIDTH[2]) for d in (FOOT_DEPTH[0], FOOT_DEPTH[2])]
+    return [(FOOT_WIDTH[1], FOOT_DEPTH[1])] + cases
 
 
 def check_parameters():
@@ -124,12 +138,16 @@ def check_parameters():
         raise ValueError("The stop channel overlaps the rim or the thrust land")
     if BLOCK_PEAK > CHANNEL_PEAK - STOP_CLEARANCE + 1e-9:
         raise ValueError("The stop block reaches the channel roof")
-    if math.hypot(DECK_HALF_X, DECK_FRONT_Y) <= PLATTER_RADIUS:
-        raise ValueError("The deck rectangle lies inside the disc")
-    for name, size in NEST_HUB.items():
-        inner_width = 2 * POCKET_HALF_X
-        if math.hypot(size["width"], size["depth"]) <= inner_width:
-            raise ValueError(f"The {name} can turn freely inside the end walls")
+    if SEAT_OUTER_WIDTH / 2 > PLATTER_RADIUS - DECK_CHAMFER - 1.0:
+        raise ValueError("The seat wall runs past the platter edge")
+    if SEAT_FLOOR_DEPTH > FOOT_DEPTH[0] - 1.0 or SEAT_TOP_DEPTH < FOOT_DEPTH[2] + 1.0:
+        raise ValueError("The front and rear slopes do not cover FOOT_DEPTH")
+    if SEAT_TOP_WIDTH < FOOT_WIDTH[2] + 1.0:
+        raise ValueError("The seat is narrower than the widest foot")
+    if CABLE_NOTCH_WIDTH < PLUG_DIAMETER + 6.0:
+        raise ValueError("The cable notch is too narrow")
+    if (FOOT_WIDTH[0] - FOOT_DEPTH[2]) / 2 < CABLE_NOTCH_WIDTH / 2 + 2.0:
+        raise ValueError("The rear corners of the shortest foot fall into the cable notch")
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -200,25 +218,35 @@ def make_base():
     return finish(base.union(block))
 
 
+def stadium(width, depth, z0, height):
+    """Stadium prism, end to end width along X, depth along Y."""
+    return cq.Workplane("XY", origin=(0, 0, z0)).slot2D(width, depth).extrude(height)
+
+
+def seat_cut():
+    """45-degree stadium funnel from the seat floor to above the wall top."""
+    rise = SEAT_HEIGHT + 1.0
+    return (cq.Workplane("XY", origin=(0, 0, DECK_Z))
+            .slot2D(SEAT_FLOOR_WIDTH, SEAT_FLOOR_DEPTH)
+            .workplane(offset=rise)
+            .slot2D(SEAT_FLOOR_WIDTH + 2 * rise, SEAT_FLOOR_DEPTH + 2 * rise)
+            .loft(ruled=True))
+
+
 def make_platter():
     """Platter in assembly position (underside at PLATTER_Z0)."""
-    disc = cq.Workplane("XY", origin=(0, 0, PLATTER_Z0)).circle(PLATTER_RADIUS)\
-        .extrude(PLATTER_THICKNESS)
-    deck = box(-DECK_HALF_X, DECK_HALF_X, DECK_REAR_Y, DECK_FRONT_Y, PLATTER_Z0, DECK_Z)
-    platter = disc.union(deck).faces(">Z").edges().chamfer(DECK_CHAMFER)
+    platter = (cq.Workplane("XY", origin=(0, 0, PLATTER_Z0)).circle(PLATTER_RADIUS)
+               .extrude(PLATTER_THICKNESS).faces(">Z").edges().chamfer(DECK_CHAMFER))
 
-    # Walls start inside the slab so they fill the deck chamfer under them.
-    wall_z0 = DECK_Z - DECK_CHAMFER - 0.5
-    for side in (-1, 1):
-        x_in, x_out = side * POCKET_HALF_X, side * DECK_HALF_X
-        wall = (box(min(x_in, x_out), max(x_in, x_out), DECK_REAR_Y, DECK_FRONT_Y,
-                    wall_z0, DECK_Z + END_WALL_HEIGHT)
-                .faces(">Z").edges().chamfer(WALL_CHAMFER))
-        platter = platter.union(wall)
-    front = (box(-DECK_HALF_X, DECK_HALF_X, POCKET_FRONT_Y, DECK_FRONT_Y,
-                 wall_z0, DECK_Z + FRONT_WALL_HEIGHT)
-             .faces(">Z").edges().chamfer(WALL_CHAMFER))
-    platter = platter.union(front)
+    # Seat wall: starts inside the slab, flat top, sloped inner face.
+    wall = (stadium(SEAT_OUTER_WIDTH, SEAT_OUTER_DEPTH, DECK_Z - 0.5, SEAT_HEIGHT + 0.5)
+            .faces(">Z").edges().chamfer(SEAT_CHAMFER))
+    platter = platter.union(wall).cut(seat_cut())
+
+    # Notch in the rear of the seat wall for the cable leaving the display.
+    n = CABLE_NOTCH_WIDTH / 2
+    platter = platter.cut(box(-n, n, -SEAT_OUTER_DEPTH / 2 - 1.0, -SEAT_FLOOR_DEPTH / 2 + 1.0,
+                              DECK_Z, DECK_Z + SEAT_HEIGHT + 1.0))
 
     # Bore for the spigot and the cable.
     platter = platter.cut(cq.Workplane("XY", origin=(0, 0, PLATTER_Z0 - 1))
@@ -226,7 +254,8 @@ def make_platter():
 
     # Open cable groove in the deck toward -Y.
     g = CABLE_GROOVE_WIDTH / 2
-    platter = platter.cut(box(-g, g, -PLATTER_RADIUS - 2, 0.0, GROOVE_FLOOR, DECK_Z + 1))
+    platter = platter.cut(box(-g, g, -PLATTER_RADIUS - 2, 0.0, GROOVE_FLOOR,
+                              DECK_Z + SEAT_HEIGHT + 1.0))
 
     # Stop channel under the platter, interrupted by the dam on the -Y side.
     channel = revolve_profile([
@@ -241,15 +270,28 @@ def make_platter():
     return finish(platter)
 
 
-def device_envelope(name, angle_deg=0.0, setback=0.0):
-    """Box of the official overall size, against the front wall, centred in X."""
-    size = NEST_HUB[name]
-    y1 = POCKET_FRONT_Y - setback
-    y0 = y1 - size["depth"]
-    shape = box(-size["width"] / 2, size["width"] / 2, y0, y1,
-                DECK_Z, DECK_Z + size["height"]).val()
+def rest_height(width, depth, angle_deg=0.0, shift_x=0.0):
+    """Height of a stadium foot above the seat floor where the slopes hold it.
+
+    A stadium is a segment grown by a disc. The foot (half length a, radius r)
+    fits the seat at height z (half length A, radius R0 + z) when both ends of
+    its segment lie within R0 + z - r of the seat's segment.
+    """
+    a, r = (width - depth) / 2, depth / 2
+    big_a, r0 = (SEAT_FLOOR_WIDTH - SEAT_FLOOR_DEPTH) / 2, SEAT_FLOOR_DEPTH / 2
+    t = math.radians(angle_deg)
+    reach = 0.0
+    for sign in (1, -1):
+        x = shift_x + sign * a * math.cos(t)
+        y = sign * a * math.sin(t)
+        reach = max(reach, math.hypot(max(0.0, abs(x) - big_a), y))
+    return max(0.0, reach + r - r0)
+
+
+def foot(width, depth, z, angle_deg=0.0):
+    shape = stadium(width, depth, DECK_Z + z, 30.0).val()
     if angle_deg:
-        shape = shape.rotate((0, (y0 + y1) / 2, 0), (0, (y0 + y1) / 2, 1), angle_deg)
+        shape = shape.rotate((0, 0, 0), (0, 0, 1), angle_deg)
     return shape
 
 
@@ -316,26 +358,34 @@ def check_assembly(base, platter):
     print(f"assembly: seated on the thrust land, rim gap {RIM_GAP} mm, "
           f"spigot play {SPIGOT_CLEARANCE} mm, travel +{limits[0]:.2f} / -{limits[1]:.2f} deg")
 
-    # Display envelopes in the pocket.
-    for name in NEST_HUB:
-        envelope = device_envelope(name)
-        hit = overlap(platter, envelope)
-        if hit > 1e-6:
-            raise ValueError(f"The {name} envelope overlaps the platter by {hit:.4f} mm^3")
-        lock = None
-        for tenth in range(1, 100):
-            if overlap(platter, device_envelope(name, tenth / 10, setback=2.0)) > 1e-6:
-                lock = tenth / 10
-                break
-        if lock is None:
-            raise ValueError(f"The {name} turns more than 10 deg in the pocket")
-        side_gap = POCKET_HALF_X - NEST_HUB[name]["width"] / 2
-        print(f"{name}: fits, {side_gap:.2f} mm per side, end walls stop it turning "
-              f"within {lock:.1f} deg")
-        results[name] = {"side_gap_mm": round(side_gap, 2), "turn_in_pocket_deg": lock}
-
-    sweep = math.hypot(DECK_HALF_X, DECK_FRONT_Y)
-    print(f"swept radius {sweep:.1f} mm, deck {DECK_Z:.1f} mm above the table")
+    # Feet across the estimated range in the seat.
+    rear = box(-200, 200, -200, 0, 0, 200).val()
+    front = box(-200, 200, 0, 200, 0, 200).val()
+    lowest = None
+    for width, depth in foot_cases():
+        z = rest_height(width, depth)
+        if z <= 0.0 or z > SEAT_HEIGHT - 0.5:
+            raise ValueError(f"Foot {width} x {depth} rests at {z:.2f} mm, off the slopes")
+        if overlap(platter, foot(width, depth, z + 0.05)) > 1e-6:
+            raise ValueError(f"Foot {width} x {depth} does not clear the seat at {z:.2f} mm")
+        held = platter.intersect(foot(width, depth, z - 0.2))
+        if held.intersect(front).Volume() <= 1e-4 or held.intersect(rear).Volume() <= 1e-4:
+            raise ValueError(f"Foot {width} x {depth} is not held at the front and the rear")
+        lock = next((tenth / 10 for tenth in range(1, 200)
+                     if rest_height(width, depth, tenth / 10) - z >= LIFT_LOCK), None)
+        if lock is None or overlap(platter, foot(width, depth, z + 0.05, lock)) <= 1e-6:
+            raise ValueError(f"Foot {width} x {depth} turns in the seat")
+        big_a = (SEAT_FLOOR_WIDTH - SEAT_FLOOR_DEPTH) / 2
+        play = max(0.0, big_a - (width - depth) / 2)
+        lowest = z if lowest is None else min(lowest, z)
+        print(f"foot {width:.0f} x {depth:.0f}: rests {z:.1f} mm up the slopes, "
+              f"side play {play:.1f} mm, lifts {LIFT_LOCK} mm by {lock:.1f} deg of turn")
+        results[f"foot {width:.0f} x {depth:.0f}"] = {
+            "rest_mm": round(z, 2), "side_play_mm": round(play, 2), "lock_deg": lock}
+    if lowest + SCREEN_LIFT < SEAT_HEIGHT + 1.0:
+        raise ValueError("The display's lower edge may touch the seat wall")
+    print(f"seat wall {SEAT_HEIGHT:.1f} mm, display lower edge at least "
+          f"{lowest + SCREEN_LIFT:.1f} mm above the seat floor")
     return results
 
 
