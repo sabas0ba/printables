@@ -1,8 +1,9 @@
-"""保存済み STL を validation.json の記録と照合する。OpenSCAD は不要。"""
+"""保存済み STL を validation.json の記録と照合する。typedsolid と OpenSCAD は不要。"""
 import hashlib
 import json
 
-from build import ASSEMBLY, ASSEMBLY_MESHES, MIN_SWEEP, OUT, PARTS, inspect
+from common import ASSEMBLY, ASSEMBLY_MESHES, OUT, PARTS, inspect
+import params
 
 
 def main():
@@ -22,13 +23,15 @@ def main():
             raise SystemExit(f"assembly/{name}.stl が validation.json と一致しない")
     print("Validated assembly meshes")
     checks = report["assembly_checks"]
-    if any(checks["interference"].values()):
-        raise SystemExit("記録上の干渉がある")
+    variants = checks["typedsolid"]["variants"]
+    if len(variants) != 4 or any(item["failed"] for item in variants.values()):
+        raise SystemExit("記録上の typedsolid の検査に失敗がある")
     if any(item["view_obstruction_points"] for item in checks["tilts"].values()):
         raise SystemExit("記録上の視野の遮りがある")
-    limits = checks["tilt_range"]
-    if min(limits["up_deg"], limits["down_deg"]) < MIN_SWEEP:
-        raise SystemExit("記録上の首振り範囲が足りない")
+    sweep = checks["tilt_sweep"]
+    if (tuple(sweep["range_deg"]) != params.TILT_RANGE or len(sweep["variants"]) != 4
+            or sweep["min_clearance_mm"] < params.TILT_CLEARANCE):
+        raise SystemExit("記録上の首振りの範囲か隙間が足りない")
     print("Validated assembly checks")
 
 

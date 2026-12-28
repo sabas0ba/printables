@@ -7,39 +7,39 @@
       52.46,
       20.48
     ],
-    "solid_volume_cm3": 8.681,
-    "triangles": 3720,
+    "solid_volume_cm3": 8.68,
+    "triangles": 7192,
     "watertight": true,
     "components": 1,
-    "sha256": "79a62d2e11319890d3563edffeafb94b3f347466d1e37797f5367bacc60fbe4b"
+    "sha256": "4e05bfae2e56e65fdc9d9ff8b84a32ea4ed2bb2d8737cc1fd2da7944d5c11729"
   },
   "sensor_arm": {
     "quantity": 2,
     "print_z_shift_mm": 25.86,
     "size_mm": [
-      26.0,
-      61.0,
+      25.998,
+      76.998,
       60.26
     ],
-    "solid_volume_cm3": 9.892,
-    "triangles": 3468,
+    "solid_volume_cm3": 11.105,
+    "triangles": 6656,
     "watertight": true,
     "components": 1,
-    "sha256": "6c588d57f7e58bc4dfd12cb067c0970cf3a6a193ea20c13d565538fea6e5718b"
+    "sha256": "6a91604d0668f3f98f13f4f8ef5b3c183c7415b44652cab687f04361d6156439"
   },
   "servo_holder": {
     "quantity": 2,
-    "print_z_shift_mm": -0.0,
+    "print_z_shift_mm": -36.5,
     "size_mm": [
-      17.72,
+      18.32,
       40.0,
       16.6
     ],
-    "solid_volume_cm3": 3.027,
-    "triangles": 728,
+    "solid_volume_cm3": 3.434,
+    "triangles": 1210,
     "watertight": true,
     "components": 1,
-    "sha256": "d06cfdff4845306a5bdded7effaa3a73d6d7705199f964d6d23f32dd59ee8753"
+    "sha256": "7921dace735880c12b5a098786864fd104083c3e70039da4bc88fde8620fc27b"
   },
   "pin": {
     "quantity": 18,
@@ -53,7 +53,7 @@
     "triangles": 1236,
     "watertight": true,
     "components": 1,
-    "sha256": "d8f2cdce83d14272dcadea7bf439ea6b0ecbf06981be861e09495f8ee9dfbc3f"
+    "sha256": "3ada015795d6f3131f25ba502f2966efb8679c7facaca26fe5701429f18c35c6"
   },
   "coupon": {
     "quantity": 0,
@@ -67,85 +67,304 @@
     "triangles": 2236,
     "watertight": true,
     "components": 1,
-    "sha256": "60ce5f07c5d7620b897a0295c2f181165f463949a034039d7e6f1617c3d589f4"
+    "sha256": "904f5076ccd6001dec5a3b9e73dea70f4d93f676a4102a74ee93ddd97891ae85"
   },
   "assembly_meshes": {
-    "bracket": "12afbf41e126a18b9331d2813881496f7b3f3267452484524acd8ebc76de4dfc",
-    "servo_holder": "48e38cf53d08aab84d333ce6e7cf03d5812152c0cf3df55702dffdbceea1bd5c",
-    "servo": "6956decf8d3e092135a5a3421ff5c54f89cc3fc8addec6fde3ac5178cc6799cf",
-    "servo_wheel": "75a42be5b41fb44f6ce437f2c842e0fa14dd4bd96f472f4f21011bfbc8c7e554",
-    "sensor_arm": "404919c967f3638acb11057b2692f6b4f4017bb24acbf86d24788c2ca2335688",
-    "sensor": "d3ff04bacfc5a59e08dc47c8adf63cc2c0c7f21a32b9ae5620ea6325746294b7",
-    "robot": "8519d182a77ee715fa08b1b91243f5cab88fd70b890ea8f8f696b4e9c61255a8",
-    "pin": "b8dbcf78f1c2be9684235e82acb038dbce561632e5f568a0847f1b2c841cead2"
+    "bracket": "0eb2b434e087137de2217062c3a30fdce233ba537767cb0d50244f5a33835537",
+    "servo_holder": "70a3a893e818a6b05dd6df88b6e0d6943a3a7d631dd67cd13bd33204466a96e2",
+    "servo": "3ef897d625ba99db915518dc79b3e9dbbc019e83ea1266e97139212ef7bfa3ac",
+    "servo_wheel": "1f0db4379e9332c439e0a5fd48b492ddfad8462e96db54125bb555494e30f0ad",
+    "sensor_arm": "f650a2980c531b29405a2ea8908cb16fb6792cc5c9c68f60486250f288a34b44",
+    "sensor": "e1a91a051faa8b96c24982c15793e3dd7251608a6f83c32217d622f3b9c9d232",
+    "robot": "dab35844bcf8cbae3dc524237a3a77db7a09baa3ccd38573af6f2f545bd3f5f5",
+    "pin": "552293bb49bed2391eb4b4d306ba1a436fee44ff4c7bd60bde46b696a013bdb2"
   },
   "assembly_checks": {
+    "typedsolid": {
+      "revision": "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8",
+      "variants": {
+        "front_pos+1": {
+          "servo_pos": 1,
+          "rear": false,
+          "voxel_mm": 0.2,
+          "passed": 106,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø24 mm around x=[44.98, 36.6]: sensor_arm 2665.2 mm³, servo_holder 1716.52 mm³",
+            "revolute -100..100 deg (41 poses) around x=[44.98, 36.6] is collision-free",
+            "minimum running clearance 1.042 mm against keepout:robot_arm_front at -100.0 deg (required ≥ 1.0 mm)"
+          ]
+        },
+        "front_pos-1": {
+          "servo_pos": -1,
+          "rear": false,
+          "voxel_mm": 0.2,
+          "passed": 106,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø24 mm around x=[44.98, 36.6]: sensor_arm 2665.2 mm³, servo_holder 1716.52 mm³",
+            "revolute -100..100 deg (41 poses) around x=[44.98, 36.6] is collision-free",
+            "minimum running clearance 1.042 mm against keepout:robot_arm_front at -100.0 deg (required ≥ 1.0 mm)"
+          ]
+        },
+        "rear_pos+1": {
+          "servo_pos": 1,
+          "rear": true,
+          "voxel_mm": 0.2,
+          "passed": 106,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø24 mm around x=[44.98, 36.6]: sensor_arm 2665.2 mm³, servo_holder 1716.52 mm³",
+            "revolute -100..100 deg (41 poses) around x=[44.98, 36.6] is collision-free",
+            "minimum running clearance 1.25 mm against keepout:robot_arm_front at 100.0 deg (required ≥ 1.0 mm)"
+          ]
+        },
+        "rear_pos-1": {
+          "servo_pos": -1,
+          "rear": true,
+          "voxel_mm": 0.2,
+          "passed": 106,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø24 mm around x=[44.98, 36.6]: sensor_arm 2665.2 mm³, servo_holder 1716.52 mm³",
+            "revolute -100..100 deg (41 poses) around x=[44.98, 36.6] is collision-free",
+            "minimum running clearance 1.25 mm against keepout:robot_arm_front at 100.0 deg (required ≥ 1.0 mm)"
+          ]
+        }
+      }
+    },
     "layout_mm": {
       "tilt_axis_y": 44.98,
       "tilt_axis_z": 36.6,
       "cable_x": 36.0,
-      "sensor_back_y": 68.98,
-      "front_y": 92.98,
+      "sensor_back_y": 84.98,
+      "front_y": 108.98,
       "overall_width": 60.3
     },
-    "interference": {
-      "bracket_servo": false,
-      "sensor_arm_sensor": false,
-      "holder_servo_bracket": false,
-      "parts_robot": false,
-      "moving_parts": false
+    "tilt_sweep": {
+      "range_deg": [
+        -100.0,
+        100.0
+      ],
+      "step_deg": 1.0,
+      "required_clearance_mm": 1.0,
+      "min_clearance_mm": 1.042,
+      "worst_variant": "front_pos+1",
+      "variants": {
+        "front_pos+1": {
+          "min_clearance_mm": 1.042,
+          "at_deg": -100.0,
+          "between": [
+            "sensor_arm",
+            "robot_arm_front"
+          ],
+          "clearance_by_10deg_mm": {
+            "-100": 1.04,
+            "-90": 3.48,
+            "-80": 3.48,
+            "-70": 3.48,
+            "-60": 3.48,
+            "-50": 3.48,
+            "-40": 3.48,
+            "-30": 3.48,
+            "-20": 3.48,
+            "-10": 3.48,
+            "0": 3.48,
+            "10": 3.48,
+            "20": 3.48,
+            "30": 3.48,
+            "40": 3.48,
+            "50": 3.48,
+            "60": 3.48,
+            "70": 2.17,
+            "80": 2.7,
+            "90": 3.42,
+            "100": 2.19
+          }
+        },
+        "front_pos-1": {
+          "min_clearance_mm": 1.042,
+          "at_deg": -100.0,
+          "between": [
+            "sensor_arm",
+            "robot_arm_front"
+          ],
+          "clearance_by_10deg_mm": {
+            "-100": 1.04,
+            "-90": 3.42,
+            "-80": 2.6,
+            "-70": 2.17,
+            "-60": 3.48,
+            "-50": 3.48,
+            "-40": 3.48,
+            "-30": 3.48,
+            "-20": 3.48,
+            "-10": 3.48,
+            "0": 3.48,
+            "10": 3.48,
+            "20": 3.48,
+            "30": 3.48,
+            "40": 3.48,
+            "50": 3.48,
+            "60": 3.48,
+            "70": 3.48,
+            "80": 3.48,
+            "90": 3.48,
+            "100": 2.19
+          }
+        },
+        "rear_pos+1": {
+          "min_clearance_mm": 1.25,
+          "at_deg": 100.0,
+          "between": [
+            "sensor_arm",
+            "robot_arm_front"
+          ],
+          "clearance_by_10deg_mm": {
+            "-100": 2.19,
+            "-90": 3.48,
+            "-80": 3.48,
+            "-70": 3.48,
+            "-60": 3.48,
+            "-50": 3.48,
+            "-40": 3.48,
+            "-30": 3.48,
+            "-20": 3.48,
+            "-10": 3.48,
+            "0": 3.48,
+            "10": 3.48,
+            "20": 3.48,
+            "30": 3.48,
+            "40": 3.48,
+            "50": 3.48,
+            "60": 3.48,
+            "70": 2.17,
+            "80": 2.6,
+            "90": 3.42,
+            "100": 1.25
+          }
+        },
+        "rear_pos-1": {
+          "min_clearance_mm": 1.25,
+          "at_deg": 100.0,
+          "between": [
+            "sensor_arm",
+            "robot_arm_front"
+          ],
+          "clearance_by_10deg_mm": {
+            "-100": 2.19,
+            "-90": 3.42,
+            "-80": 2.7,
+            "-70": 2.17,
+            "-60": 3.48,
+            "-50": 3.48,
+            "-40": 3.48,
+            "-30": 3.48,
+            "-20": 3.48,
+            "-10": 3.48,
+            "0": 3.48,
+            "10": 3.48,
+            "20": 3.48,
+            "30": 3.48,
+            "40": 3.48,
+            "50": 3.48,
+            "60": 3.48,
+            "70": 3.48,
+            "80": 3.48,
+            "90": 3.48,
+            "100": 1.25
+          }
+        }
+      }
     },
-    "tilt_range": {
-      "up_deg": 36.0,
-      "up_limited_by": "servo_pos+1",
-      "down_deg": 36.0,
-      "down_limited_by": "servo_pos-1",
-      "margin_mm": 1.0
+    "floor_contact_tilt_deg": {
+      "front": {
+        "up_deg": null,
+        "down_deg": 26.3
+      },
+      "rear": {
+        "up_deg": null,
+        "down_deg": 32.0
+      }
+    },
+    "servo_wheel": {
+      "servo_pos+1": {
+        "min_clearance_mm": 4.48,
+        "nearest": "robot_arm_front"
+      },
+      "servo_pos-1": {
+        "min_clearance_mm": 4.48,
+        "nearest": "robot_arm_front"
+      }
     },
     "servo_cable_route": {
       "servo_pos+1": {
-        "moving_clearance_mm": 10.23,
-        "robot_wheel_clearance_mm": 13.05
+        "robot_wheel_clearance_mm": 9.5
       },
       "servo_pos-1": {
-        "moving_clearance_mm": 10.23,
-        "robot_wheel_clearance_mm": 13.05
+        "robot_wheel_clearance_mm": 12.39
       }
     },
     "tilts": {
-      "-30": {
-        "min_clearance_mm": 2.7,
-        "nearest": "servo_pos-1",
+      "-20": {
         "view_obstruction_points": 0,
-        "floor_in_view_from_face_mm": 9.5,
-        "body_tilt_to_ground_deg": 4.0
+        "floor_in_view_from_face_mm": 16.5,
+        "body_tilt_to_ground_deg": 3.2
       },
       "0": {
-        "min_clearance_mm": 3.48,
-        "nearest": "robot_arm",
         "view_obstruction_points": 0,
         "floor_in_view_from_face_mm": 144.8,
-        "body_tilt_to_ground_deg": 14.9
+        "body_tilt_to_ground_deg": 13.5
       },
       "30": {
-        "min_clearance_mm": 2.7,
-        "nearest": "servo_pos+1",
         "view_obstruction_points": 0,
         "floor_in_view_from_face_mm": null,
         "body_tilt_to_ground_deg": 14.9
       }
     },
-    "forward_tilt_to_ground_deg": 14.9,
+    "forward_tilt_to_ground_deg": 13.5,
     "backward_tilt_to_ground_deg": 14.9,
     "mass_g": {
       "bracket_print_estimate": 6.8,
-      "sensor_arm_print_estimate": 8.9,
-      "servo_holder_print_estimate": 3.5,
+      "sensor_arm_print_estimate": 9.8,
+      "servo_holder_print_estimate": 3.8,
       "pin_print_estimate": 0.2,
       "pins_per_unit": 9,
       "sensor": 1.7,
       "servo": 9.0,
-      "per_unit_with_printed_holder_pins_without_wheel": 31.7,
+      "per_unit_with_printed_holder_pins_without_wheel": 32.9,
       "robot": 161.0
     }
   }
