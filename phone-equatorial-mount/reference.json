@@ -1,0 +1,33 @@
+{
+  "rollercan-lite": {
+    "points": 80162,
+    "size_mm": [
+      15.2,
+      40.0,
+      40.0
+    ],
+    "inside_block": 0,
+    "inside_clamp": 0,
+    "inside_worm": 0,
+    "control_shifted_1mm": 3338,
+    "corner_faces_mm_from_wall": 0.0
+  },
+  "roller485": {
+    "points": 122565,
+    "size_mm": [
+      40.0,
+      40.0,
+      40.0
+    ],
+    "inside_block": 0,
+    "inside_clamp": 0,
+    "inside_worm": 0,
+    "control_shifted_1mm": 3338,
+    "corner_faces_mm_from_wall": 0.0
+  },
+  "cores3 and base din": {
+    "points": 250690,
+    "inside_base": 0,
+    "control_shifted_1mm": 21813
+  }
+}

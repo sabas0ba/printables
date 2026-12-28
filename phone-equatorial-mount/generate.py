@@ -145,6 +145,16 @@ PLATE_X = 70.0
 PLATE_Y = (-92.0, 92.0)
 FLOOR = 5.0
 
+# Cables and scales. The Roller485 wires run through the bore of the polar shaft.
+WIRES = 4.5                    # largest diameter of the four-wire bundle
+ARM_BORE = 10.0
+WIRE_GROOVE = (5.8, 6.0, 1.2)  # width, depth, thickness of the bars that keep the wires in
+DIAL_RADIUS = 31.5
+DIAL_RIM = 2.5
+POINTER_ANGLE = 120.0          # from +x; the arm hides the scale from 5 to 11 h east
+MARK = (0.9, 0.6)              # width and depth of a scale groove
+LOOP = (8.0, 12.0, 7.0, 6.0)   # reach, width, opening, straight height
+
 # Fine adjustment. The latitude screw pushes a lever on the polar head; the
 # azimuth screws push a tab of the base between two posts of the plate below.
 ADJUSTER_LENGTH = 37.0
@@ -164,7 +174,8 @@ STACK_WIDTH = 54.0
 STACK_DEPTH = 15.5 + 13.2 + 16.0
 STACK_FIT = 0.25
 LEAN = 15.0
-STACK_REAR = (-27.0, 7.0)
+STACK_X = -25.0
+STACK_REAR = (-40.0, 42.0)     # raised, so that the 10 cm XT30 cable reaches the polar motor
 WALL = 3.0
 LIP = 2.2
 LIP_THICKNESS = 2.5
@@ -216,6 +227,22 @@ def rope(radius, length, hand=1):
     turns = 360.0 * length / THREAD_PITCH * hand
     # moveTo keeps the twist centred on the axis; center() would move the axis too.
     return cq.Workplane("XY").moveTo(THREAD_OFFSET, 0).circle(radius).twistExtrude(length, turns)
+
+
+def cable_loop():
+    """Eye on a wall at y = 0 that reaches toward +y; z is up in the print."""
+    reach, width, opening, height = LOOP
+    body = (cq.Workplane("YZ", origin=(-width / 2, 0, 0))
+            .polyline([(-1, -1), (0, 0), (reach, reach), (reach, reach + height), (-1, reach + height)])
+            .close().extrude(width))
+    return body.cut(box((-opening / 2, opening / 2), (0, reach - 2), (-1, 99)))
+
+
+def radial_mark(radius, length, angle, top):
+    """Groove in a face at z = top, running outward from radius at the angle (degrees from +x)."""
+    width, depth = MARK
+    return (box((radius, radius + length), (-width / 2, width / 2), (top - depth, top + 1))
+            .rotate((0, 0, 0), (0, 0, 1), angle))
 
 
 # Gearing -------------------------------------------------------------------------
@@ -426,12 +453,48 @@ def dec_head():
     for x, z in ARM_BOLTS:
         body = body.cut(thread_hole((x, DEC_FOOT, z), (0, -1, 0), (1, 0, 0),
                                     BOLT_LENGTH - (ARM_THICKNESS - ARM_RECESS) + 1))
-    return body
+    # Eyes for the motor's wires on the side of the motor block that faces the polar drive.
+    for x, z in ((-42.0, -6.0), (-67.8, -34.0), (-67.8, -62.0)):
+        body = body.union(place(cable_loop(), (x, -CENTRE - BLOCK, z), (1, 0, 0), (0, 0, -1)))
+    # Index of the declination scale: a groove from the shaft to the edge, away from the arm.
+    return body.cut(box((-MARK[0] / 2, MARK[0] / 2), (21.2, HALF + 1), (-MARK[1], 1)))
 
 
 def dec_place(shape):
     """Declination drive frame to polar frame."""
     return place(shape, (DEC_X, 0, DEC_Z), (0, -1, 0), (-1, 0, 0))
+
+
+def dial():
+    """Hour scale around the arm's foot: a groove per hour, long every 6 h, double at 0 h.
+
+    The 0 h mark meets the pointer when the hour angle is 0.
+    """
+    low = AXIAL_PLAY
+    slope = DIAL_RADIUS - 22.0
+    body = cylinder("z", (0, 0, low), 2 * DIAL_RADIUS, DIAL_RIM)
+    body = body.union(cq.Workplane("XY", origin=(0, 0, low + DIAL_RIM)).circle(DIAL_RADIUS)
+                      .workplane(offset=slope).circle(22.0).loft(combine=True))
+    for hour in range(24):
+        length = 4.5 if hour % 6 == 0 else 2.5
+        for shift in ((-1.6, 1.6) if hour == 0 else (0.0,)):
+            # The rim is vertical and the cone lies behind it: one cut marks both.
+            cut = box((DIAL_RADIUS - MARK[1], DIAL_RADIUS + 1), (-MARK[0] / 2, MARK[0] / 2),
+                      (low - 1, low + DIAL_RIM + MARK[1]))
+            cone = box((DIAL_RADIUS - length, DIAL_RADIUS + 1), (-MARK[0] / 2, MARK[0] / 2),
+                       (-MARK[1] * 1.4, 9)).rotate((DIAL_RADIUS, 0, 0), (DIAL_RADIUS, 1, 0), 45)
+            cone = cone.translate((0, 0, low + DIAL_RIM)).intersect(box((0, 99), (-9, 9), (low + DIAL_RIM - 1, 40)))
+            body = body.cut(cut.union(cone).rotate((0, 0, 0), (0, 0, 1), POINTER_ANGLE + 15 * hour + shift))
+    return body
+
+
+@cache
+def hour_pointer():
+    """Block pressed between the hinge cheeks of the polar head; its line reads the hour scale."""
+    x = (-HALF + 1.05, LEVER_X[0] - 0.05)
+    body = box(x, (HALF + 0.2, HINGE[0] + LOCK_RADIUS + 9), (-14, -0.4))
+    body = body.cut(box((x[0] + 5, x[1] - 5), (HALF - 1, 32), (-15, -3)))
+    return body.cut(radial_mark(DIAL_RADIUS - 1, 60, POINTER_ANGLE, -0.4))
 
 
 @cache
@@ -440,8 +503,14 @@ def arm():
     z = (AXIAL_PLAY, AXIAL_PLAY + ARM_THICKNESS)
     end, half = DEC_X + BEARING - 2, HALF - 0.3
     body = union([box((-20, end), (-21, 21), z), box((DEC_X, end), (-half, half), z),
-                  cylinder("z", (0, 0, z[0]), 44, ARM_THICKNESS)])
+                  cylinder("z", (0, 0, z[0]), 44, ARM_THICKNESS), dial()])
     body = body.cut(socket(4.0))
+    # Bore and groove for the wires; two bars across the groove keep them in.
+    width, depth, bar = WIRE_GROOVE
+    groove = box((-width / 2, width / 2), (0, 40), (z[1] - depth, z[1] + 1))
+    for y in ((11, 14), (17.5, 20.5)):
+        groove = groove.cut(box((-9, 9), y, (z[1] - bar, z[1] + 2)))
+    body = body.cut(cylinder("z", (0, 0, -1), ARM_BORE, 30)).cut(groove)
     for x, depth in ARM_BOLTS:
         body = body.cut(cylinder("z", (DEC_X - depth, -x, -1), BOLT_HOLE, 30))
         body = body.cut(cylinder("z", (DEC_X - depth, -x, -1), 15.8, 1 + AXIAL_PLAY + ARM_RECESS))
@@ -489,7 +558,21 @@ def cradle():
     for side in (-1, 1):
         slots = sorted((side * LEDGE_SLOT[0], side * LEDGE_SLOT[1]))
         body = body.cut(box((-BOLT_HOLE / 2, BOLT_HOLE / 2), (0, 60), slots))
-    return body.cut(place(socket(3.0), (0, CRADLE_AXIS, JOINT_Z), (1, 0, 0), (0, 0, -1)))
+    body = body.cut(place(socket(3.0), (0, CRADLE_AXIS, JOINT_Z), (1, 0, 0), (0, 0, -1)))
+    # Declination scale on the rim of the joint: every 10 degrees from -20 to 90, long every 30.
+    for declination in range(-20, 91, 10):
+        length = 8.0 if declination % 30 == 0 else 5.0
+        for shift in ((-2.2, 2.2) if declination == 0 else (0.0,)):
+            mark = box((21 - MARK[1], 23), (-MARK[0] / 2, MARK[0] / 2), (end - length, end + 1))
+            body = body.cut(mark.rotate((0, 0, 0), (0, 0, 1), 180 + declination + shift)
+                            .translate((0, CRADLE_AXIS, 0)))
+    # Phone length at the inner edge of each end stop: every 5 mm from 120 to 170, long every 10.
+    for length in range(int(PHONE_LENGTHS[0]), int(PHONE_LENGTHS[1]) + 1, 5):
+        z = length / 2 - LEDGE_FOOT
+        for side in (-1, 1):
+            x = (7.0 if length % 10 == 0 else 10.5, SPINE_HALF + 1)
+            body = body.cut(box(x, (y0 - 1, y0 + MARK[1]), sorted((side * z - MARK[0] / 2, side * z + MARK[0] / 2))))
+    return body
 
 
 @cache
@@ -602,13 +685,13 @@ def world(shape, latitude):
 def stack_frame(shape):
     """(x, depth behind the screen, height along the screen) to the world."""
     placed = shape.translate((0, -STACK_DEPTH, 0)).rotate((0, 0, 0), (1, 0, 0), -LEAN)
-    return placed.translate((0, *STACK_REAR))
+    return placed.translate((STACK_X, *STACK_REAR))
 
 
 def holder():
     half = STACK_WIDTH / 2 + STACK_FIT
     outer, back = half + WALL, STACK_DEPTH + 2 * STACK_FIT
-    channel = box((-outer, outer), (-LIP_THICKNESS, back + WALL), (-20, 40))
+    channel = box((-outer, outer), (-LIP_THICKNESS, back + WALL), (-80, 40))
     pocket = box((-half, half), (0, back), (0, 80))
     window = box((-half + LIP, half - LIP), (-9, 1), (LIP, 80))
     # The side with the DC jacks, the RS485 terminal, the SD slot and the reset
@@ -618,7 +701,12 @@ def holder():
     slots = [box((x, x + 5), (-9, 12), (-7, -2.5)) for x in (-8, 0, 8)]
     speaker = union([box((-8, 13), (4, 12), (-7, 1)), *slots])
     channel = channel.cut(pocket).cut(window).cut(ports).cut(corner).cut(speaker)
-    return stack_frame(channel).intersect(box((-99, 99), (-150, 99), (0, 99)))
+    channel = stack_frame(channel).intersect(box((-99, 99), (PLATE_Y[0] + 2, 99), (0, 130)))
+    # Tunnel under the stack for spare cable, with a 45 degree roof.
+    tunnel = (cq.Workplane("XZ", origin=(STACK_X, 99, 0)).polyline(
+        [(-20, FLOOR), (20, FLOOR), (20, FLOOR + 7), (3, FLOOR + 24), (-3, FLOOR + 24), (-20, FLOOR + 7)])
+        .close().extrude(300))
+    return channel.cut(tunnel)
 
 
 def azimuth_shift(degrees):
@@ -664,8 +752,14 @@ def azimuth_plate():
     for side in (-1, 1):
         x = sorted(side * v for v in AZIMUTH_POST)
         post = box(x, (AZIMUTH_SCREW[0] - 8, AZIMUTH_SCREW[0] + 8), (-1, AZIMUTH_SCREW[1] + 8))
+        # Post first, then its thread.
         hole = rope(THREAD_RADIUS + THREAD_FIT, 20)
         body = body.union(post).cut(place(hole, (x[0] - 4, *AZIMUTH_SCREW), (0, 1, 0), (1, 0, 0)))
+    # Azimuth scale in front of the base's tab: every degree, long at 0.
+    reach = AZIMUTH_PIVOT[0] - AZIMUTH_SCREW[0] + 6.4
+    for degree in range(-4, 5):
+        mark = radial_mark(reach, 3.3 if degree == 0 else 2.0, degree - 90, 0)
+        body = body.cut(mark.translate((0, AZIMUTH_PIVOT[0], 0)))
     return body
 
 
@@ -697,6 +791,19 @@ def base():
             out = (0, math.sin(angle), -math.cos(angle))
             along = (0, side * out[2], -side * out[1])
             body = body.cut(place(mark, (side * TOWER[1], 0, HINGE_Z), along, (side, 0, 0)))
+    # Cable eyes: one on the west tower below the polar shaft, two on the plate.
+    body = body.union(place(cable_loop(), (-TOWER[0], 6, HINGE_Z - 68), (0, -1, 0), (0, 0, 1)))
+    for y in (-70, 60):
+        eye = box((-68, -54), (y, y + 8), (FLOOR - 1, FLOOR + 9))
+        body = body.union(eye.cut(box((-64.5, -57.5), (y - 1, y + 9), (FLOOR, FLOOR + 7))))
+    # Meridian line with an arrow to the north, and the index of the azimuth scale.
+    lines = [box((-MARK[0] / 2, MARK[0] / 2), (30, 86), (FLOOR - MARK[1], 9)),
+             box((-MARK[0] / 2, MARK[0] / 2), (AZIMUTH_SCREW[0] - 7, AZIMUTH_SCREW[0] - 6 + MARK[1]), (-1, 30))]
+    for side in (-1, 1):
+        lines.append(box((-MARK[0] / 2, MARK[0] / 2), (-14, 0), (FLOOR - MARK[1], 9))
+                     .rotate((0, 0, 0), (0, 0, 1), side * 35).translate((0, 86, 0)))
+    for line in lines:
+        body = body.cut(line)
     steps = 24
     first, last = LATITUDES[0] - 1, LATITUDES[1] + 1
     for side in (-1, 1):
@@ -726,6 +833,8 @@ def check_parameters():
     for length in PHONE_LENGTHS:
         if not LEDGE_SLOT[0] + 5 <= length / 2 - LEDGE_FOOT / 2 <= LEDGE_SLOT[1] - 5:
             raise ValueError("The end stops do not reach the phone length range")
+    if WIRES > WIRE_GROOVE[1] - WIRE_GROOVE[2] or WIRES > min(ARM_BORE, WIRE_GROOVE[0], LOOP[0] - 2) - 1:
+        raise ValueError("The wires do not fit their guides")
     span = LEVER * math.tan(math.radians(max(LATITUDE_MIDDLE - LATITUDES[0], LATITUDES[1] - LATITUDE_MIDDLE)))
     middle = math.radians(LATITUDE_MIDDLE)
     outer = (LEVER * math.sin(middle) - LATITUDE_BLOCK_Y[0]) / math.cos(middle)
@@ -754,6 +863,7 @@ def printed_parts():
         "adjuster": turn(adjuster(), x, 180),
         "polar-head": turn(polar_head(), x, 180),
         "arm": turn(arm(), x, 180),
+        "hour-pointer": turn(hour_pointer(), x, 180),
         "dec-head": turn(dec_head(), x, 180),
         "spindle": on_bed(spindle()),
         "worm-rollercan-lite": turn(worm("rollercan-lite"), y, -90),

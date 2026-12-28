@@ -6,8 +6,8 @@
         204.0,
         161.0
       ],
-      "volume_cm3": 354.8,
-      "overhang_beyond_45deg_mm2": 660
+      "volume_cm3": 427.8,
+      "overhang_beyond_45deg_mm2": 1070
     },
     "azimuth-plate": {
       "size_mm": [
@@ -38,20 +38,29 @@
     },
     "arm": {
       "size_mm": [
-        122.0,
-        45.4,
+        131.5,
+        63.0,
         13.4
       ],
-      "volume_cm3": 58.9,
-      "overhang_beyond_45deg_mm2": 80
+      "volume_cm3": 64.2,
+      "overhang_beyond_45deg_mm2": 480
+    },
+    "hour-pointer": {
+      "size_mm": [
+        40.9,
+        14.8,
+        13.6
+      ],
+      "volume_cm3": 5.2,
+      "overhang_beyond_45deg_mm2": 10
     },
     "dec-head": {
       "size_mm": [
         103.7,
-        98.1,
+        106.1,
         80.2
       ],
-      "volume_cm3": 194.8,
+      "volume_cm3": 196.3,
       "overhang_beyond_45deg_mm2": 490
     },
     "spindle": {
@@ -96,8 +105,8 @@
         192.8,
         30.0
       ],
-      "volume_cm3": 106.5,
-      "overhang_beyond_45deg_mm2": 1690
+      "volume_cm3": 106.4,
+      "overhang_beyond_45deg_mm2": 1720
     },
     "ledge": {
       "size_mm": [
@@ -182,6 +191,9 @@
     "polar motor / polar spindle": 0.0,
     "polar worm / polar motor": 0.0,
     "polar-head / arm": 0.0,
+    "hour pointer / polar-head": 0.0,
+    "hour pointer / arm": 0.0,
+    "hour pointer / polar spindle": 0.0,
     "polar spindle / arm": 0.0,
     "arm / arm bolts": 0.0,
     "arm / dec-head": 0.0,
@@ -216,6 +228,8 @@
     "CoreS3 / polar motor, latitude 24": 0.0,
     "base / polar clamp, latitude 24": 0.0,
     "CoreS3 / polar clamp, latitude 24": 0.0,
+    "base / hour pointer, latitude 24": 0.0,
+    "CoreS3 / hour pointer, latitude 24": 0.0,
     "base / polar plug, latitude 24": 0.0,
     "CoreS3 / polar plug, latitude 24": 0.0,
     "base / polar-head, latitude 35": 0.0,
@@ -224,6 +238,8 @@
     "CoreS3 / polar motor, latitude 35": 0.0,
     "base / polar clamp, latitude 35": 0.0,
     "CoreS3 / polar clamp, latitude 35": 0.0,
+    "base / hour pointer, latitude 35": 0.0,
+    "CoreS3 / hour pointer, latitude 35": 0.0,
     "base / polar plug, latitude 35": 0.0,
     "CoreS3 / polar plug, latitude 35": 0.0,
     "base / polar-head, latitude 46": 0.0,
@@ -232,6 +248,8 @@
     "CoreS3 / polar motor, latitude 46": 0.0,
     "base / polar clamp, latitude 46": 0.0,
     "CoreS3 / polar clamp, latitude 46": 0.0,
+    "base / hour pointer, latitude 46": 0.0,
+    "CoreS3 / hour pointer, latitude 46": 0.0,
     "base / polar plug, latitude 46": 0.0,
     "CoreS3 / polar plug, latitude 46": 0.0
   },
@@ -261,7 +279,7 @@
     "phone / dec-head": 18.0,
     "phone / dec motor": 47.8,
     "phone / dec clamp": 42.3,
-    "jaw-left / arm": 12.0,
+    "jaw-left / arm": 9.7,
     "jaw-left / dec-head": 89.0,
     "jaw-left / dec motor": 119.8,
     "jaw-left / dec clamp": 112.5,
@@ -306,14 +324,14 @@
       "dec_torque_Nm": 0.21,
       "polar_safety": 2.6,
       "dec_safety": 3.0,
-      "turning_mass_g": 785
+      "turning_mass_g": 789
     },
     "without_phone": {
       "polar_torque_Nm": 0.29,
       "dec_torque_Nm": 0.04,
       "polar_safety": 2.2,
       "dec_safety": 17.7,
-      "turning_mass_g": 485
+      "turning_mass_g": 489
     }
   },
   "structure": {
@@ -334,8 +352,8 @@
     }
   },
   "stand": {
-    "total_mass_g": 1309,
-    "min_tip_angle_deg": 19.1
+    "total_mass_g": 1349,
+    "min_tip_angle_deg": 19.2
   },
   "fine_adjustment": {
     "overlap_mm3": {
@@ -366,9 +384,23 @@
     },
     "latitude_screw_force_N": [
       7.6,
-      12.1
+      12.2
     ],
     "latitude_deg_per_turn": 3.8,
     "azimuth_deg_per_turn": 1.5
+  },
+  "cables": {
+    "xt30_straight_mm": {
+      "latitude 24": 79,
+      "latitude 35": 69,
+      "latitude 46": 58
+    },
+    "shaft_overlap_mm3": {
+      "polar-head": 0.0,
+      "arm": 0.0,
+      "polar spindle": 0.0
+    },
+    "twisting_length_mm": 128,
+    "twist_at_6h_deg_per_mm": 0.7
   }
 }

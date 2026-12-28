@@ -108,6 +108,52 @@ class FineAdjustment(unittest.TestCase):
         self.assertGreater(check.overlap(g.base().translate((1, 0, 0)), plate), 1.0)
 
 
+class Scales(unittest.TestCase):
+    """The marks must stand at the index when the axis is at the marked angle."""
+
+    def groove(self, part, probe):
+        """True if the probe point is cut out of the part."""
+        x, y, z = probe
+        size = 0.15
+        return check.overlap(part, g.box((x - size, x + size), (y - size, y + size),
+                                         (z - size, z + size))) < 0.5 * (2 * size) ** 3
+
+    def test_hour_scale_follows_the_hour_angle(self):
+        depth = g.DIAL_RADIUS - g.MARK[1] / 2
+        height = g.AXIAL_PLAY + 1.2
+        angle = math.radians(g.POINTER_ANGLE)
+        probe = (depth * math.cos(angle), depth * math.sin(angle), height)
+        line = (34 * math.cos(angle), 34 * math.sin(angle), -0.4 - g.MARK[1] / 2)
+        self.assertTrue(self.groove(g.hour_pointer(), line))
+        for hour in (1, 3, 6, -3, -5):
+            # An object that moves west turns the arm by minus the hour angle around z.
+            turned = g.arm().rotate((0, 0, 0), (0, 0, 1), -15 * hour)
+            self.assertTrue(self.groove(turned, probe), hour)
+            self.assertFalse(self.groove(turned.rotate((0, 0, 0), (0, 0, 1), 7.5), probe), hour)
+
+    def test_declination_scale_follows_the_declination(self):
+        x = g.DEC_X - g.AXIAL_PLAY - 1.5
+        radius = 21 - g.MARK[1] / 2
+        cradle = g.cradle_place(g.cradle())
+        for declination in (10, 60, 90, -20):
+            turned = cradle.rotate((0, 0, g.DEC_Z), (1, 0, g.DEC_Z), -declination)
+            self.assertTrue(self.groove(turned, (x, 0, g.DEC_Z + radius)), declination)
+            off = turned.rotate((0, 0, g.DEC_Z), (1, 0, g.DEC_Z), -5)
+            self.assertFalse(self.groove(off, (x, 0, g.DEC_Z + radius)))
+
+    def test_azimuth_index_meets_the_degree_marks(self):
+        pivot, axis = (0, g.AZIMUTH_PIVOT[0], 0), (0, g.AZIMUTH_PIVOT[0], 1)
+        for degree in (-3, 0, 2):
+            point = g.shape_of(g.box((-0.1, 0.1), (-113.4, -113.2), (-0.3, -0.1)).rotate(pivot, axis, degree))
+            self.assertTrue(self.groove(g.azimuth_plate(), point.Center().toTuple()), degree)
+
+    def test_length_marks_follow_the_end_stop(self):
+        for length in (120, 150, 165):
+            z = length / 2 - g.LEDGE_FOOT
+            self.assertTrue(self.groove(g.cradle(), (12.5, g.SPINE[0] + 0.3, z)), length)
+            self.assertFalse(self.groove(g.cradle(), (12.5, g.SPINE[0] + 0.3, z + 1.25)), length)
+
+
 class Structure(unittest.TestCase):
     def test_cantilever_matches_the_closed_form(self):
         load, length, depth, width = 2.0, 100.0, 10.0, 5.0
@@ -146,7 +192,7 @@ class Parameters(unittest.TestCase):
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTHS", (120.0, 185.0)), ("PHONE_WIDTHS", (58.0, 96.0)),
                             ("MOTOR_THREAD_DEPTH", 2.0),
-                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("DEC_X", 50.0)):
+                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("WIRES", 5.5), ("DEC_X", 50.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 if name == "DEC_X":
                     with mock.patch.object(g, "JOINT_Z", value - g.PHONE_X):

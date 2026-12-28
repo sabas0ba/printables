@@ -1,5 +1,5 @@
 title = "Equatorial phone mount for M5Stack"
-summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with its load on a printed journal; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; holder for CoreS3, PwrCAN and Base DIN; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
+summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with its load on a printed journal; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; scales for latitude, azimuth, hour angle, declination and phone length; wires of the second motor run through the polar shaft; holder for CoreS3, PwrCAN and Base DIN; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
 prototype = true
 added = 2026-12-27
 lang = "ja"
@@ -34,7 +34,12 @@ description = "Declination drive: journal, block for Roller485, worm bearing"
 [[parts]]
 file = "arm.stl"
 quantity = 1
-description = "Arm from the polar shaft to the declination drive"
+description = "Arm from the polar shaft to the declination drive, with the hour scale and a groove for the wires"
+
+[[parts]]
+file = "hour-pointer.stl"
+quantity = 1
+description = "Pointer of the hour scale, pressed into the polar drive"
 
 [[parts]]
 file = "spindle.stl"
@@ -90,3 +95,36 @@ description = "Knob on the hexagon of the clamp screw"
 file = "bolt.stl"
 quantity = 10
 description = "Printed bolt: 4 for the declination drive, 4 for the latitude hinge, 2 for the end stops"
+
+[[fits]]
+part = "M5Stack Unit RollerCAN Lite"
+sources = [
+  "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
+  "Official datasheet: dimension drawing, motor drawing, accessories",
+]
+estimates = ["Size of the XT30 plug and position of its socket", "The official STL has no rotor; the rotor is taken from the drawing and the Roller485 STL"]
+
+[[fits]]
+part = "M5Stack Unit Roller485"
+sources = [
+  "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
+  "Official datasheet: dimension drawing, flange, accessories",
+]
+estimates = ["Size of the HT3.96 plug and diameter of the wire bundle"]
+
+[[fits]]
+part = "M5Stack CoreS3 with Base DIN"
+sources = [
+  "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
+  "Official dimension drawing of CoreS3",
+]
+
+[[fits]]
+part = "M5Stack Module13.2 PwrCAN"
+sources = ["Official datasheet: dimension drawing"]
+estimates = ["Checked as a 54 x 54 x 13.2 mm box; socket positions read from the drawing"]
+
+[[fits]]
+part = "Phone, 58 to 86 mm wide, 120 to 170 mm long, 6.5 to 14 mm thick with its case"
+sources = ["Published dimensions of iPhone 17 Pro Max, iPhone SE (1st generation) and Galaxy S25 Ultra"]
+estimates = ["Checked as a box; buttons and camera bumps are not modelled", "Camera in the corner far from the declination axis"]
