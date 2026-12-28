@@ -6,6 +6,19 @@ lang = "ja"
 source = "CadQuery"
 cover = "preview.png"
 
+[[fits]]
+part = "Google Nest Hub (2nd gen): stadium-shaped foot and rear power jack"
+sources = [
+  "Google Nest Hub (2nd gen) spec sheet: 177.4 x 120.4 x 69.5 mm overall, used as the size limit",
+  "Photos of a 2nd gen sitting in the first printed seat (floor 118 x 54 mm, 45-degree slopes, 8 mm wall), scaled from that seat",
+]
+estimates = [
+  "Foot 115-127 x 64-70 mm (nominal 121 x 67), scaled from the photos, not measured",
+  "Power jack about 30 mm right of centre seen from the rear, scaled from the photos",
+  "Power cable up to 4 mm and plug up to 14 mm across and 25 mm long, assumed",
+  "Display lower edge at least 10 mm above the foot, assumed",
+]
+
 [[parts]]
 file = "base.stl"
 quantity = 1
