@@ -6,6 +6,14 @@ lang = "ja"
 source = "CadQuery"
 cover = "preview.png"
 
+[[fits]]
+part = "Smartphone lying face up (bar type, up to 80 x 170 mm, 7-12 mm thick including a case)"
+sources = ["Target envelope set for this design: width up to 80 mm, length up to 170 mm, thickness 7-12 mm; no specific phone model"]
+estimates = [
+    "The phone is checked as a rectangular box (80 x 170 x 7/12 and 70 x 146 x 7/12 mm); corner and edge radii of real phones are not modelled",
+    "The bottom-edge speaker is assumed to lie anywhere along the bottom edge inside the 84 mm wide chamber; no speaker-hole positions of real phones were used",
+]
+
 [[parts]]
 file = "base.stl"
 quantity = 1
