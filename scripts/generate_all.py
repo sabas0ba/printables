@@ -31,6 +31,9 @@ MODELS = {
                                   "preview.png"),
     "yubikey-5c-nfc-silicone-case": ("sleeve.stl", "views.png", "sections.png",
                                      "preview.png"),
+    "so101-desk-clamp": ("rib.stl", "saddle.stl", "nut-bridge.stl", "screw.stl",
+                         "pad.stl", "pin.stl", "views.png", "sections.png",
+                         "preview.png", "usage.png"),
 }
 
 
