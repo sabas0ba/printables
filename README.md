@@ -22,6 +22,13 @@ Browse the designs, with an interactive 3D view of each STL file, at
 | [Mi Vacuum Cleaner Mini holder](mi-vacuum-cleaner-mini/README.md) | 1 STL (1 print), CadQuery source | Horizontal cradle with nozzle and charging-port access |
 <!-- designs:end -->
 
+## Design flow
+
+New designs and redesigns follow [DESIGN_FLOW.md](DESIGN_FLOW.md): collect the
+real shape of every mating part, never use outer dimensions as the shape, check
+fit, mounting and interference before printing, and state estimates and
+simplifications. Each `design.toml` lists those shape sources under `[[fits]]`.
+
 ## Reproducing the outputs
 
 The Nix flake pins the Python and `uv` toolchain. `pyproject.toml` defines

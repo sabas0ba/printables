@@ -165,6 +165,57 @@ class DesignTest(FixtureRepository):
         self.assertEqual(build_site.plural(2, "print"), "2 prints")
 
 
+FITS_TOML = """\
+[[fits]]
+part = "Mating part"
+sources = ["Official drawing"]
+estimates = ["Corner radius scaled from a photo"]
+"""
+
+
+class FitsTest(FixtureRepository):
+    """`fits` records the shape sources of the parts a design fits (DESIGN_FLOW.md)."""
+
+    def write(self, added: str, extra: str = "") -> Path:
+        path = self.root / "example/design.toml"
+        text = DESIGN_TOML.replace("added = 2026-01-02", f"added = {added}")
+        path.write_text(text + "\n" + extra, encoding="utf-8")
+        return path.parent
+
+    def test_fits_are_optional_before_the_cutoff(self) -> None:
+        self.assertIsNone(build_site.load_design(self.write("2026-12-27")).fits)
+
+    def test_fits_are_required_from_the_cutoff(self) -> None:
+        with self.assertRaisesRegex(build_site.SiteError, "missing 'fits'"):
+            build_site.load_design(self.write("2026-12-28"))
+
+    def test_fits_are_loaded(self) -> None:
+        design = build_site.load_design(self.write("2026-12-28", FITS_TOML))
+        self.assertEqual(design.fits, (build_site.Fit(
+            "Mating part", ("Official drawing",), ("Corner radius scaled from a photo",)),))
+
+    def test_empty_fits_declare_no_mating_part(self) -> None:
+        path = self.root / "example/design.toml"
+        text = DESIGN_TOML.replace("added = 2026-01-02", "added = 2026-12-28")
+        path.write_text(text.replace("pages =", "fits = []\npages ="), encoding="utf-8")
+        self.assertEqual(build_site.load_design(path.parent).fits, ())
+
+    def test_fit_without_sources_is_an_error(self) -> None:
+        extra = FITS_TOML.replace('["Official drawing"]', "[]")
+        with self.assertRaisesRegex(build_site.SiteError, "at least one source"):
+            build_site.load_design(self.write("2026-12-28", extra))
+
+    def test_fit_without_part_is_an_error(self) -> None:
+        extra = FITS_TOML.replace('part = "Mating part"\n', "")
+        with self.assertRaisesRegex(build_site.SiteError, "missing key"):
+            build_site.load_design(self.write("2026-12-28", extra))
+
+    def test_estimates_must_be_strings(self) -> None:
+        extra = FITS_TOML.replace('["Corner radius scaled from a photo"]', "[1]")
+        with self.assertRaisesRegex(build_site.SiteError, "estimates"):
+            build_site.load_design(self.write("2026-12-28", extra))
+
+
 class VendorCheckTest(FixtureRepository):
     def test_check_reports_mismatch_missing_and_extra_files(self) -> None:
         vendor_dir = self.root / "vendor"
