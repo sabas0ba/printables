@@ -1,15 +1,12 @@
-"""Render mount.stl and clip.stl into views and an assembled preview.
+"""Render mount.stl into views and an assembled preview with the camera model.
 
-The STLs are stored in their print orientation (see generate.py); the
-preview turns them back into the gripper frame. usage.png, which shows the
-parts on the SO-101 gripper with the camera envelope, is written by check.py
-because it needs the upstream meshes.
+The STL is stored in its print orientation (see generate.py); the preview
+turns it back into the gripper frame. usage.png, which shows the mount on the
+SO-101 gripper, is written by check.py because it needs the upstream meshes.
 """
 
 from pathlib import Path
 import struct
-
-import math
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -21,7 +18,7 @@ DIRECTORY = Path(__file__).resolve().parent
 LIGHT = np.array([-0.30, 0.55, 0.78])
 LIGHT /= np.linalg.norm(LIGHT)
 PART_COLOR = (213, 227, 231)
-CLIP_COLOR = (150, 190, 230)
+CAMERA_COLOR = (58, 60, 66)
 
 
 def read_binary_stl(path):
@@ -112,15 +109,10 @@ def mount_in_gripper(vertices):
                     axis=-1)
 
 
-def clip_in_gripper(vertices):
-    """Inverse of generate.clip_to_print, then the holder frame to the gripper frame."""
-    x = g.A + g.CLIP_PLATE - vertices[..., 2]
-    y = -vertices[..., 0]
-    z = vertices[..., 1]
-    t = math.radians(g.TILT)
-    return np.stack([g.CENTER[0] + x,
-                     g.CENTER[1] - y * math.sin(t) + z * math.cos(t),
-                     g.CENTER[2] - y * math.cos(t) - z * math.sin(t)], axis=-1)
+def shape_triangles(shape, tolerance=0.05):
+    vertices, triangles = shape.tessellate(tolerance, 0.2)
+    v = np.array([[p.x, p.y, p.z] for p in vertices])
+    return v[np.array(triangles)]
 
 
 def flat_normals(triangles):
@@ -130,12 +122,9 @@ def flat_normals(triangles):
 
 def main():
     vertices, normals = read_binary_stl(DIRECTORY / "mount.stl")
-    clip_vertices, clip_normals = read_binary_stl(DIRECTORY / "clip.stl")
     mount = [with_color(vertices, normals, PART_COLOR)]
-    clip = [with_color(clip_vertices, clip_normals, CLIP_COLOR)]
     flat = vertices.reshape(-1, 3)
     size = flat.max(axis=0) - flat.min(axis=0)
-    clip_size = np.ptp(clip_vertices.reshape(-1, 3), axis=0)
 
     views = Image.new("RGB", (1600, 1010), "#e9eef0")
     draw_scene(views, mount, (24, 24, 760, 470), (1, 0, 0), (0, 1, 0), (0, 0, 1),
@@ -144,18 +133,21 @@ def main():
                f"MOUNT FRONT (PRINT)  ·  {size[0]:.0f} x {size[2]:.0f} mm")
     draw_scene(views, mount, (24, 518, 760, 468), *camera((-0.55, -0.45, 0.70)),
                "MOUNT  ·  BAND, PEGS AND CAMERA WINDOW")
-    draw_scene(views, clip, (816, 518, 760, 468), *camera((0.55, -0.60, 0.60)),
-               f"END CLIP (PRINT)  ·  {clip_size[0]:.0f} x {clip_size[1]:.0f} x "
-               f"{clip_size[2]:.0f} mm")
+    holder = shape_triangles(g.holder().val())
+    camera_tris = shape_triangles(g.camera().val())
+    local = [with_color(holder, flat_normals(holder), PART_COLOR),
+             with_color(camera_tris, flat_normals(camera_tris), CAMERA_COLOR)]
+    draw_scene(views, local, (816, 518, 760, 468), *camera((0.45, -0.75, -0.48)),
+               "HOLDER FROM BEHIND  ·  CAMERA IN, TAB BEHIND THE STAND")
     views.save(DIRECTORY / "views.png", optimize=True)
 
-    assembled_mount = mount_in_gripper(vertices)
-    assembled_clip = clip_in_gripper(clip_vertices)
-    assembly = [with_color(assembled_mount, flat_normals(assembled_mount), PART_COLOR),
-                with_color(assembled_clip, flat_normals(assembled_clip), CLIP_COLOR)]
+    assembled = mount_in_gripper(vertices)
+    camera_gripper = shape_triangles(g.to_gripper(g.camera()).val())
+    assembly = [with_color(assembled, flat_normals(assembled), PART_COLOR),
+                with_color(camera_gripper, flat_normals(camera_gripper), CAMERA_COLOR)]
     preview = Image.new("RGB", (1600, 950), "#e9eef0")
     draw_scene(preview, assembly, (25, 25, 1550, 900), *camera((0.55, -0.40, -0.73)),
-               "SO-101 C615 WRIST HOLDER  ·  FOLDED CAMERA, SNAP-ON END CLIP", padding=90)
+               "SO-101 C615 WRIST HOLDER  ·  ONE PART, CAMERA SLIDES IN FROM THE BACK", padding=90)
     preview.save(DIRECTORY / "preview.png", optimize=True)
 
 

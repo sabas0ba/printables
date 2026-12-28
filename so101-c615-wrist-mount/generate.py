@@ -1,27 +1,31 @@
-"""SO-101 follower: holder for a folded Logitech C615 on the gripper, mm.
+"""SO-101 follower: holder for a Logitech C615 on the gripper, mm.
 
-Two printed parts and no other hardware. The mount is a band that wraps the
-fixed-jaw end of the gripper body (the wrist roll part) and snaps two pegs
-into the M3 holes of its +y face, joined behind the fixed jaw to a holder that
-encloses the camera with its clip folded. The camera slides into the holder
-from the +x end, which the end clip then closes; the clip's arms snap behind
-ridges on the holder. The holder cavity is the published outer size of the
-C615 plus a fit clearance on every side, so the folded clip cannot open past
-the cavity walls.
+One printed part and no other hardware. A band wraps the fixed-jaw end of the
+gripper body (the wrist roll part) and snaps two pegs into the M3 holes of its
++y face; behind the fixed jaw it carries a holder for the camera standing as
+it does on a desk: head upright and its clip folded into a stand under the
+head. The camera slides into the holder from the back along its lens axis.
+The holder is a sleeve of the camera's front outline plus a fit clearance, so
+the camera passes through it; a frame in front of the head stops it, and a tab
+in the holder floor snaps up behind the folded stand. The floor under the
+stand and the tab behind it keep the clip from opening.
 
 Coordinates: the gripper body frame of the SO-101 MuJoCo model, in mm. The
 fingers point toward -z, the fixed jaw is on the -x side and the moving jaw
-on the +x side. The holder uses a local frame: x along the camera width
-(gripper x), y along the lens axis, z along the camera height. Its lens axis
-is tilted TILT degrees from -z toward -y, toward the fingertips.
+on the +x side. The holder uses the camera frame: origin at the lens on the
+front face, x across the width, y along the lens axis (forward positive), z up
+toward the head top. Its lens axis is tilted TILT degrees from -z toward -y,
+toward the fingertips, and the head top faces the gripper, so the image is
+upside down (rotate it by 180 degrees in software).
 
-The STLs are written in their print orientation. The mount stands on the
-fixed-jaw end (gripper x becomes z), the end clip on its outer face.
+The STL is written in its print orientation: standing on the fixed-jaw end
+(gripper x becomes z).
 
 Interface values come from the SO-ARM100 repository (Apache-2.0), see
 reference.toml and the README. BODY_OUTLINE is the convex outline of sections
 of Wrist_Roll_Follower_SO101.step measured by check.py's source data; no
-SO-ARM100 geometry is copied into the parts.
+SO-ARM100 geometry is copied into the parts. The camera outline is measured
+from Logitech's product photos, see FRONT and SIDE.
 """
 
 import math
@@ -66,48 +70,69 @@ RIB_BASE = 0.8
 RIB_INTERFERENCE = 0.1         # rib crest past the body face; the ribs take up the band fit
 STRUT_X = -30.0                # the holder joins the band only behind this x, so the +y arm can bend
 
-# Camera: Logitech C615 with its clip folded, published outer size (support.logi.com).
-CAMERA = (68.5, 40.4, 34.4)    # width (local x), depth (local y, lens axis), height (local z)
-FIT = 0.3                      # cavity clearance on every side
+# Camera: Logitech C615 standing with its clip folded (the shooting position).
+# Outlines measured from the front and side views in Logitech's product photos,
+# scaled to the published width of 68.5 mm (support.logi.com); the side view by
+# the head height of the front view. Depths are below the head top.
+FRONT = (   # (depth, half width) of the front silhouette: head, then the folded stand
+    (0.0, 6.7), (0.5, 15.7), (1.0, 20.4), (1.5, 23.8), (2.0, 25.8), (2.5, 27.3), (3.5, 29.2),
+    (4.6, 30.4), (5.6, 31.3), (6.6, 31.9), (7.6, 32.4), (8.6, 32.8), (9.6, 33.0), (10.7, 33.3),
+    (11.7, 33.5), (12.7, 33.7), (13.7, 33.8), (14.7, 33.9), (15.7, 34.1), (16.7, 34.2),
+    (23.9, 34.2), (24.9, 34.1), (25.9, 33.9), (26.9, 33.8), (27.9, 33.7), (28.9, 33.4),
+    (29.9, 33.2), (30.9, 32.9), (32.0, 32.7), (33.5, 31.9), (34.5, 31.4), (35.5, 30.5),
+    (36.5, 29.6), (37.0, 28.9), (37.5, 28.1), (38.1, 26.8), (38.6, 25.3), (39.1, 23.1),
+    (39.6, 21.1), (40.6, 20.9), (41.6, 20.7), (42.6, 20.5), (43.6, 20.1), (44.6, 19.7),
+    (45.7, 19.0), (46.2, 18.6), (46.7, 17.9), (47.2, 17.2), (47.7, 16.2), (48.2, 14.5),
+    (48.7, 12.6), (49.2, 8.9), (49.6, 6.2))
+SIDE = (    # (depth, front, back) of the head's side silhouette, behind the front face
+    (0.0, 4.2, 7.5), (0.6, 2.3, 9.5), (1.1, 1.4, 10.4), (1.7, 1.1, 10.8), (3.5, 0.9, 10.8),
+    (4.0, 0.9, 11.9), (4.6, 0.7, 14.5), (5.2, 0.7, 16.3), (5.8, 0.6, 16.6), (6.9, 0.6, 16.8),
+    (8.1, 0.4, 17.0), (9.2, 0.4, 17.1), (10.4, 0.3, 17.3), (11.5, 0.3, 17.4), (13.2, 0.1, 17.6),
+    (16.1, 0.0, 17.6), (19.0, 0.0, 17.6), (19.6, 0.0, 17.8), (20.1, 0.0, 18.1), (20.7, 0.0, 19.9),
+    (21.3, 0.0, 20.1), (24.8, 0.1, 20.3), (25.3, 0.1, 17.8), (26.5, 0.1, 17.3), (27.1, 0.1, 16.8),
+    (28.2, 0.1, 16.7), (28.8, 0.3, 16.6), (29.4, 0.3, 16.1), (29.9, 0.3, 14.7), (30.5, 0.3, 11.5),
+    (31.1, 0.3, 11.2), (32.2, 0.7, 11.1), (37.4, 0.9, 11.1), (38.0, 1.1, 10.4), (38.6, 1.9, 9.9),
+    (39.1, 3.3, 8.6))
+HEAD_BOTTOM = 38.6             # the head ends here in the front view; the stand shows below it
+LENS_DOWN = 17.5               # lens centre below the head top, at the centre of the width
+LENS_APERTURE = 5.0            # lens opening in the front photo
+CABLE_DOWN = 21.9              # cable leaves the back of the head here, at the centre
+# Folded stand, estimated: the clip plate and its rear leg as seen with the clip opened,
+# folded under the head. Its bottom is the bottom of the front silhouette.
+STAND_FRONT = 11.0             # behind the front face
+STAND_BACK = 49.5
+STAND_TOP = 32.7               # below the head top
+
+FIT = 0.3                      # cavity clearance around the front silhouette
 WALL = 2.0
-LIP = 3.0                      # frame around the front window
-CABLE_SLOT = 7.0               # slot along the back wall, from the centre to the +x end
+LIP = 3.0                      # frame over the rim of the head front
+SLEEVE_BACK = 19.0             # the sleeve walls end this far behind the front face
+CHANNEL_TOP = 31.0             # behind the sleeve, walls only below this depth
 TILT = 35.0
-CENTER = (-1.9, 56.0, -28.0)   # camera centre in the gripper frame
+LENS_YZ = (44.4, -44.5)        # lens position in the gripper frame; its x puts the holder
+                               # side on the print bed next to the band back
 
-# End clip and the ridges it snaps behind.
-CLIP_PLATE = 2.0
-ARM_Y = 12.0                   # arm centres, +- along the lens axis
-ARM_WIDTH = 8.0
-ARM_THICKNESS = 1.6
-ARM_LENGTH = 14.0              # from the clip plate to the hook tip
-HOOK = 1.2                     # hook length along x
-RIDGE_HEIGHT = 0.8
-RIDGE_TOP = 1.0
-RIDGE_RAMP = 30.0              # ramp angle on the insertion side, degrees from the wall
-GAP = 0.1
-SIDE_LIP = 1.5                 # clip lips over the front and back walls
-SIDE_LIP_REACH = 3.0
+# Tab in the floor that snaps up behind the folded stand.
+TAB_HALF = 5.0                 # half width at the floor surface; the slits widen it outward at 45 deg
+TAB_LENGTH = 24.0
+SLIT = 1.0
+CATCH_GAP = 0.3                # behind the stand back
+CATCH_HEIGHT = 2.0
+CATCH_ANGLE = 55.0             # catch face, degrees from the floor
+CATCH_TOP = 0.8
+RAMP_ANGLE = 30.0              # insertion side
 
-A = CAMERA[0] / 2 + FIT        # cavity half sizes in the holder frame
-B = CAMERA[1] / 2 + FIT
-H = CAMERA[2] / 2 + FIT
-SURFACE = H + WALL             # outer face of the top and bottom walls
-RIDGE_X = A - ARM_LENGTH + HOOK + GAP   # catch face of the ridges
+SURFACE = LENS_DOWN + FIT + WALL                     # outer face of the top wall
+FLOOR = LENS_DOWN - FRONT[-1][0] - FIT               # cavity floor under the stand
+CATCH_Y = -(STAND_BACK + CATCH_GAP)
+CHANNEL_END = (STAND_BACK + CATCH_GAP + CATCH_HEIGHT / math.tan(math.radians(CATCH_ANGLE))
+               + CATCH_TOP + CATCH_HEIGHT / math.tan(math.radians(RAMP_ANGLE)))
+SIDE_REACH = max(w for _, w in FRONT) + FIT + WALL   # holder half width
 
 
 def box(x0, x1, y0, y1, z0, z1):
     return (cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False)
             .translate((x0, y0, z0)))
-
-
-def prism_xz(points, y0, y1):
-    """Polygon in the x-z plane, extruded from y0 to y1."""
-    return cq.Workplane("XZ", origin=(0, y1, 0)).polyline(points).close().extrude(y1 - y0)
-
-
-def mirror_z(points):
-    return [(x, -z) for x, z in reversed(points)]
 
 
 def check_parameters():
@@ -116,18 +141,16 @@ def check_parameters():
     strain = 3 * PEG_HEIGHT * BAND_WALL / (2 * (HOLES[0][0] - STRUT_X) ** 2)
     if strain > 0.012:
         raise ValueError(f"+y arm strain {strain:.3f} while sliding on is too high")
-    arm_strain = 3 * RIDGE_HEIGHT * ARM_THICKNESS / (2 * ARM_LENGTH ** 2)
-    if arm_strain > 0.012:
-        raise ValueError(f"Clip arm strain {arm_strain:.3f} is too high")
-    if RIDGE_X + RIDGE_TOP + RIDGE_HEIGHT / math.tan(math.radians(RIDGE_RAMP)) > A - 1.0:
-        raise ValueError("Ridges reach the end of the holder")
-    if ARM_Y + ARM_WIDTH / 2 > B + WALL - 1.0 or ARM_Y - ARM_WIDTH / 2 < CABLE_SLOT / 2:
-        raise ValueError("Clip arms do not fit across the holder")
+    tab_strain = 3 * CATCH_HEIGHT * WALL / (2 * TAB_LENGTH ** 2)
+    if tab_strain > 0.012:
+        raise ValueError(f"Tab strain {tab_strain:.3f} is too high")
+    if FLOOR + CATCH_HEIGHT > LENS_DOWN - HEAD_BOTTOM - 1.0:
+        raise ValueError("The catch reaches the head while it slides in")
+    if TAB_LENGTH > CHANNEL_END - STAND_FRONT - 5.0:
+        raise ValueError("The tab runs past the stand front")
     for side, (x0, x1) in RIB_X.items():
         if x1 > BAND_END[side] - 0.5:
             raise ValueError("Crush ribs run past the band arm")
-    if CENTER[0] - A - WALL > band_back() + 0.01:
-        raise ValueError("Holder end must reach the band back so both stand on the bed")
 
 
 def band_back():
@@ -174,51 +197,132 @@ def body_clearance():
             .extrude(120).translate((0, 0, -100)))
 
 
+def lens_position():
+    return (band_back() + SIDE_REACH, *LENS_YZ)
+
+
 def to_gripper(shape):
-    """Holder frame to gripper frame."""
-    return (shape.rotate((0, 0, 0), (1, 0, 0), -(90.0 + TILT)).translate(CENTER))
+    """Camera frame to gripper frame: head top toward the gripper, lens toward the fingertips."""
+    return (shape.rotate((0, 0, 0), (0, 1, 0), 180).rotate((0, 0, 0), (1, 0, 0), -(90.0 + TILT))
+            .translate(lens_position()))
 
 
 def holder_frame_point(x, y, z):
-    t = math.radians(TILT)
-    return (CENTER[0] + x,
-            CENTER[1] - y * math.sin(t) + z * math.cos(t),
-            CENTER[2] - y * math.cos(t) - z * math.sin(t))
+    s, c = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
+    lx, ly, lz = lens_position()
+    return (lx - x, ly - y * s - z * c, lz - y * c + z * s)
 
 
-def ridge(top):
-    run = RIDGE_HEIGHT / math.tan(math.radians(RIDGE_RAMP))
-    points = [(RIDGE_X, SURFACE - 0.2), (RIDGE_X, SURFACE + RIDGE_HEIGHT),
-              (RIDGE_X + RIDGE_TOP, SURFACE + RIDGE_HEIGHT),
-              (RIDGE_X + RIDGE_TOP + run, SURFACE - 0.2)]
-    if not top:
-        points = mirror_z(points)
-    return points
+def outline(rows=FRONT, bottom=None):
+    """Front silhouette in the camera frame (x, z), counter-clockwise from the top."""
+    rows = [r for r in rows if bottom is None or r[0] <= bottom]
+    right = [(w, LENS_DOWN - d) for d, w in rows]
+    return [(-x, z) for x, z in right] + [(x, z) for x, z in reversed(right)]
 
 
-def holder():
-    shell = box(-A - WALL, A, -B - WALL, B + WALL, -SURFACE, SURFACE)
-    shell = shell.cut(box(-A, A + 1, -B, B, -H, H))
-    shell = shell.cut(box(-A + LIP, A - LIP, B - 1, B + WALL + 1, -H + LIP, H - LIP))
-    shell = shell.cut(box(0, A + 1, -B - WALL - 1, -B + 1, -CABLE_SLOT / 2, CABLE_SLOT / 2))
-    for top in (True, False):
-        for side in (1, -1):
-            y = side * ARM_Y
-            shell = shell.union(prism_xz(ridge(top), y - ARM_WIDTH / 2 - 0.5,
-                                         y + ARM_WIDTH / 2 + 0.5))
+def head_outline():
+    return outline(bottom=HEAD_BOTTOM)
+
+
+def section(points, y0, y1, offset=0.0):
+    """Polygon in the x-z plane, grown by `offset`, extruded from y0 to y1."""
+    sketch = cq.Workplane("XZ", origin=(0, y1, 0)).polyline(points).close()
+    if offset:
+        sketch = sketch.offset2D(offset)
+    return sketch.extrude(y1 - y0)
+
+
+def side_section(points, x0, x1):
+    """Polygon in the y-z plane, extruded from x0 to x1."""
+    return cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(points).close().extrude(x1 - x0)
+
+
+def offset_points(points, distance, count=900):
+    wire = cq.Workplane("XY").polyline(points).close().offset2D(distance).val()
+    return [(p.x, p.y) for p in (wire.positionAt(i / count) for i in range(count))]
+
+
+def camera():
+    """Visual hull of the camera in its frame: front silhouette times side silhouette."""
+    width = SIDE_REACH + 5
+    profile = ([(-f, LENS_DOWN - d) for d, f, _ in SIDE]
+               + [(-b, LENS_DOWN - d) for d, _, b in reversed(SIDE)])
+    head = section(head_outline(), -40, 5).intersect(side_section(profile, -width, width))
+    stand_side = [(-STAND_FRONT, LENS_DOWN - STAND_TOP), (-STAND_BACK, LENS_DOWN - STAND_TOP),
+                  (-STAND_BACK, LENS_DOWN - FRONT[-1][0] - 0.01),
+                  (-STAND_FRONT, LENS_DOWN - FRONT[-1][0] - 0.01)]
+    stand = section(outline(), -60, 5).intersect(side_section(stand_side, -width, width))
+    return head.union(stand)
+
+
+def holder_outer():
+    """Outer section: the convex hull of the silhouette grown by fit and wall, with 45 degree
+    slopes on the +x side, which faces the print bed."""
+    points = offset_points(outline(), FIT + WALL)
+    bed = max(x for x, _ in points)
+    high = max(x + z for x, z in points) - bed
+    low = bed - max(x - z for x, z in points)
+    return convex_hull(points + [(bed, high), (bed, low)])
+
+
+def cavity_roof():
+    """The cavity's -x side, which is the top when printing, closed by two 45 degree faces
+    tangent to the silhouette instead of a flat ceiling; they still locate the camera."""
+    points = [p for p in offset_points(outline(), FIT) if p[0] <= 0]
+    upper = min(x - z for x, z in points)
+    lower = min(x + z for x, z in points)
+    peak = ((upper + lower) / 2, (lower - upper) / 2)
+    return convex_hull(points + [peak])
+
+
+def catch_section():
+    run = CATCH_HEIGHT / math.tan(math.radians(CATCH_ANGLE))
+    ramp = CATCH_HEIGHT / math.tan(math.radians(RAMP_ANGLE))
+    top = FLOOR + CATCH_HEIGHT
+    return [(CATCH_Y, FLOOR - 0.3), (CATCH_Y, FLOOR), (CATCH_Y - run, top),
+            (CATCH_Y - run - CATCH_TOP, top), (CATCH_Y - run - CATCH_TOP - ramp, FLOOR),
+            (CATCH_Y - run - CATCH_TOP - ramp, FLOOR - 0.3)]
+
+
+def slits():
+    inside, outside = FLOOR + 2.4, FLOOR - 8.0
+    cut = None
+    for side in (1, -1):
+        def x(offset, z):
+            return side * (TAB_HALF + offset + FLOOR - z)
+        points = [(x(0, inside), inside), (x(SLIT, inside), inside),
+                  (x(SLIT, outside), outside), (x(0, outside), outside)]
+        slit = section(points, -CHANNEL_END - 1, -(CHANNEL_END - TAB_LENGTH))
+        cut = slit if cut is None else cut.union(slit)
+    return cut
+
+
+def holder_cuts():
+    """Cavity and window, and the space in front of the window."""
+    cavity = section(outline(), -CHANNEL_END - 1, FIT, FIT)
+    cavity = cavity.union(section(cavity_roof(), -CHANNEL_END - 1, FIT))
+    window = section(head_outline(), -1, FIT + WALL + 15, -LIP)
+    return cavity.union(window)
+
+
+def holder(catch=True):
+    y0, y1 = -CHANNEL_END, FIT + WALL
+    shell = section(holder_outer(), y0, y1)
+    shell = shell.cut(box(-60, 60, y0 - 1, -SLEEVE_BACK, LENS_DOWN - CHANNEL_TOP, 60))
+    shell = shell.cut(holder_cuts()).cut(slits())
+    if catch:
+        shell = shell.union(side_section(catch_section(), -TAB_HALF + 0.5, TAB_HALF - 0.5))
     return shell
 
 
 def strut():
-    """Block between the band back and the holder bottom, behind STRUT_X."""
-    bottom = [holder_frame_point(0, y, -SURFACE)[1:] for y in (-B - WALL, B + WALL)]
-    points = [(y, z) for y, z in bottom]
+    """Block between the band back and the top of the holder, behind STRUT_X."""
+    points = [holder_frame_point(0, y, z)[1:] for y in (FIT + WALL, -SLEEVE_BACK)
+              for z in (SURFACE, SURFACE - 10.0)]
     points += [(8.0, BAND_Z[0]), (8.0, BAND_Z[1])]
-    hull = convex_hull(points)
     x0 = band_back()
-    block = (cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(hull).close()
-             .extrude(STRUT_X - x0))
-    return block
+    return (cq.Workplane("YZ", origin=(x0, 0, 0)).polyline(convex_hull(points)).close()
+            .extrude(STRUT_X - x0))
 
 
 def convex_hull(points):
@@ -236,40 +340,10 @@ def convex_hull(points):
     return lower[:-1] + upper[:-1]
 
 
-def end_clip():
-    """In the holder frame."""
-    zc = SURFACE + RIDGE_HEIGHT + GAP + ARM_THICKNESS
-    reach = B + WALL + GAP + SIDE_LIP
-    plate = box(A, A + CLIP_PLATE, -reach, reach, -zc, zc)
-    for side in (1, -1):
-        y0 = B + WALL + GAP if side > 0 else -B - WALL - GAP - SIDE_LIP
-        plate = plate.union(box(A - SIDE_LIP_REACH, A + CLIP_PLATE, y0, y0 + SIDE_LIP,
-                                -SURFACE, SURFACE))
-    under = SURFACE + RIDGE_HEIGHT + GAP          # arm underside
-    tip = A - ARM_LENGTH
-    hook_bottom = SURFACE + GAP
-    for top in (True, False):
-        arm = [(tip, under), (tip, hook_bottom + 0.6), (tip + 0.6, hook_bottom),
-               (tip + HOOK, hook_bottom), (tip + HOOK, under),
-               (A + 0.1, under), (A + 0.1, zc), (tip, zc)]
-        if not top:
-            arm = mirror_z(arm)
-        for side in (1, -1):
-            y = side * ARM_Y
-            plate = plate.union(prism_xz(arm, y - ARM_WIDTH / 2, y + ARM_WIDTH / 2))
-    # Notch matching the cable slot in the back wall, through the plate and the back lip.
-    return plate.cut(box(A - SIDE_LIP_REACH - 1, A + CLIP_PLATE + 1, -reach - 1, -B + 1,
-                         -CABLE_SLOT / 2, CABLE_SLOT / 2))
-
-
-def build(ribs=True):
+def build(ribs=True, catch=True):
     check_parameters()
-    mount = band(ribs).union(strut().cut(body_clearance())).union(to_gripper(holder()))
-    return mount
-
-
-def build_clip():
-    return to_gripper(end_clip())
+    mount = band(ribs).union(strut().cut(body_clearance())).union(to_gripper(holder(catch)))
+    return mount.cut(to_gripper(holder_cuts()))
 
 
 def finish(shape):
@@ -283,12 +357,6 @@ def mount_to_print(shape):
     """Gripper (x, y, z) -> print (y, z, x - band back): the fixed-jaw end on the bed."""
     return (shape.rotate((0, 0, 0), (0, 0, 1), -90).rotate((0, 0, 0), (1, 0, 0), -90)
             .translate((0, 0, -band_back())))
-
-
-def clip_to_print(shape):
-    """Holder frame (x, y, z) -> print (-y, z, A + plate - x): the plate's outer face on the bed."""
-    return (shape.rotate((0, 0, 0), (0, 0, 1), 90).rotate((0, 0, 0), (1, 0, 0), -90)
-            .translate((0, 0, A + CLIP_PLATE)))
 
 
 def overhang_area(shape, limit_deg=45.0, tolerance=0.05):
@@ -320,9 +388,7 @@ if __name__ == "__main__":
     box_ = mount.BoundingBox()
     print("gripper frame", *(round(v, 2) for v in (box_.xmin, box_.xmax, box_.ymin,
                                                    box_.ymax, box_.zmin, box_.zmax)))
-    clip = finish(end_clip().val())
-    for name, shape in (("mount.stl", finish(mount_to_print(mount))),
-                        ("clip.stl", finish(clip_to_print(clip)))):
-        report(name, shape)
-        cq.exporters.export(cq.Workplane().add(shape), str(DIRECTORY / name),
-                            tolerance=0.02, angularTolerance=0.1)
+    shape = finish(mount_to_print(mount))
+    report("mount.stl", shape)
+    cq.exporters.export(cq.Workplane().add(shape), str(DIRECTORY / "mount.stl"),
+                        tolerance=0.02, angularTolerance=0.1)
