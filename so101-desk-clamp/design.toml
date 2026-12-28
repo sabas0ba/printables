@@ -1,0 +1,38 @@
+title = "SO-101 all-printed desk clamp"
+summary = "All-printed, tool-free unified desk clamp pair for the LeRobot SO-101 leader and follower arms (both share Base_SO101); side-printed C-frame ribs for bending strength, 45-degree sliding dovetail bridges, four horizontally printed locating pins engaging all M5 base holes, single Tr22x5 screw with snap-on swivel pad covering 15 to 65 mm desk thicknesses, clear rear cable exit, support-free and fits a 180 x 180 mm bed"
+prototype = true
+added = 2026-12-27
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+# Quantities are for one leader + follower pair (2 complete clamp units).
+[[parts]]
+file = "rib.stl"
+quantity = 4
+description = "Side-printed C-frame rib with 45-degree V-groove dovetails and lower snap-latch; 2 per arm"
+
+[[parts]]
+file = "saddle.stl"
+quantity = 2
+description = "Upper base-clamping bridge clearing the motor tower and trapping all four locating pins; 1 per arm"
+
+[[parts]]
+file = "nut-bridge.stl"
+quantity = 2
+description = "Lower cross-bridge with vertical Tr22x5 internal thread, exported upside-down for support-free dovetail channels; 1 per arm"
+
+[[parts]]
+file = "screw.stl"
+quantity = 2
+description = "Single Tr22x5 clamping screw with 6-lobe hand knob and snap-fit swivel stud, covering 15-65 mm desks; 1 per arm"
+
+[[parts]]
+file = "pad.stl"
+quantity = 2
+description = "Snap-on swivel desk pressure pad with four low-strain compliant claws; 1 per arm"
+
+[[parts]]
+file = "pin.stl"
+quantity = 8
+description = "Horizontally printed octagonal locating pin engaging the Base_SO101 M5 holes; 4 per arm"
