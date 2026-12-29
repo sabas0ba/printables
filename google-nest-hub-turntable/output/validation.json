@@ -1,0 +1,543 @@
+{
+  "base": {
+    "quantity": 1,
+    "print_z_shift_mm": -0.0,
+    "size_mm": [
+      184.0,
+      183.981,
+      18.0
+    ],
+    "solid_volume_cm3": 236.468,
+    "triangles": 2052,
+    "watertight": true,
+    "components": 1,
+    "sha256": "4cdeded543ef598e87d57d9a94a12a8c1fa1c3ae9390197cc81c78df2fbc0e17"
+  },
+  "platter": {
+    "quantity": 1,
+    "print_z_shift_mm": -10.0,
+    "size_mm": [
+      160.0,
+      167.979,
+      20.0
+    ],
+    "solid_volume_cm3": 245.915,
+    "triangles": 1626,
+    "watertight": true,
+    "components": 1,
+    "sha256": "200e58bc49a7de5a9b87ce4c00830592740efe844364b5a683f1a137883a949b"
+  },
+  "assembly_checks": {
+    "typedsolid": {
+      "revision": "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8",
+      "variants": {
+        "foot_121x67": {
+          "foot_mm": [
+            121.0,
+            67.0
+          ],
+          "shift_x_mm": 0.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x64": {
+          "foot_mm": [
+            115.0,
+            64.0
+          ],
+          "shift_x_mm": 0.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x70": {
+          "foot_mm": [
+            115.0,
+            70.0
+          ],
+          "shift_x_mm": 0.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x64": {
+          "foot_mm": [
+            127.0,
+            64.0
+          ],
+          "shift_x_mm": 0.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x70": {
+          "foot_mm": [
+            127.0,
+            70.0
+          ],
+          "shift_x_mm": 0.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x64_right": {
+          "foot_mm": [
+            115.0,
+            64.0
+          ],
+          "shift_x_mm": 7.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x64_left": {
+          "foot_mm": [
+            115.0,
+            64.0
+          ],
+          "shift_x_mm": -7.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x70_right": {
+          "foot_mm": [
+            115.0,
+            70.0
+          ],
+          "shift_x_mm": 7.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_115x70_left": {
+          "foot_mm": [
+            115.0,
+            70.0
+          ],
+          "shift_x_mm": -7.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x64_right": {
+          "foot_mm": [
+            127.0,
+            64.0
+          ],
+          "shift_x_mm": 1.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x64_left": {
+          "foot_mm": [
+            127.0,
+            64.0
+          ],
+          "shift_x_mm": -1.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x70_right": {
+          "foot_mm": [
+            127.0,
+            70.0
+          ],
+          "shift_x_mm": 1.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        },
+        "foot_127x70_left": {
+          "foot_mm": [
+            127.0,
+            70.0
+          ],
+          "shift_x_mm": -1.0,
+          "voxel_mm": 0.25,
+          "passed": 60,
+          "failed": 0,
+          "not_evaluated": [
+            "mesh_manifold",
+            "mesh_volume",
+            "modal",
+            "stability",
+            "strength",
+            "thermal"
+          ],
+          "mechanism_motion": [
+            "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7402.33 mm³, base 11713 mm³",
+            "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
+            "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+          ]
+        }
+      }
+    },
+    "foot": {
+      "friction": 0.3,
+      "land_effective_radius_mm": 17.85,
+      "friction_torque_Nm": 0.0453,
+      "required_ratio": 2.0,
+      "worst_variant": "foot_115x70",
+      "min_torque_over_friction": 2.48,
+      "variants": {
+        "foot_121x67": {
+          "rest_height_above_deck_mm": 3.0,
+          "side_play_mm": 4.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.907,
+            "-1": 0.437,
+            "+1": 0.445,
+            "+2": 0.916
+          },
+          "turn_torque_Nm": 0.137,
+          "torque_over_friction": 3.02
+        },
+        "foot_115x64": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 7.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.855,
+            "-1": 0.411,
+            "+1": 0.419,
+            "+2": 0.863
+          },
+          "turn_torque_Nm": 0.129,
+          "torque_over_friction": 2.84
+        },
+        "foot_115x70": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 7.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.751,
+            "-1": 0.359,
+            "+1": 0.367,
+            "+2": 0.759
+          },
+          "turn_torque_Nm": 0.113,
+          "torque_over_friction": 2.48
+        },
+        "foot_127x64": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 1.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 1.064,
+            "-1": 0.516,
+            "+1": 0.524,
+            "+2": 1.073
+          },
+          "turn_torque_Nm": 0.162,
+          "torque_over_friction": 3.57
+        },
+        "foot_127x70": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 1.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.96,
+            "-1": 0.464,
+            "+1": 0.472,
+            "+2": 0.968
+          },
+          "turn_torque_Nm": 0.146,
+          "torque_over_friction": 3.21
+        },
+        "foot_115x64_right": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.855,
+            "-1": 0.411,
+            "+1": 0.419,
+            "+2": 0.863
+          },
+          "turn_torque_Nm": 0.129,
+          "torque_over_friction": 2.84
+        },
+        "foot_115x64_left": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.855,
+            "-1": 0.411,
+            "+1": 0.419,
+            "+2": 0.863
+          },
+          "turn_torque_Nm": 0.129,
+          "torque_over_friction": 2.84
+        },
+        "foot_115x70_right": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.751,
+            "-1": 0.359,
+            "+1": 0.367,
+            "+2": 0.759
+          },
+          "turn_torque_Nm": 0.113,
+          "torque_over_friction": 2.48
+        },
+        "foot_115x70_left": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.753,
+            "-1": 0.362,
+            "+1": 0.367,
+            "+2": 0.759
+          },
+          "turn_torque_Nm": 0.114,
+          "torque_over_friction": 2.51
+        },
+        "foot_127x64_right": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 1.064,
+            "-1": 0.516,
+            "+1": 0.524,
+            "+2": 1.073
+          },
+          "turn_torque_Nm": 0.162,
+          "torque_over_friction": 3.57
+        },
+        "foot_127x64_left": {
+          "rest_height_above_deck_mm": 1.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 1.064,
+            "-1": 0.516,
+            "+1": 0.524,
+            "+2": 1.073
+          },
+          "turn_torque_Nm": 0.162,
+          "torque_over_friction": 3.57
+        },
+        "foot_127x70_right": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.96,
+            "-1": 0.464,
+            "+1": 0.472,
+            "+2": 0.968
+          },
+          "turn_torque_Nm": 0.146,
+          "torque_over_friction": 3.21
+        },
+        "foot_127x70_left": {
+          "rest_height_above_deck_mm": 4.5,
+          "side_play_mm": 0.0,
+          "lift_by_turn_deg_mm": {
+            "-2": 0.96,
+            "-1": 0.464,
+            "+1": 0.472,
+            "+2": 0.968
+          },
+          "turn_torque_Nm": 0.146,
+          "torque_over_friction": 3.21
+        }
+      }
+    },
+    "turn_sweep": {
+      "range_deg": [
+        -176.0,
+        176.0
+      ],
+      "step_deg": 1.0,
+      "required_clearance_mm": 0.5,
+      "min_clearance_mm": 0.5,
+      "at_deg": 157.0,
+      "clearance_by_22deg_mm": {
+        "-176": 0.5,
+        "-154": 0.5,
+        "-132": 0.5,
+        "-110": 0.5,
+        "-88": 0.5,
+        "-66": 0.5,
+        "-44": 0.5,
+        "-22": 0.5,
+        "0": 0.5,
+        "22": 0.5,
+        "44": 0.5,
+        "66": 0.5,
+        "88": 0.5,
+        "110": 0.5,
+        "132": 0.5,
+        "154": 0.5,
+        "176": 0.5
+      }
+    },
+    "stop_deg": {
+      "plus_deg": 176.553,
+      "minus_deg": -176.553
+    },
+    "max_platter_tilt_deg": 0.73,
+    "mass_g": {
+      "base_print_estimate": 105.1,
+      "platter_print_estimate": 97.3,
+      "base_solid": 293.2,
+      "platter_solid": 304.9,
+      "hub": 558.0
+    }
+  }
+}

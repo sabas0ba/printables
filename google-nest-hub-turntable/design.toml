@@ -1,30 +1,31 @@
 title = "Google Nest Hub turntable"
-summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot sits in a 45-degree stadium seat with an opening behind the power jack, the platter slides on a flat thrust land and turns up to 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free"
+summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot rests on the 45-degree front and rear slopes of a seat that makes the platter turn with the display, the platter slides on a small central land around a hollow spigot and turns 176 degrees each way against a printed post, the power cable runs through the centre, no purchased parts, support-free"
 prototype = true
 added = 2026-12-27
 lang = "ja"
-source = "CadQuery"
-cover = "preview.png"
+source = "typedsolid"
+cover = "output/preview.png"
 
 [[fits]]
 part = "Google Nest Hub (2nd gen): stadium-shaped foot and rear power jack"
 sources = [
-  "Google Nest Hub (2nd gen) spec sheet: 177.4 x 120.4 x 69.5 mm overall, used as the size limit",
+  "Google Nest Hub (2nd gen) spec sheet: 177.4 x 120.4 x 69.5 mm overall and 558 g, used as the size limit and the load",
   "Photos of a 2nd gen sitting in the first printed seat (floor 118 x 54 mm, 45-degree slopes, 8 mm wall), scaled from that seat",
 ]
 estimates = [
-  "Foot 115-127 x 64-70 mm (nominal 121 x 67), scaled from the photos, not measured",
+  "Foot 115-127 x 64-70 mm (nominal 121 x 67), scaled from the photos, not measured; checked as a stadium solid at the nominal size and the four corners",
   "Power jack about 30 mm right of centre seen from the rear, scaled from the photos",
   "Power cable up to 4 mm and plug up to 14 mm across and 25 mm long, assumed",
   "Display lower edge at least 10 mm above the foot, assumed",
+  "PLA on PLA friction coefficient 0.3 at the central land, assumed",
 ]
 
 [[parts]]
-file = "base.stl"
+file = "output/base.stl"
 quantity = 1
-description = "Base on the table: thrust land, centring spigot, anti-tilt rim, stop block and cable groove underneath; printed as modelled"
+description = "Base on the table: central sliding land, hollow centring spigot, stop post and cable groove underneath; printed as modelled"
 
 [[parts]]
-file = "platter.stl"
+file = "output/platter.stl"
 quantity = 1
-description = "Turning platter with the stadium seat for the display's foot, cable opening and groove, front mark and stop channel; printed with its flat underside on the bed"
+description = "Turning platter with the seat for the display's foot, plug opening, cable grooves and the front tab that stops against the post; printed with its flat underside on the bed"
