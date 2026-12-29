@@ -1,6 +1,6 @@
 """One-dimensional (Webster) model of the horn, from the throat to the mouth.
 
-The horn is cut into short cylindrical steps along the path of layout.py and
+The horn is cut into short cylindrical steps along the path of params.py and
 the plane-wave transfer matrices of the steps are chained. The mouth is
 loaded with the radiation impedance of a circular piston in an infinite
 baffle; the desk under the mouth is taken as a mirror, so the piston has
@@ -16,7 +16,7 @@ import math
 
 import numpy as np
 
-import layout as L
+import params as L
 
 
 STEP = 1.0                      # mm, length of one cylindrical step
@@ -62,7 +62,7 @@ def path_steps():
         s = (i + 0.5) * L.HORN_LENGTH / count
         steps.append((L.HORN_LENGTH / count, float(L.area(s))))
     # Grille bars in the front wall.
-    open_fraction = 1 - L.GRILLE_BAR / L.GRILLE_PITCH
+    open_fraction = 1 - L.GRILLE_BAR / L.grille_pitch()
     for _ in range(int(round(L.WALL / STEP))):
         steps.append((STEP, L.MOUTH_AREA * open_fraction))
     return steps
