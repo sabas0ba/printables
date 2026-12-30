@@ -1,0 +1,50 @@
+title = "Phone turntable horn speaker"
+summary = "Passive record-player-shaped speaker: the phone lies face up on the platter with its bottom edge under the hood, and a folded exponential horn (throat 84 x 7 mm, 415 mm path, 284 x 37 mm mouth) carries the bottom-edge speaker to the front grille; any phone up to 80 x 170 mm and 7-12 mm thick; seven parts within the Bambu Lab A2L bed, M3 self-tapping screws, support-free; acoustic figures are from a one-dimensional model"
+prototype = true
+added = 2026-12-27
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[fits]]
+part = "Smartphone lying face up (bar type, up to 80 x 170 mm, 7-12 mm thick including a case)"
+sources = ["Target envelope set for this design: width up to 80 mm, length up to 170 mm, thickness 7-12 mm; no specific phone model"]
+estimates = [
+    "The phone is checked as a rectangular box (80 x 170 x 7/12 and 70 x 146 x 7/12 mm); corner and edge radii of real phones are not modelled",
+    "The bottom-edge speaker is assumed to lie anywhere along the bottom edge inside the 84 mm wide chamber; no speaker-hole positions of real phones were used",
+]
+
+[[parts]]
+file = "base.stl"
+quantity = 1
+description = "Base: lower horn layer with sloped floor, three fins and the front grille"
+
+[[parts]]
+file = "divider.stl"
+quantity = 1
+description = "Divider: plate between the two horn layers, with the upper channel walls and fins"
+
+[[parts]]
+file = "deck.stl"
+quantity = 1
+description = "Deck: top plate with the throat slot and locating pegs"
+
+[[parts]]
+file = "hood.stl"
+quantity = 1
+description = "Hood: wedge chamber over the phone's bottom edge"
+
+[[parts]]
+file = "platter.stl"
+quantity = 1
+description = "Platter: phone rest, same height as the hood floor"
+
+[[parts]]
+file = "tonearm-base.stl"
+quantity = 1
+description = "Tonearm base"
+
+[[parts]]
+file = "tonearm-arm.stl"
+quantity = 1
+description = "Tonearm, printed on its side"
