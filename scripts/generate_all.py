@@ -27,6 +27,8 @@ MODELS = {
     "cmf-watch-3-pro-charging-dock": ("dock.stl", "coupon.stl", "views.png", "sections.png",
                                       "preview.png", "usage.png"),
     "yubikey-5c-nfc-case": ("sleeve.stl", "views.png", "sections.png", "preview.png"),
+    "google-nest-hub-turntable": ("base.stl", "platter.stl", "views.png", "sections.png",
+                                  "preview.png"),
     "yubikey-5c-nfc-silicone-case": ("sleeve.stl", "views.png", "sections.png",
                                      "preview.png"),
     "so101-desk-clamp": ("rib.stl", "saddle.stl", "nut-bridge.stl", "screw.stl",
