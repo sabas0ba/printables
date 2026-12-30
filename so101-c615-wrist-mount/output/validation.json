@@ -1,0 +1,223 @@
+{
+  "mount": {
+    "quantity": 1,
+    "print_z_shift_mm": 38.45,
+    "size_mm": [
+      59.74,
+      134.4,
+      85.7
+    ],
+    "solid_volume_cm3": 26.95,
+    "triangles": 292,
+    "watertight": true,
+    "components": 1,
+    "sha256": "efb2e3b818e6d49b31069d9e6d7d082bfa25a6d64f4affc4e029aa37b12c8cee"
+  },
+  "typedsolid": {
+    "revision": "df20763f743533f45c8475b87a81ac8354cccc88",
+    "models": {
+      "fit": {
+        "voxel_mm": 0.5,
+        "required": [
+          "disassembly_path",
+          "disassembly_separation",
+          "part_interference",
+          "single_solid",
+          "snap_fit",
+          "valid_solid"
+        ],
+        "passed": 67,
+        "failed_not_required": [
+          "support_free"
+        ],
+        "not_evaluated": [
+          "mesh_manifold",
+          "mesh_volume",
+          "modal",
+          "stability",
+          "strength",
+          "thermal"
+        ],
+        "snap_fit": [
+          "undeflected hook against gripper along step remove_mount: overlap 14.4937676 mm³",
+          "root strain 1.5·t·y/L² = 0.006334 with t=1.5 mm, y=1.4 mm, L=22.3 mm (root to hook); allowable 0.01",
+          "beam length along plus_y is 90.0° from the build direction (plan fdm of mount, plus_x); at least 45° is required",
+          "100.000000% of the beam and hook boxes is material of mount",
+          "deflecting 1.4 mm along minus_x before remove_mount is clear"
+        ]
+      },
+      "print": {
+        "voxel_mm": 0.3,
+        "required": [
+          "closed_cavity",
+          "feature_thickness",
+          "final_wall_thickness",
+          "neck_section",
+          "single_solid",
+          "support_free",
+          "valid_solid"
+        ],
+        "passed": 55,
+        "failed_not_required": [],
+        "not_evaluated": [
+          "mesh_manifold",
+          "mesh_volume",
+          "modal",
+          "stability",
+          "strength",
+          "thermal"
+        ],
+        "snap_fit": [
+          "no applicable declared targets"
+        ]
+      },
+      "camera": {
+        "voxel_mm": 0.5,
+        "required": [
+          "disassembly_path",
+          "disassembly_separation",
+          "part_interference",
+          "single_solid",
+          "snap_fit",
+          "valid_solid"
+        ],
+        "passed": 77,
+        "failed_not_required": [
+          "feature_thickness",
+          "support_free"
+        ],
+        "not_evaluated": [
+          "mesh_manifold",
+          "mesh_volume",
+          "modal",
+          "stability",
+          "strength",
+          "thermal"
+        ],
+        "snap_fit": [
+          "undeflected hook against camera along step remove_camera: overlap 30.643 mm³",
+          "root strain 1.5·t·y/L² = 0.007463 with t=1.6000000000000014 mm, y=2.9499999999999993 mm, L=30.799999999999997 mm (root to hook); allowable 0.01",
+          "beam length along minus_y is 90.0° from the build direction (plan fdm of holder, minus_x); at least 45° is required",
+          "100.000000% of the beam and hook boxes is material of holder",
+          "deflecting 2.9499999999999993 mm along plus_x before remove_camera is clear"
+        ]
+      }
+    }
+  },
+  "upstream": {
+    "repository": "TheRobotStudio/SO-ARM100",
+    "commit": "141aea7bcac2744d92998e30268c413202a56f96",
+    "license": "Apache-2.0"
+  },
+  "step": {
+    "m3_holes_xz": [
+      [
+        -5.0,
+        -23.4
+      ],
+      [
+        3.1,
+        -23.4
+      ]
+    ],
+    "bore_yz": [
+      [
+        -0.35,
+        -23.4
+      ]
+    ],
+    "outer_face_y": 24.0,
+    "back_x": -35.2,
+    "matches_params": true
+  },
+  "arm": {
+    "body_points_outside_outline": 0,
+    "body_points_inside_mount": 0,
+    "gripper_motor_min_gap": {
+      "mount": 5.1,
+      "camera": 12.58
+    },
+    "moving_jaw_min_gap": {
+      "range_deg": [
+        -10.0,
+        100.0
+      ],
+      "mount": 2.96,
+      "camera": 7.48
+    },
+    "min_gap_to_arm": {
+      "range_deg": {
+        "wrist_roll": [
+          -157.2,
+          162.8
+        ],
+        "wrist_flex": [
+          -95.0,
+          95.0
+        ]
+      },
+      "capped_at_mm": 10.0,
+      "lower_arm/motor_holder_so101_wrist_v1": 10.0,
+      "lower_arm/sts3215_03a_v1": 10.0,
+      "lower_arm/under_arm_so101_v1": 10.0,
+      "wrist/sts3215_03a_no_horn_v1": 10.0,
+      "wrist/wrist_roll_pitch_so101_v2": 7.81
+    },
+    "install_path": {
+      "slide_plus_x_mm": 42.0,
+      "at_y_offset_mm": 2.5,
+      "then_minus_y_mm": 2.5,
+      "gripper_points_inside_mount_without_tongue": 0,
+      "holder_and_camera_min_gap_to_gripper": 4.5,
+      "mount_and_camera_min_gap_to_moving_jaw_closed_and_open": 3.76,
+      "best_wrist_roll_deg": -157.2,
+      "min_gap_to_wrist_at_that_roll": 10.0
+    }
+  },
+  "camera_in_holder": {
+    "min_gap_mm": 0.3,
+    "fit_mm": 0.3,
+    "catch_gap_mm": 0.3
+  },
+  "view": {
+    "lens_position": [
+      -2.0,
+      44.4,
+      -44.5
+    ],
+    "fov_deg": {
+      "diagonal": 74.0,
+      "horizontal": 66.6,
+      "vertical": 40.6
+    },
+    "fov_edge_rays_meeting_the_mount": 0,
+    "fov_edge_rays_deg": 78.0,
+    "fingertip_distance_mm": 70.0,
+    "fingertip": {
+      "image_deg": [
+        4.9,
+        4.8
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "fixed_jaw_tip": {
+      "image_deg": [
+        8.1,
+        0.7
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip": {
+      "image_deg": [
+        -11.3,
+        0.2
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip_in_frame_up_to_deg": 20.0
+  },
+  "failures": []
+}

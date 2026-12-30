@@ -1,5 +1,5 @@
-# Upstream SO-101 data used by check.py. Nothing here is copied into the part.
-# check.py downloads each file at the pinned commit into ../.work/so-arm100/
+# Upstream SO-101 data used by scripts/build.py. Nothing here is copied into the part.
+# scripts/build.py downloads each file at the pinned commit into ../.work/so-arm100/
 # and refuses to use a file whose SHA-256 differs.
 
 [upstream]
