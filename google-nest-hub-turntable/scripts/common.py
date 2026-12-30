@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import params  # noqa: E402
 
-PARTS = {"base": 1, "platter": 1}
+PARTS = {"base": 1, "platter": 1, "old-base": 0, "platter-old-base": 0}   # 組 A を 1 組。組 B は数 0 (別の組)
 PREVIEW_DEG = 35.0      # 確認画像で回転板を回しておく角度
 
 VERTEX = re.compile(r"vertex\s+([-\d.e+]+)\s+([-\d.e+]+)\s+([-\d.e+]+)")

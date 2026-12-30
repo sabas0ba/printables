@@ -1,5 +1,5 @@
 title = "Google Nest Hub turntable"
-summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot rests on the 45-degree front and rear slopes of a seat that makes the platter turn with the display, the platter slides on a small central land around a hollow spigot and turns 176 degrees each way against a printed post, the power cable runs through the centre, no purchased parts, support-free"
+summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot rests on the front and rear slopes of a seat that makes the platter turn with the display, the platter slides on a central land around a hollow spigot and turns 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free. A second platter fits the earlier base already printed from PR 21"
 prototype = true
 added = 2026-12-27
 lang = "ja"
@@ -20,6 +20,13 @@ estimates = [
   "PLA on PLA friction coefficient 0.3 at the central land, assumed",
 ]
 
+[[fits]]
+part = "Base printed from PR 21 (output/old-base.stl), used with platter-old-base.stl"
+sources = [
+  "PR 21 generate.py and the base.stl printed from it, kept byte for byte as output/old-base.stl; build.py checks the model it uses against that STL",
+]
+estimates = []
+
 [[parts]]
 file = "output/base.stl"
 quantity = 1
@@ -28,4 +35,14 @@ description = "Base on the table: central sliding land, hollow centring spigot, 
 [[parts]]
 file = "output/platter.stl"
 quantity = 1
-description = "Turning platter with the seat for the display's foot, plug opening, cable grooves and the front tab that stops against the post; printed with its flat underside on the bed"
+description = "Turning platter with the seat for the display's foot (45-degree slopes), plug opening, cable grooves and the front tab that stops against the post; printed with its flat underside on the bed"
+
+[[parts]]
+file = "output/old-base.stl"
+quantity = 0
+description = "Base from PR 21, already printed: annular sliding land, hollow spigot, front stop block and anti-tilt rim; kept unchanged for use with platter-old-base.stl"
+
+[[parts]]
+file = "output/platter-old-base.stl"
+quantity = 0
+description = "Platter for the PR 21 base; replaces platter.stl: a lower disc rests on the land inside the stop block, the seat (60-degree slopes) sits on 45-degree chamfered blocks above the block, and a rear tooth stops against the block; printed with its flat underside on the bed"

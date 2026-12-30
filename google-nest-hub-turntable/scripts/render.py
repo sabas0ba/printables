@@ -1,4 +1,5 @@
-"""build.py が出力した STL から確認画像 (output/preview.png, views.png, sections.png) を作る。"""
+"""build.py が出力した STL から確認画像を作る。組 A は output/preview.png, views.png, sections.png、
+組 B (印刷済みの台座) は同じ名前に -old-base を付けたもの。"""
 import json
 
 import numpy as np
@@ -7,11 +8,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from common import OUT, PARTS, PREVIEW_DEG, rotate_z, stadium, triangles
+from common import OUT, PREVIEW_DEG, rotate_z, stadium, triangles
 import params as P
 
 BG = "#f3f5f7"
-COLORS = {"base": "#8a96a3", "platter": "#527387"}
+COLORS = {"base": "#8a96a3", "platter": "#527387", "old-base": "#a39a8a", "platter-old-base": "#5f8752"}
+# 組: (名前, 台座, 回転板, 受け皿, 画像の名前に付けるもの, 回転板のストッパの説明)
+KITS = (
+    ("new base", "base", "platter", P.SEAT_A, "", "tab at +y, post at -y"),
+    ("printed PR 21 base", "old-base", "platter-old-base", P.SEAT_B, "-old-base", "tooth at -y, block at +y"),
+)
 FOOT, HUB, CABLE = "#c0392b", "#2c3e50", "#e67e22"
 plt.rcParams.update({"font.family": "DejaVu Sans", "svg.hashsalt": "nest-hub", "path.simplify": False})
 
@@ -52,29 +58,30 @@ def hub_edges(deg, z0):
     return lines
 
 
-def cable_path(deg):
+def cable_path(seat, deg):
     """電源ケーブルの想定経路の中心線: ジャックから後ろへ、上面の溝で中心へ、軸の中を下り、台座の下を後ろへ。"""
-    z = P.DECK_Z + P.rest_height(P.FOOT_DEPTH[1])
+    z = seat.deck_z + seat.rest_height(P.FOOT_DEPTH[1])
     y_plug = -P.FOOT_DEPTH[1] / 2 - P.PLUG_LENGTH
-    g = P.GROOVE_FLOOR + P.CABLE_DIAMETER / 2
+    g = seat.groove_floor + P.CABLE_DIAMETER / 2
     moving = np.array([[P.JACK_X, -P.FOOT_DEPTH[1] / 2, z + 8], [P.JACK_X, y_plug, z + 8],
                        [P.JACK_X, P.GROOVE_BACK_Y, g], [0, P.GROOVE_BACK_Y, g], [0, 0, g]])
     fixed = np.array([[0, 0, g], [0, 0, 2], [0, -P.BASE_RADIUS - 8, 2]])
     return rotate_z(moving, deg), fixed
 
 
-def preview():
+def preview(kit):
+    name, base, platter, seat, suffix, _ = kit
     fig = plt.figure(figsize=(9, 7), dpi=110, facecolor=BG)
     ax = fig.add_subplot(projection="3d", computed_zorder=False)
-    tris = [placed("base"), rotate_z(placed("platter"), PREVIEW_DEG)]
-    colors = [shaded(tris[0], COLORS["base"]), shaded(tris[1], COLORS["platter"])]
+    tris = [placed(base), rotate_z(placed(platter), PREVIEW_DEG)]
+    colors = [shaded(tris[0], COLORS[base]), shaded(tris[1], COLORS[platter])]
     ax.add_collection3d(Poly3DCollection(np.concatenate(tris), facecolors=np.concatenate(colors), linewidth=0))
-    z = P.DECK_Z + P.rest_height(P.FOOT_DEPTH[1])
+    z = seat.deck_z + seat.rest_height(P.FOOT_DEPTH[1])
     loop = foot_loop(PREVIEW_DEG, z)
     ax.plot(*loop.T, color=FOOT, lw=2)
     for line in hub_edges(PREVIEW_DEG, z + P.SCREEN_LIFT):
         ax.plot(*line.T, color=HUB, lw=1, alpha=.6)
-    moving, fixed = cable_path(PREVIEW_DEG)
+    moving, fixed = cable_path(seat, PREVIEW_DEG)
     ax.plot(*moving.T, color=CABLE, lw=2.2)
     ax.plot(*fixed.T, color=CABLE, lw=2.2, ls="--")
     ax.set(xlim=(-100, 100), ylim=(-100, 100), zlim=(0, 160))
@@ -83,9 +90,9 @@ def preview():
     ax.view_init(elev=24, azim=-62)
     ax.set_axis_off()
     ax.set_facecolor(BG)
-    ax.set_title(f"Rotated {PREVIEW_DEG:g} deg: foot (red, nominal 121 x 67), hub envelope (grey box), "
-                 "cable (orange)", fontsize=10)
-    fig.savefig(OUT / "preview.png", facecolor=BG, metadata={"Software": None})
+    ax.set_title(f"{name[0].upper() + name[1:]}, rotated {PREVIEW_DEG:g} deg: foot (red, nominal 121 x 67), "
+                 "hub envelope (grey box), cable (orange)", fontsize=10)
+    fig.savefig(OUT / f"preview{suffix}.png", facecolor=BG, metadata={"Software": None})
     plt.close(fig)
 
 
@@ -111,17 +118,18 @@ def plan(ax, tris, title, from_below=False):
     ax.tick_params(labelsize=7)
 
 
-def views():
+def views(kit):
+    name, base_file, platter_file, _, suffix, stops = kit
     fig, axes = plt.subplots(2, 2, figsize=(10, 10), dpi=100, facecolor=BG)
-    base, platter = placed("base"), placed("platter")
-    plan(axes[0, 0], platter, "Platter, top (+y: display front, tab); nominal foot in red")
+    base, platter = placed(base_file), placed(platter_file)
+    plan(axes[0, 0], platter, "Platter, top (+y: display front); nominal foot in red")
     plan(axes[0, 1], platter, "Platter, underside (mirrored in x)", True)
-    plan(axes[1, 0], base, "Base, top (post at -y)")
-    plan(axes[1, 1], base, "Base, underside (mirrored in x, cable groove)", True)
+    plan(axes[1, 0], base, f"{name[0].upper() + name[1:]}, top ({stops})")
+    plan(axes[1, 1], base, f"{name[0].upper() + name[1:]}, underside (mirrored in x, cable groove)", True)
     loop = stadium(P.FOOT_WIDTH[1], P.FOOT_DEPTH[1])
     axes[0, 0].plot(*np.vstack([loop, loop[:1]]).T, color=FOOT, lw=1)
     fig.tight_layout()
-    fig.savefig(OUT / "views.png", facecolor=BG, metadata={"Software": None})
+    fig.savefig(OUT / f"views{suffix}.png", facecolor=BG, metadata={"Software": None})
     plt.close(fig)
 
 
@@ -142,13 +150,14 @@ def section_segments(tris, axis, value):
     return np.array(segments)
 
 
-def section(ax, axis, value, title, xlim, ylim, foot=True):
+def section(ax, kit, axis, value, title, xlim, ylim, foot=True):
     from matplotlib.collections import LineCollection
-    for part in PARTS:
+    _, base, platter, seat, _, _ = kit
+    for part in (base, platter):
         segs = section_segments(placed(part), axis, value)
         ax.add_collection(LineCollection(segs, colors=COLORS[part], linewidths=1.4))
     if foot:
-        z = P.DECK_Z + P.rest_height(P.FOOT_DEPTH[1])
+        z = seat.deck_z + seat.rest_height(P.FOOT_DEPTH[1])
         if axis == 0:
             half = P.FOOT_DEPTH[1] / 2
         else:
@@ -159,21 +168,25 @@ def section(ax, axis, value, title, xlim, ylim, foot=True):
     ax.tick_params(labelsize=7)
 
 
-def sections():
+def sections(kit):
+    suffix, seat = kit[4], kit[3]
+    top = max(40.0, seat.top_z + 5)
     fig, axes = plt.subplots(3, 1, figsize=(10, 12), dpi=100, facecolor=BG)
-    section(axes[0], 0, 0.01, "Section x = 0 (y to the right, +y front): seat slopes, centre groove, bore, spigot",
-            (-95, 95), (-2, 40))
-    section(axes[1], 0, 0.01, "Detail: spigot, bore and thrust land", (-30, 30), (-1, 25), foot=False)
-    section(axes[2], 1, 0.01, "Section y = 0 (x to the right): end walls, nominal foot (red)", (-95, 95), (-2, 40))
+    section(axes[0], kit, 0, 0.01, "Section x = 0 (y to the right, +y front): seat slopes, centre groove, bore, "
+            "spigot", (-95, 95), (-2, top))
+    section(axes[1], kit, 0, 0.01, "Detail: spigot, bore and thrust land", (-30, 30), (-1, 25), foot=False)
+    section(axes[2], kit, 1, 0.01, "Section y = 0 (x to the right): end walls, nominal foot (red)", (-95, 95),
+            (-2, top))
     fig.tight_layout()
-    fig.savefig(OUT / "sections.png", facecolor=BG, metadata={"Software": None})
+    fig.savefig(OUT / f"sections{suffix}.png", facecolor=BG, metadata={"Software": None})
     plt.close(fig)
 
 
 def main():
-    preview()
-    views()
-    sections()
+    for kit in KITS:
+        preview(kit)
+        views(kit)
+        sections(kit)
 
 
 if __name__ == "__main__":

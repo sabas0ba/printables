@@ -3,6 +3,7 @@
 座標は机の上、回転軸の真下を原点とする。z を上、回転範囲の中央で本体の画面が向く側を +y、
 本体の背面から見た右を +x とする。電源ケーブルは -y 側から出る。
 """
+from dataclasses import dataclass
 
 # ---- 相手部品: Google Nest Hub (第 2 世代) ----
 # 外形 (幅、奥行き、高さ) と質量は Google の公式仕様。
@@ -58,6 +59,42 @@ GROOVE_END_X = 40.0      # 横向きの溝の端
 GROOVE_RELIEF = 8.0      # L 字の内角の面取り
 OPENING_X = (15.0, 45.0) # 後側の壁の、プラグを通す開口
 
+# ---- 印刷済みの台座 (PR 21 の台座、組 B) ----
+# PR 21 の generate.py の寸法。STL は PR 21 で出力して印刷したものをそのまま output/old-base.stl に収める。
+OLD_BASE_STL_SHA256 = "9f25c86cca9c04734a3b9dbe0aab7df2b105c61264875dd3cd2e0f0a473fa09b"
+OLD_BASE_RADIUS = 80.0
+OLD_BASE_TOP = 10.0
+OLD_BASE_CHAMFER = 0.8        # 外周の上の角の面取り
+OLD_LAND_R = (26.0, 30.0)     # 回転板を支える平らな環 (すべり面)
+OLD_LAND_TOP = 11.5
+OLD_SPIGOT_R = (11.0, 15.0)   # 中空の軸
+OLD_SPIGOT_TOP = 17.5
+OLD_SPIGOT_CHAMFER = 0.5
+OLD_RIM_R = (72.0, 80.0)      # 外周の環
+OLD_RIM_TOP = 11.1
+OLD_BLOCK_WIDTH = 4.0         # 前側 (+y) のストッパの突起。接線方向の幅
+OLD_BLOCK_R = (63.6, 68.4)    # 突起の半径方向の範囲
+OLD_BLOCK_RIDGE_R = 66.0      # 突起の山の頂の半径
+OLD_BLOCK_Z = (9.5, 13.0, 15.4)  # 突起の下端、山の肩、山の頂
+
+# ---- 組 B の回転板 (印刷済みの台座に載せる、下面を下にして印刷) ----
+# 突起は台座に対して回転板の全周を通るので、半径 OLD_BLOCK_R の範囲は突起の頂より上に空ける。
+# 下段の円板だけがすべり面に載り、その上の受け皿の台は下側の辺を 45° で面取りして円板の上に収める。
+B_PLATTER_Z0 = OLD_LAND_TOP   # 回転板の下面
+B_DISC_RADIUS = 62.5          # 下段の円板
+B_DISC_TOP = OLD_BLOCK_Z[2] + 0.6   # 下段の上面 = 突起の頂 + 隙間
+B_BEVEL = 14.0                # 受け皿の台の下側の辺の 45° の面取り
+B_FULL_Z = B_DISC_TOP + B_BEVEL     # 受け皿の台が全幅になる高さ
+B_DECK_Z = 35.0               # 受け皿の底
+B_SEAT_HEIGHT = 10.0          # 前後の斜面の高さ
+B_SLOPE_RUN = 10.0 / 3 ** 0.5 # 前後の斜面の水平の幅 (60°)
+B_REAR_X = (-7.0, 44.0)       # 後側のケーブル溝を載せる台
+B_REAR_Y = -69.0
+B_REAR_BEVEL = (14.0, 15.0)   # 後側の台の下側の辺の面取り (x の辺, y の辺)
+B_TOOTH_WIDTH = 3.5           # 後側 (-y) の歯。台座の突起に当たって回転を止める
+B_TOOTH_R = (62.0, 68.6)
+B_MARK = (3.0, 2.0)           # 前側の壁の上端の外側の切り欠き (幅, 深さ)。画面を向ける側の印
+
 # ---- 回転と検査 ----
 MIN_TRAVEL_DEG = 176.0   # 中央位置から左右に要する回転角
 TRAVEL_RANGE = (-MIN_TRAVEL_DEG, MIN_TRAVEL_DEG)
@@ -69,12 +106,9 @@ MIN_FEATURE = 1.2
 # ---- 導出値 ----
 PLATTER_Z0 = BASE_TOP + LAND_HEIGHT           # 回転板の下面
 DECK_Z = PLATTER_Z0 + PLATTER_THICKNESS       # 回転板の上面 (受け皿の底)
-SEAT_TOP_Z = DECK_Z + SEAT_HEIGHT
-SEAT_IN_Y = SEAT_FLOOR_DEPTH / 2 + SEAT_HEIGHT  # 壁の内面 (斜面の上端)
-SEAT_OUT_Y = SEAT_IN_Y + SEAT_WALL
 SEAT_OUT_X = SEAT_END_X + SEAT_WALL
 BORE_RADIUS = SPIGOT_R_OUT + BORE_CLEARANCE
-GROOVE_FLOOR = DECK_Z - DECK_GROOVE_DEPTH
+B_BORE_RADIUS = OLD_SPIGOT_R[1] + BORE_CLEARANCE
 BASE_GROOVE_PEAK = BASE_GROOVE_WALL + BASE_GROOVE_WIDTH / 2
 
 
@@ -84,11 +118,43 @@ def foot_cases():
     return [(FOOT_WIDTH[1], FOOT_DEPTH[1])] + corners
 
 
-def rest_height(depth):
-    """前後の 45° 斜面に載る底面の、受け皿の底からの高さ。"""
-    return (depth - SEAT_FLOOR_DEPTH) / 2
-
-
 def side_play(width):
     """左右の壁までの片側の遊び。"""
     return SEAT_END_X - width / 2
+
+
+@dataclass(frozen=True)
+class Seat:
+    """受け皿。前後の壁の内側は斜面 (高さ height、水平の幅 run)、左右の壁は垂直。"""
+    deck_z: float
+    height: float
+    run: float
+
+    @property
+    def in_y(self):
+        return SEAT_FLOOR_DEPTH / 2 + self.run   # 前後の壁の内面 (斜面の上端)
+
+    @property
+    def out_y(self):
+        return self.in_y + SEAT_WALL
+
+    @property
+    def top_z(self):
+        return self.deck_z + self.height
+
+    @property
+    def groove_floor(self):
+        return self.deck_z - DECK_GROOVE_DEPTH
+
+    @property
+    def slope_deg(self):
+        import math
+        return math.degrees(math.atan2(self.height, self.run))
+
+    def rest_height(self, depth):
+        """前後の斜面に載る底面の、受け皿の底からの高さ。"""
+        return (depth - SEAT_FLOOR_DEPTH) / 2 * self.height / self.run
+
+
+SEAT_A = Seat(DECK_Z, SEAT_HEIGHT, SEAT_HEIGHT)      # 組 A (新しい台座): 45° の斜面
+SEAT_B = Seat(B_DECK_Z, B_SEAT_HEIGHT, B_SLOPE_RUN)  # 組 B (印刷済みの台座): 60° の斜面

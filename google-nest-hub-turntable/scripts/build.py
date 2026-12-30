@@ -1,14 +1,16 @@
-"""typedsolid で台座と回転板を作って検査し、STL と validation.json を出力する。
+"""typedsolid で 2 組の台座と回転板を作って検査し、STL と validation.json を出力する。
 
-リポジトリのルートで、typedsolid の開発環境の Python から実行する (README 参照)。
+リポジトリのルートで、typedsolid の開発環境の Python から実行する (README 参照)。組 A は新しい台座 base と
+回転板 platter、組 B は PR 21 で印刷済みの台座 old-base (STL は印刷したものをそのまま収め、出力しない) と
+回転板 platter-old-base。組ごとに次を検査する。
 
-検査の内容:
 - typedsolid の検査 (造形・干渉・相手部品との重なり・組み立ての経路・回転)。本体の底面の公称と想定範囲の
   四隅、四隅では左右の壁に寄せた位置も含めた 13 通り。
 - 本体の底面を長円柱 (実形状) として置き、受け皿の前後の斜面に載る高さと、受け皿の中で回したときに
   持ち上がる量を OCCT で求める。持ち上げに要するトルクを、すべり面の摩擦トルクと比べる。
 - 回転板を 1° 刻みで回し、軸受 (すべり面) を除いた台座との最小距離を OCCT の厳密な距離で求める。
-  ストッパに当たる角度を二分法で求める。
+  ストッパに当たる角度を二分法で求める。組 B の台座は実形状 (old_base.py) で見る。
+- 組 B の台座の実形状が、収めた old-base.stl と一致すること。
 - 質量の概算。
 """
 import argparse
@@ -25,6 +27,7 @@ from typedsolid.cadquery import build
 from common import OUT, PARTS, WORK, inspect, triangles, volume
 import params as P
 import model
+from old_base import old_base
 
 TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 STL_TOLERANCE = (0.01, 0.1)   # 印刷用 STL の弦の誤差 (mm) と角度の誤差 (rad)
@@ -85,10 +88,10 @@ def foot_solid(width, depth, z, shift_x=0.0, deg=0.0, height=P.SCREEN_LIFT):
 
 
 # ---- typedsolid の検査 ----
-def run_checks():
+def run_checks(kit):
     results, summary = {}, {}
     for name, width, depth, shift in model.variants():
-        result = build(model.foot_model(width, depth, shift, VOXEL), cache_dir=WORK / "typedsolid-cache")
+        result = build(model.foot_model(kit, width, depth, shift, VOXEL), cache_dir=WORK / "typedsolid-cache")
         checks = result.report["checks"]
         failed = [f"{c['rule']} {c.get('target', '')}: {c['message']}" for c in checks if c["status"] == "fail"]
         summary[name] = {
@@ -99,16 +102,16 @@ def run_checks():
             "mechanism_motion": [c["message"] for c in checks if c["rule"] == "mechanism_motion"],
         }
         if failed:
-            raise SystemExit(f"typedsolid の検査に失敗 ({name}):\n" + "\n".join(failed))
+            raise SystemExit(f"typedsolid の検査に失敗 ({kit.name} {name}):\n" + "\n".join(failed))
         results[name] = result
-        print(f"Passed typedsolid checks: {name}", flush=True)
+        print(f"Passed typedsolid checks: {kit.name} {name}", flush=True)
     return results, summary
 
 
 # ---- 本体の底面 ----
-def lift_for(platter, width, depth, shift, deg):
+def lift_for(seat, platter, width, depth, shift, deg):
     """底面を deg 回したとき、受け皿と重ならない最も低い高さの、回す前の高さからの上がり (二分法)。"""
-    rest = P.DECK_Z + P.rest_height(depth)
+    rest = seat.deck_z + seat.rest_height(depth)
     low, high = -0.05, 12.0
     clear = lambda dz: overlap(foot_solid(width, depth, rest + dz, shift, deg), platter) < OVERLAP
     assert clear(high), (width, depth, deg)
@@ -121,49 +124,51 @@ def lift_for(platter, width, depth, shift, deg):
     return high
 
 
-def foot_report(platter, platter_mass_g):
+def foot_report(kit, platter, platter_mass_g):
     """底面が前後の斜面に載ること、受け皿の中で回すと持ち上がる量と、それに要するトルク。"""
+    seat = kit.seat
     weight = P.HUB_MASS_G / 1000 * GRAVITY
-    r_in, r_out = P.BORE_RADIUS, P.LAND_RADIUS
+    r_in, r_out = kit.land
     r_eff = 2 / 3 * (r_out ** 3 - r_in ** 3) / (r_out ** 2 - r_in ** 2)
     friction = P.FRICTION * (weight + platter_mass_g / 1000 * GRAVITY) * r_eff / 1000
     front = cq.Solid.makeBox(400, 200, 100, pnt=cq.Vector(-200, 0, 0))
     rear = cq.Solid.makeBox(400, 200, 100, pnt=cq.Vector(-200, -200, 0))
     items = {}
     for name, width, depth, shift in model.variants():
-        rest = P.DECK_Z + P.rest_height(depth)
+        rest = seat.deck_z + seat.rest_height(depth)
         seated = foot_solid(width, depth, rest + 0.02, shift)
         assert overlap(seated, platter) < OVERLAP, (name, "底面が受け皿と重なる")
         lowered = foot_solid(width, depth, rest - 0.2, shift).intersect(platter)
         touch = {"front": overlap(lowered, front) > OVERLAP, "rear": overlap(lowered, rear) > OVERLAP}
         assert all(touch.values()), (name, "底面が前後の斜面の両方に載らない", touch)
-        lifts = {f"{deg:+.0f}": round(lift_for(platter, width, depth, shift, deg), 3) for deg in (-2, -1, 1, 2)}
+        lifts = {f"{deg:+.0f}": round(lift_for(seat, platter, width, depth, shift, deg), 3) for deg in (-2, -1, 1, 2)}
         # 1° 回すのに底面を持ち上げる仕事から求めた、回すのに要するトルク (弱い向き)
         torque = weight * min(lifts["+1"], lifts["-1"]) / 1000 / np.radians(1.0)
         ratio = torque / friction
-        assert ratio >= HOLD_RATIO, (name, ratio)
-        items[name] = {"rest_height_above_deck_mm": round(P.rest_height(depth), 3),
+        assert ratio >= HOLD_RATIO, (kit.name, name, ratio)
+        items[name] = {"rest_height_above_deck_mm": round(seat.rest_height(depth), 3),
                        "side_play_mm": round(P.side_play(width) - abs(shift), 3),
                        "lift_by_turn_deg_mm": lifts, "turn_torque_Nm": round(torque, 3),
                        "torque_over_friction": round(ratio, 2)}
-        print(f"Foot {name}: lift {lifts}, torque/friction {ratio:.2f}", flush=True)
+        print(f"Foot {kit.name} {name}: lift {lifts}, torque/friction {ratio:.2f}", flush=True)
     worst = min(items, key=lambda k: items[k]["torque_over_friction"])
-    return {"friction": P.FRICTION, "land_effective_radius_mm": round(r_eff, 2),
+    return {"seat_slope_deg": round(seat.slope_deg, 3), "friction": P.FRICTION,
+            "land_radius_mm": [r_in, r_out], "land_effective_radius_mm": round(r_eff, 2),
             "friction_torque_Nm": round(friction, 4), "required_ratio": HOLD_RATIO,
             "worst_variant": worst, "min_torque_over_friction": items[worst]["torque_over_friction"],
             "variants": items}
 
 
 # ---- 回転 ----
-def running_base(base):
+def running_base(kit, base):
     """すべり面 (軸受) を除いた台座。中心の軸のうちすべり面の高さより上は残す。"""
-    mask = cq.Solid.makeCylinder(P.LAND_RADIUS + 0.5, P.PLATTER_Z0 + 0.5 - (P.BASE_TOP - 0.1),
-                                 pnt=cq.Vector(0, 0, P.BASE_TOP - 0.1))
+    z0 = kit.base_top - 0.1
+    mask = cq.Solid.makeCylinder(kit.land[1] + 0.5, kit.base_top + kit.gap + 0.5 - z0, pnt=cq.Vector(0, 0, z0))
     return base.cut(mask)
 
 
 def stop_angle(platter, base, sign):
-    """回転板のタブが台座の柱に当たる角度 (二分法)。"""
+    """回転板のストッパ (組 A はタブ、組 B は歯) が台座のストッパに当たる角度 (二分法)。"""
     low, high = P.MIN_TRAVEL_DEG, 180.0
     assert overlap(turned(platter, sign * low), base) < OVERLAP
     assert overlap(turned(platter, sign * high), base) > OVERLAP
@@ -176,8 +181,8 @@ def stop_angle(platter, base, sign):
     return round(low, 3)
 
 
-def fine_sweep(platter, base):
-    moving = running_base(base)
+def fine_sweep(kit, platter, base):
+    moving = running_base(kit, base)
     angles = np.arange(P.TRAVEL_RANGE[0], P.TRAVEL_RANGE[1] + 1e-9, SWEEP_STEP)
     gaps = [distance(turned(platter, float(a)), moving) for a in angles]
     at = float(angles[int(np.argmin(gaps))])
@@ -229,49 +234,85 @@ def print_mass(tris, shell=1.2, infill=0.15, voxel=0.5):
     return round(float((shell_cm3 + infill * core_cm3) * P.PLA_DENSITY), 1)
 
 
-def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    OUT.mkdir(exist_ok=True)
-    WORK.mkdir(parents=True, exist_ok=True)
-    rev = typedsolid_revision()
-    results, checks = run_checks()
-    shapes = results[model.variants()[0][0]].shapes
-    base, platter = shapes["base"], shapes["platter"]
+def check_old_base(base):
+    """収めた old-base.stl が PR 21 の STL のままで、実形状 (old_base.py) と一致すること。"""
+    path = OUT / "old-base.stl"
+    record = inspect(path)
+    assert record["sha256"] == P.OLD_BASE_STL_SHA256, "old-base.stl が PR 21 の STL と違う"
+    points = np.unique(np.round(triangles(path).reshape(-1, 3), 5), axis=0)
+    shell = cq.Shell.makeShell(base.Faces())
+    worst = 0.0
+    for p in points[:: max(1, len(points) // 1500)]:
+        worst = max(worst, distance(cq.Vertex.makeVertex(*map(float, p)), shell))
+    bb = base.BoundingBox()
+    low, high = points.min(axis=0), points.max(axis=0)
+    size_error = float(np.abs(np.array([bb.xlen, bb.ylen, bb.zlen]) - (high - low)).max())
+    volume_error = abs(record["solid_volume_cm3"] * 1000 - base.Volume()) / base.Volume()
+    assert worst < 1e-3 and size_error < 0.1 and volume_error < 0.005, (worst, size_error, volume_error)
+    return record, {"stl_vertex_to_model_max_mm": round(worst, 6), "size_difference_max_mm": round(size_error, 3),
+                    "volume_difference_ratio": round(volume_error, 5)}
 
-    report = {}
-    for part, quantity in PARTS.items():
+
+def kit_checks(kit, report):
+    """組 kit を作って検査し、STL を書き、report に部品の記録を足して組の検査の結果を返す。"""
+    results, checks = run_checks(kit)
+    shapes = results[model.variants()[0][0]].shapes
+    base_file, platter_file = kit.files
+    platter = shapes["platter"]
+    if kit.name == "printed":
+        base = old_base()
+        record, match = check_old_base(base)
+        report[base_file] = {"quantity": PARTS[base_file], "print_z_shift_mm": 0.0, **record,
+                             "source": "PR 21 で出力して印刷した base.stl", "model_match": match}
+        print(f"Validated: {base_file} {match}", flush=True)
+        outputs = {platter_file: platter}
+    else:
+        base = shapes["base"]
+        outputs = {base_file: base, platter_file: platter}
+    for part, shape in outputs.items():
         target = OUT / f"{part}.stl"
-        placed, shift = to_print(shapes[part])
+        placed, shift = to_print(shape)
         write_stl(placed, target)
-        report[part] = {"quantity": quantity, "print_z_shift_mm": round(shift, 6), **inspect(target)}
+        report[part] = {"quantity": PARTS[part], "print_z_shift_mm": round(shift, 6), **inspect(target)}
         print(f"Validated: {part}", flush=True)
 
-    mass = {part: print_mass(triangles(OUT / f"{part}.stl")) for part in PARTS}
-    solid_mass = {part: round(volume(triangles(OUT / f"{part}.stl")) / 1000 * P.PLA_DENSITY, 1) for part in PARTS}
-    feet = foot_report(platter, solid_mass["platter"])
-    sweep = fine_sweep(platter, base)
-    print(f"Sweep: {sweep['min_clearance_mm']} mm at {sweep['at_deg']} deg", flush=True)
+    mass = {part: print_mass(triangles(OUT / f"{part}.stl")) for part in kit.files}
+    solid_mass = {part: round(volume(triangles(OUT / f"{part}.stl")) / 1000 * P.PLA_DENSITY, 1) for part in kit.files}
+    feet = foot_report(kit, platter, solid_mass[platter_file])
+    sweep = fine_sweep(kit, platter, base)
+    print(f"Sweep {kit.name}: {sweep['min_clearance_mm']} mm at {sweep['at_deg']} deg", flush=True)
     assert sweep["min_clearance_mm"] >= P.RUN_CLEARANCE, sweep
     stops = {"plus_deg": stop_angle(platter, base, 1), "minus_deg": -stop_angle(platter, base, -1)}
     assert min(stops["plus_deg"], -stops["minus_deg"]) >= P.MIN_TRAVEL_DEG, stops
-    # 本体を押して回転板が傾いたとき、外周が台座の上面に当たるまでの角度 (軸と穴の隙間を含む)
-    tilt = np.degrees(np.arctan((P.LAND_HEIGHT + P.BORE_CLEARANCE * P.LAND_HEIGHT / P.LAND_RADIUS)
-                                / P.PLATTER_RADIUS))
-
-    report["assembly_checks"] = {
-        "typedsolid": {"revision": rev, "variants": checks},
+    # 本体を押して回転板がすべり面の外縁を支点に傾いたとき、下面の外周が台座の上面に当たるまでの角度の上限
+    tilt = np.degrees(np.arctan(kit.gap / (kit.edge_radius - kit.land[1])))
+    return {
+        "files": list(kit.files),
+        "typedsolid": {"revision": typedsolid_revision(), "variants": checks},
         "foot": feet,
         "turn_sweep": sweep,
         "stop_deg": stops,
         "max_platter_tilt_deg": round(float(tilt), 2),
-        "mass_g": {"base_print_estimate": mass["base"], "platter_print_estimate": mass["platter"],
-                   "base_solid": solid_mass["base"], "platter_solid": solid_mass["platter"],
+        "mass_g": {"base_print_estimate": mass[base_file], "platter_print_estimate": mass[platter_file],
+                   "base_solid": solid_mass[base_file], "platter_solid": solid_mass[platter_file],
                    "hub": P.HUB_MASS_G},
     }
+
+
+def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    OUT.mkdir(exist_ok=True)
+    WORK.mkdir(parents=True, exist_ok=True)
+    typedsolid_revision()
+    report = {}
+    kits = {kit.name: kit_checks(kit, report) for kit in model.KITS}
+    report = {part: report[part] for part in PARTS}
+    report["assembly_checks"] = kits
     (OUT / "validation.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
-    summary = {k: v for k, v in report["assembly_checks"].items() if k not in ("typedsolid",)}
-    summary["foot"] = {k: v for k, v in feet.items() if k != "variants"}
-    print(json.dumps(summary, indent=2, ensure_ascii=False))
+    for name, checks in kits.items():
+        summary = {k: v for k, v in checks.items() if k not in ("typedsolid",)}
+        summary["foot"] = {k: v for k, v in checks["foot"].items() if k != "variants"}
+        print(name, json.dumps(summary, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
