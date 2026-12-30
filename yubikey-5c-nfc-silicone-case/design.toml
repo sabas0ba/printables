@@ -1,0 +1,12 @@
+title = "YubiKey 5C NFC side-swing case for a silicone cover"
+summary = "The side-swing sheath sized for the key worn in a silicone cover (covered thickness estimated at 6 mm); the sleeve and the key share a single keyring hole; snap flaps click shut and swing 110 degrees open for direct USB-C use; inner reliefs clear the gold touch area; no metal parts, support-free; cover dimensions are an estimate until measured"
+prototype = true
+added = 2026-12-26
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "sleeve.stl"
+quantity = 2
+description = "One-piece side-swing sleeve for the covered key, printed spine-down without supports; one per case"

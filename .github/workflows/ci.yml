@@ -1,9 +1,12 @@
 name: Verify printables
 
+# The checks take about ten minutes, so they do not run on pull requests.
+# Run the container check locally before opening one (README.md), or start
+# this workflow by hand. A push to main runs it to build and deploy the site.
 on:
-  pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
