@@ -3,6 +3,7 @@
 座標は机の上、回転軸の真下を原点とする。z を上、回転範囲の中央で本体の画面が向く側を +y、
 本体の背面から見た右を +x とする。電源ケーブルは -y 側から出る。
 """
+import math
 from dataclasses import dataclass
 
 # ---- 相手部品: Google Nest Hub (第 2 世代) ----
@@ -17,6 +18,7 @@ FOOT_WIDTH = (115.0, 121.0, 127.0)
 FOOT_DEPTH = (64.0, 67.0, 70.0)
 SCREEN_LIFT = 10.0       # 画面の下端が底面より上にある高さの下限 (推定)
 JACK_X = 30.0            # 電源ジャックの中心、背面から見て底面の中心から右 (写真からの推定)
+JACK_X_RANGE = (20.0, 40.0)  # ジャックの位置の見積もりの幅。プラグの通り道はこの全域で検査する
 PLUG_DIAMETER = 14.0     # プラグと根元の太さの上限 (仮定)
 PLUG_LENGTH = 25.0       # 底面の後端から後ろへ出る長さ (仮定)
 PLUG_HEIGHT = 30.0       # プラグの通り道として底面の高さから上に取る高さ
@@ -42,7 +44,7 @@ POST_TOP = 18.0
 # ---- 回転板 (下面を下にして印刷) ----
 PLATTER_RADIUS = 80.0
 PLATTER_THICKNESS = 12.0
-BORE_CLEARANCE = 0.5     # 中心の軸と回転板の穴の半径方向の隙間
+BORE_CLEARANCE = 0.8     # 中心の軸と回転板の穴の半径方向の隙間 (印刷誤差を含めて詰まらない量)
 TAB_WIDTH = 5.0          # 前側 (+y) の外周のタブ。柱に当たって回転を止め、正面の印を兼ねる
 TAB_R = (76.0, 88.0)
 TAB_HEIGHT = 6.0
@@ -50,14 +52,13 @@ TAB_HEIGHT = 6.0
 SEAT_FLOOR_DEPTH = 61.0  # 斜面の下端の間隔 (前後)
 SEAT_HEIGHT = 8.0        # 壁の高さ = 斜面の高さ
 SEAT_WALL = 3.0          # 壁の上端の厚さ
-SEAT_END_X = 64.5        # 左右の壁の内面
+SEAT_END_X = 65.5        # 左右の壁の内面
 SEAT_CORNER = 4.0        # 壁の外側の角の丸み
 DECK_GROOVE_WIDTH = 6.0  # 回転板の上面のケーブル溝
 DECK_GROOVE_DEPTH = 5.0
 GROOVE_BACK_Y = -62.0    # 溝が中心から後ろへ下がる位置 (溝の中心)
 GROOVE_END_X = 40.0      # 横向きの溝の端
 GROOVE_RELIEF = 8.0      # L 字の内角の面取り
-OPENING_X = (15.0, 45.0) # 後側の壁の、プラグを通す開口
 
 # ---- 印刷済みの台座 (PR 21 の台座、組 B) ----
 # PR 21 の generate.py の寸法。STL は PR 21 で出力して印刷したものをそのまま output/old-base.stl に収める。
@@ -81,18 +82,18 @@ OLD_BLOCK_Z = (9.5, 13.0, 15.4)  # 突起の下端、山の肩、山の頂
 # 突起は台座に対して回転板の全周を通るので、半径 OLD_BLOCK_R の範囲は突起の頂より上に空ける。
 # 下段の円板だけがすべり面に載り、その上の受け皿の台は下側の辺を 45° で面取りして円板の上に収める。
 B_PLATTER_Z0 = OLD_LAND_TOP   # 回転板の下面
-B_DISC_RADIUS = 62.5          # 下段の円板
-B_DISC_TOP = OLD_BLOCK_Z[2] + 0.6   # 下段の上面 = 突起の頂 + 隙間
+B_DISC_RADIUS = 62.0          # 下段の円板 (突起の内側と 1.6 mm)
+B_DISC_TOP = OLD_BLOCK_Z[2] + 1.0   # 下段の上面 = 突起の頂 + 隙間
 B_BEVEL = 14.0                # 受け皿の台の下側の辺の 45° の面取り
 B_FULL_Z = B_DISC_TOP + B_BEVEL     # 受け皿の台が全幅になる高さ
-B_DECK_Z = 35.0               # 受け皿の底
-B_SEAT_HEIGHT = 10.0          # 前後の斜面の高さ
-B_SLOPE_RUN = 10.0 / 3 ** 0.5 # 前後の斜面の水平の幅 (60°)
+B_DECK_Z = B_FULL_Z + 5.0     # 受け皿の底 (上面のケーブル溝の底が台の全幅の高さに来る)
+B_SEAT_HEIGHT = 10.5          # 前後の斜面の高さ
+B_SLOPE_RUN = B_SEAT_HEIGHT / math.tan(math.radians(55.0))  # 前後の斜面の水平の幅 (55°)
 B_REAR_X = (-7.0, 44.0)       # 後側のケーブル溝を載せる台
 B_REAR_Y = -69.0
 B_REAR_BEVEL = (14.0, 15.0)   # 後側の台の下側の辺の面取り (x の辺, y の辺)
 B_TOOTH_WIDTH = 3.5           # 後側 (-y) の歯。台座の突起に当たって回転を止める
-B_TOOTH_R = (62.0, 68.6)
+B_TOOTH_R = (B_DISC_RADIUS - 0.5, 68.6)
 B_MARK = (3.0, 2.0)           # 前側の壁の上端の外側の切り欠き (幅, 深さ)。画面を向ける側の印
 
 # ---- 回転と検査 ----
@@ -108,6 +109,12 @@ PLATTER_Z0 = BASE_TOP + LAND_HEIGHT           # 回転板の下面
 DECK_Z = PLATTER_Z0 + PLATTER_THICKNESS       # 回転板の上面 (受け皿の底)
 SEAT_OUT_X = SEAT_END_X + SEAT_WALL
 BORE_RADIUS = SPIGOT_R_OUT + BORE_CLEARANCE
+# 後側の壁の、プラグを通す開口: ジャックの見積もりの幅、プラグの太さ、底面の左右の遊びの全域 + 片側 1 mm
+_PLUG_REACH = PLUG_DIAMETER / 2 + (SEAT_END_X - FOOT_WIDTH[0] / 2) + 1.0
+_OPENING_LO = JACK_X_RANGE[0] - _PLUG_REACH
+# 上面の溝との間に薄い壁が残る位置まで来たら、溝の縁までつなげる
+OPENING_X = (-DECK_GROOVE_WIDTH / 2 if _OPENING_LO < DECK_GROOVE_WIDTH / 2 + 2.0 else _OPENING_LO,
+             JACK_X_RANGE[1] + _PLUG_REACH)
 B_BORE_RADIUS = OLD_SPIGOT_R[1] + BORE_CLEARANCE
 BASE_GROOVE_PEAK = BASE_GROOVE_WALL + BASE_GROOVE_WIDTH / 2
 
@@ -157,4 +164,4 @@ class Seat:
 
 
 SEAT_A = Seat(DECK_Z, SEAT_HEIGHT, SEAT_HEIGHT)      # 組 A (新しい台座): 45° の斜面
-SEAT_B = Seat(B_DECK_Z, B_SEAT_HEIGHT, B_SLOPE_RUN)  # 組 B (印刷済みの台座): 60° の斜面
+SEAT_B = Seat(B_DECK_Z, B_SEAT_HEIGHT, B_SLOPE_RUN)  # 組 B (印刷済みの台座): 55° の斜面

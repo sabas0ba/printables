@@ -229,13 +229,13 @@ def hub_shapes(seat, width, depth, shift_x=0.0):
     z = seat.deck_z + seat.rest_height(depth)
     c = CABLE_DIAMETER / 2
     p = PLUG_DIAMETER / 2
-    jack = JACK_X + shift_x
+    jack = (JACK_X_RANGE[0] + shift_x, JACK_X_RANGE[1] + shift_x)
     floor = seat.groove_floor
     return {
         "hub_foot": box((shift_x - width / 2, shift_x + width / 2), (-depth / 2, depth / 2), (z, z + SCREEN_LIFT)),
         "hub_body": box((shift_x - HUB_WIDTH / 2, shift_x + HUB_WIDTH / 2), (-HUB_DEPTH / 2, HUB_DEPTH / 2),
                         (z + SCREEN_LIFT, z + HUB_HEIGHT)),
-        "plug": box((jack - p, jack + p), (-depth / 2 - PLUG_LENGTH, -depth / 2), (z, z + PLUG_HEIGHT)),
+        "plug": box((jack[0] - p, jack[1] + p), (-depth / 2 - PLUG_LENGTH, -depth / 2), (z, z + PLUG_HEIGHT)),
         "deck_cable": box((-c, c), (GROOVE_BACK_Y - c, -c), (floor, floor + CABLE_DIAMETER)),
         "deck_cable_back": box((-c, GROOVE_END_X - 2.0), (GROOVE_BACK_Y - c, GROOVE_BACK_Y + c),
                                (floor, floor + CABLE_DIAMETER)),
