@@ -1,0 +1,715 @@
+{
+  "typedsolid": {
+    "revision": "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8",
+    "variants": {
+      "assembly": {
+        "passed": 354,
+        "failed": 0,
+        "not_evaluated": [
+          "mesh_manifold",
+          "mesh_volume",
+          "modal",
+          "stability",
+          "strength",
+          "thermal"
+        ]
+      }
+    }
+  },
+  "fasteners": {
+    "frame": "8 x M3x12 ISO 4762, lid into the tub walls",
+    "lid": "4 x M3x12 ISO 4762, lid into the deck",
+    "deck": "4 x M3x16 ISO 4762, deck into the core",
+    "checks": {
+      "deck_0/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "deck_0/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 6.86665 mm is base material"
+      ],
+      "deck_0/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "deck_0/engagement": [
+        "thread between 2.5 and 3.0 mm engages 6.86665 mm of base over a reach of 6.86665 mm; required 6.0 mm"
+      ],
+      "deck_0/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "deck_1/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "deck_1/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 6.86665 mm is base material"
+      ],
+      "deck_1/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "deck_1/engagement": [
+        "thread between 2.5 and 3.0 mm engages 6.86665 mm of base over a reach of 6.86665 mm; required 6.0 mm"
+      ],
+      "deck_1/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "deck_2/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "deck_2/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 6.86665 mm is base material"
+      ],
+      "deck_2/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "deck_2/engagement": [
+        "thread between 2.5 and 3.0 mm engages 6.86665 mm of base over a reach of 6.86665 mm; required 6.0 mm"
+      ],
+      "deck_2/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "deck_3/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "deck_3/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 6.86665 mm is base material"
+      ],
+      "deck_3/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "deck_3/engagement": [
+        "thread between 2.5 and 3.0 mm engages 6.86665 mm of base over a reach of 6.86665 mm; required 6.0 mm"
+      ],
+      "deck_3/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_0/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_0/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_0/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_0/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_0/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_1/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_1/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_1/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_1/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_1/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_2/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_2/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_2/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_2/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_2/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_3/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_3/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_3/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_3/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_3/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_4/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_4/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_4/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_4/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_4/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_5/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_5/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_5/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_5/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_5/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_6/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_6/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_6/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_6/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_6/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "frame_7/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "frame_7/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "frame_7/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "frame_7/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "frame_7/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "lid_0/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "lid_0/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "lid_0/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "lid_0/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "lid_0/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "lid_1/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "lid_1/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "lid_1/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "lid_1/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "lid_1/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "lid_2/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "lid_2/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "lid_2/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "lid_2/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "lid_2/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ],
+      "lid_3/bearing": [
+        "100.000000% of the ring between 3.4 and 5.5 mm, 0.5 mm under the head, is clamp material"
+      ],
+      "lid_3/boss_wall": [
+        "100.000000% of a 1.6 mm wall around the 2.5 mm bore over 9.4 mm is base material"
+      ],
+      "lid_3/clear_tip": [
+        "base material in the bore and the screw path: 0 mm³"
+      ],
+      "lid_3/engagement": [
+        "thread between 2.5 and 3.0 mm engages 9.4 mm of base over a reach of 9.4 mm; required 6.0 mm"
+      ],
+      "lid_3/through": [
+        "clamp material inside the 3.4 mm through hole and 5.5 mm head pocket: 0 mm³"
+      ]
+    }
+  },
+  "horn": {
+    "throat_mm": [
+      84.0,
+      7.0
+    ],
+    "flare_per_m": 9.0,
+    "path_length_mm": 408.7,
+    "mouth_mm": [
+      238.0,
+      97.7
+    ],
+    "grille_open_area_mm2": 15231.0,
+    "measured_areas": [
+      {
+        "layer": "upper",
+        "plane": "y = -70.0",
+        "s": 3.0,
+        "design_mm2": 604.1,
+        "measured_mm2": 612.1,
+        "error_percent": 1.32
+      },
+      {
+        "layer": "upper",
+        "plane": "y = -40.0",
+        "s": 33.0,
+        "design_mm2": 791.3,
+        "measured_mm2": 799.5,
+        "error_percent": 1.03
+      },
+      {
+        "layer": "upper",
+        "plane": "y = -15.0",
+        "s": 58.0,
+        "design_mm2": 991.0,
+        "measured_mm2": 1011.9,
+        "error_percent": 2.11
+      },
+      {
+        "layer": "upper",
+        "plane": "y = 20.0",
+        "s": 93.0,
+        "design_mm2": 1357.9,
+        "measured_mm2": 1363.8,
+        "error_percent": 0.43
+      },
+      {
+        "layer": "upper",
+        "plane": "y = 45.0",
+        "s": 118.0,
+        "design_mm2": 1700.6,
+        "measured_mm2": 1704.8,
+        "error_percent": 0.25
+      },
+      {
+        "layer": "upper",
+        "plane": "y = 74.0",
+        "s": 147.0,
+        "design_mm2": 2208.5,
+        "measured_mm2": 2211.9,
+        "error_percent": 0.16
+      },
+      {
+        "layer": "slab",
+        "plane": "z = 174.5",
+        "s": 163.7,
+        "design_mm2": 2565.7,
+        "measured_mm2": 2568.1,
+        "error_percent": 0.09
+      },
+      {
+        "layer": "slab",
+        "plane": "z = 160.0",
+        "s": 178.2,
+        "design_mm2": 2922.4,
+        "measured_mm2": 2924.2,
+        "error_percent": 0.06
+      },
+      {
+        "layer": "slab",
+        "plane": "z = 140.0",
+        "s": 198.2,
+        "design_mm2": 3498.8,
+        "measured_mm2": 3500.8,
+        "error_percent": 0.06
+      },
+      {
+        "layer": "slab",
+        "plane": "z = 120.0",
+        "s": 218.2,
+        "design_mm2": 4188.8,
+        "measured_mm2": 4191.1,
+        "error_percent": 0.05
+      },
+      {
+        "layer": "slab",
+        "plane": "z = 103.7",
+        "s": 234.4,
+        "design_mm2": 4848.8,
+        "measured_mm2": 4854.0,
+        "error_percent": 0.11
+      },
+      {
+        "layer": "lower",
+        "plane": "y = 63.6",
+        "s": 258.1,
+        "design_mm2": 5999.0,
+        "measured_mm2": 6005.1,
+        "error_percent": 0.1
+      },
+      {
+        "layer": "lower",
+        "plane": "y = 40.0",
+        "s": 281.7,
+        "design_mm2": 7417.6,
+        "measured_mm2": 7423.6,
+        "error_percent": 0.08
+      },
+      {
+        "layer": "lower",
+        "plane": "y = 0.0",
+        "s": 321.7,
+        "design_mm2": 10631.9,
+        "measured_mm2": 10635.4,
+        "error_percent": 0.03
+      },
+      {
+        "layer": "lower",
+        "plane": "y = -40.0",
+        "s": 361.7,
+        "design_mm2": 15238.9,
+        "measured_mm2": 15245.6,
+        "error_percent": 0.04
+      },
+      {
+        "layer": "lower",
+        "plane": "y = -84.0",
+        "s": 405.7,
+        "design_mm2": 22643.1,
+        "measured_mm2": 22662.2,
+        "error_percent": 0.08
+      }
+    ]
+  },
+  "acoustics": {
+    "flare_cutoff_hz": 245.7,
+    "mouth_frequency_hz": 448.6,
+    "lower_limit_hz": 288.4,
+    "band_hz": [
+      700.0,
+      5000.0
+    ],
+    "band_mean_resistance": 1.104,
+    "band_min_resistance": 0.556,
+    "gain_db_at_1khz": 14.8,
+    "gain_db_band_mean": 10.1
+  },
+  "phone_boxes": {
+    "box_80x170x12": {
+      "size_mm": [
+        80.0,
+        170.0,
+        12.0
+      ],
+      "spacers": 1,
+      "bottom_edge_up_backrest_mm": 12.01,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0
+      },
+      "side_gap_mm": [
+        0.5,
+        0.5
+      ],
+      "screen_behind_hood_mm": 2.3,
+      "top_z_mm": 369.0
+    },
+    "box_80x170x7": {
+      "size_mm": [
+        80.0,
+        170.0,
+        7.0
+      ],
+      "spacers": 1,
+      "bottom_edge_up_backrest_mm": 7.01,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0
+      },
+      "side_gap_mm": [
+        0.5,
+        0.5
+      ],
+      "screen_behind_hood_mm": 9.6,
+      "top_z_mm": 362.4
+    },
+    "box_75x160x9.5": {
+      "size_mm": [
+        75.0,
+        160.0,
+        9.5
+      ],
+      "spacers": 2,
+      "bottom_edge_up_backrest_mm": 9.51,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_right_0": 0.0
+      },
+      "side_gap_mm": [
+        1.5,
+        1.5
+      ],
+      "screen_behind_hood_mm": 5.9,
+      "top_z_mm": 356.6
+    },
+    "box_70x146x7": {
+      "size_mm": [
+        70.0,
+        146.0,
+        7.0
+      ],
+      "spacers": 4,
+      "bottom_edge_up_backrest_mm": 7.01,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0,
+        "spacer_right_1": 0.0
+      },
+      "side_gap_mm": [
+        1.0,
+        1.0
+      ],
+      "screen_behind_hood_mm": 9.6,
+      "top_z_mm": 340.6
+    },
+    "box_70x146x12": {
+      "size_mm": [
+        70.0,
+        146.0,
+        12.0
+      ],
+      "spacers": 4,
+      "bottom_edge_up_backrest_mm": 12.01,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0,
+        "spacer_right_1": 0.0
+      },
+      "side_gap_mm": [
+        1.0,
+        1.0
+      ],
+      "screen_behind_hood_mm": 2.3,
+      "top_z_mm": 347.3
+    }
+  },
+  "phones": {
+    "iphone_17": {
+      "size_mm": [
+        71.45,
+        149.61,
+        7.95
+      ],
+      "spacers": 3,
+      "bottom_edge_up_backrest_mm": 6.65,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0
+      },
+      "side_gap_mm": [
+        1.77,
+        1.77
+      ],
+      "screen_behind_hood_mm": 9.5,
+      "top_z_mm": 343.2,
+      "openings": [
+        {
+          "x": -5.42,
+          "y": -78.79,
+          "z": 206.71,
+          "to_cradle_mm": 1.9
+        },
+        {
+          "x": 8.42,
+          "y": -78.79,
+          "z": 206.71,
+          "to_cradle_mm": 1.9
+        },
+        {
+          "x": -15.77,
+          "y": -78.79,
+          "z": 206.71,
+          "to_cradle_mm": 1.9
+        },
+        {
+          "x": 18.77,
+          "y": -78.79,
+          "z": 206.71,
+          "to_cradle_mm": 1.9
+        }
+      ]
+    },
+    "iphone_16_pro": {
+      "size_mm": [
+        71.45,
+        149.61,
+        8.25
+      ],
+      "spacers": 3,
+      "bottom_edge_up_backrest_mm": 6.92,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0
+      },
+      "side_gap_mm": [
+        1.77,
+        1.77
+      ],
+      "screen_behind_hood_mm": 9.1,
+      "top_z_mm": 343.6,
+      "openings": [
+        {
+          "x": -5.41,
+          "y": -78.81,
+          "z": 207.01,
+          "to_cradle_mm": 1.98
+        },
+        {
+          "x": 8.41,
+          "y": -78.81,
+          "z": 207.01,
+          "to_cradle_mm": 1.98
+        },
+        {
+          "x": -15.77,
+          "y": -78.81,
+          "z": 207.01,
+          "to_cradle_mm": 1.98
+        },
+        {
+          "x": 18.77,
+          "y": -78.81,
+          "z": 207.01,
+          "to_cradle_mm": 1.98
+        }
+      ]
+    }
+  },
+  "printing": {
+    "tub": {
+      "quantity": 1,
+      "print_up": "plus_z",
+      "size_mm": [
+        260.0,
+        190.0,
+        192.5
+      ],
+      "solid_volume_cm3": 3336.29,
+      "triangles": 11608,
+      "watertight": true,
+      "components": 1,
+      "sha256": "ec3a5c232a89642050192d65f1a5fe2f948c319dacf152d0b0d1f25f84d6fd3d"
+    },
+    "core": {
+      "quantity": 1,
+      "print_up": "plus_z",
+      "size_mm": [
+        243.4,
+        163.47,
+        76.72
+      ],
+      "solid_volume_cm3": 349.09,
+      "triangles": 2280,
+      "watertight": true,
+      "components": 1,
+      "sha256": "c61ba5f3a186d81713c3eff1633fd159b46d4c939eda84e73625398fe18b6bc8"
+    },
+    "deck": {
+      "quantity": 1,
+      "print_up": "plus_z",
+      "size_mm": [
+        243.4,
+        163.74,
+        12.53
+      ],
+      "solid_volume_cm3": 307.56,
+      "triangles": 6524,
+      "watertight": true,
+      "components": 1,
+      "sha256": "7b7ac8d51e832a7599013f23f97118f2948afebce56b925963dad0381ac0ff85"
+    },
+    "lid": {
+      "quantity": 1,
+      "print_up": "plus_z",
+      "size_mm": [
+        260.0,
+        190.0,
+        86.04
+      ],
+      "solid_volume_cm3": 405.23,
+      "triangles": 17124,
+      "watertight": true,
+      "components": 1,
+      "sha256": "f37fa81cf687af070f4a3b0433074ea243a7e5939a668357da61713dd9b6d723"
+    },
+    "spacer": {
+      "quantity": 4,
+      "print_up": "plus_x",
+      "size_mm": [
+        14.28,
+        14.95,
+        2.9
+      ],
+      "solid_volume_cm3": 0.57,
+      "triangles": 20,
+      "watertight": true,
+      "components": 1,
+      "sha256": "26ae3cdbe3456b4ae562efeea867e9e5b765ab058709b6f2439281707246228b"
+    }
+  },
+  "assembly_meshes": {
+    "tub": "998677e6d4487122f6c11ad0d339d54f2d73cf064548f28257616bc5ec360d00",
+    "core": "e3a024db78e7817efb8ff2a7f25045435a06e49fa7b9c9fef46b16d05008bd81",
+    "deck": "27da47e0782d6254109735aca0d40b2085a19ffe83976dcb27677fd05a46ad6d",
+    "lid": "1dc02cab0041d0b2c3899292d7e6b8952cd9dce84767eca22d0e1cb705019fe3",
+    "spacers": "411748cd78d0ad1b9b4cfb6c82f1e75402b49e9d356441f0c39ffeb78fbd813f",
+    "iphone_17": "51ead5d62356361ec84a28f217ab7bbd6bc6a7542281f21400c5c765d301529c",
+    "iphone_16_pro": "efb9736215b6b051a3e45cd4f48fab41e10bdf47ffbb6bfed9e617805251924e"
+  },
+  "outer_size_mm": [
+    260.0,
+    190.0,
+    276.0
+  ]
+}
