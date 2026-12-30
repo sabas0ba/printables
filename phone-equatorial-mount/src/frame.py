@@ -20,9 +20,9 @@ ARM_NUT, CRADLE_NUT = 10.5, 8.6        # z of the nuts' seats in the driven part
 HEAD = (6.2, 3.2)
 
 # Wires of the second motor: they run through the shaft, a groove and eyes.
-WIRES = 7.5                    # largest diameter of the bundle with its sleeve
+WIRES = 8.0                    # largest diameter of the bundle with its sleeve
 SHAFT_BORE = 11.0
-GROOVE = (8.4, 9.4, 1.2)       # width, depth, thickness of the bars over it
+GROOVE = (9.2, 9.8, 1.2)       # width, depth, thickness of the bars over it
 EYE = (11.0, 15.0, 9.0, 9.0)   # reach, width, opening, straight height
 
 # Latitude hinge on the polar head.

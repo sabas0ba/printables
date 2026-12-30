@@ -284,12 +284,12 @@
         63.0,
         13.4
       ],
-      "volume_cm3": 64.3,
+      "volume_cm3": 64.1,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 0.6
+        "unsupported_mm3": 0.9
       },
-      "sha256": "7a2d15cdcd99e6d67baaf061060b6fff6cc5c1e08449fab6968ac7d075d29892"
+      "sha256": "3ee6d06e0bdaa9ec0b3867387fc523c012c9a2eb473b9a8ca6dda25cef5df917"
     },
     "cradle": {
       "quantity": 1,

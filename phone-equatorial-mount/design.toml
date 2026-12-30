@@ -141,7 +141,7 @@ sources = [
   "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
   "Official datasheet: dimension drawing, flange, accessories",
 ]
-estimates = ["Size of the HT3.96 plug; wire bundle with its sleeve up to 7.5 mm"]
+estimates = ["Size of the HT3.96 plug; wire bundle with its sleeve up to 8 mm"]
 
 [[fits]]
 part = "M5Stack CoreS3 with Base DIN"
