@@ -218,10 +218,12 @@ def lean_to_ground(result, flip, down_deg, step=2.0):
     """下向きのチルト角ごとに、可動部 (腕・センサ・ケーブル) が床に触れる車体の前傾 (後側は後傾) の角度。
     倒立の揺れや加減速で車体がこの角度まで傾くと腕が床に触れるため、下向きの指令の上限を決める表になる。"""
     points = np.concatenate([surface_points(mesh(s), 0.8) for s in moving_solids(result, flip).values()])
+    fixed = np.concatenate([surface_points(mesh(s), 0.8) for k, s in fixed_solids(result, 1).items()
+                            if not k.startswith("robot_")])
     table = {}
     for d in np.arange(0.0, down_deg + 1e-9, step):
         table[f"{-d:g}" if d else "0"] = first_contact_tilt(tilt_points(points, -d), 1)
-    return table
+    return {"fixed_parts": first_contact_tilt(fixed, 1), "moving_parts_by_down_tilt": table}
 
 
 def servo_wheel_report(result, pos):
