@@ -214,6 +214,16 @@ def floor_contact(result, flip):
     return contact
 
 
+def lean_to_ground(result, flip, down_deg, step=2.0):
+    """下向きのチルト角ごとに、可動部 (腕・センサ・ケーブル) が床に触れる車体の前傾 (後側は後傾) の角度。
+    倒立の揺れや加減速で車体がこの角度まで傾くと腕が床に触れるため、下向きの指令の上限を決める表になる。"""
+    points = np.concatenate([surface_points(mesh(s), 0.8) for s in moving_solids(result, flip).values()])
+    table = {}
+    for d in np.arange(0.0, down_deg + 1e-9, step):
+        table[f"{-d:g}" if d else "0"] = first_contact_tilt(tilt_points(points, -d), 1)
+    return table
+
+
 def servo_wheel_report(result, pos):
     """サーボホイール (チルト軸と同軸の円板) と、サーボ本体以外の固定側の最小距離。"""
     wheel = solid(model.servo_wheel_shape())
@@ -389,6 +399,8 @@ def main():
     assert sweeps[worst]["min_clearance_mm"] >= P.TILT_CLEARANCE, sweeps[worst]
     contact = {"front": floor_contact(results["front_pos+1"], False),
                "rear": floor_contact(results["rear_pos+1"], True)}
+    lean = {"front": lean_to_ground(results["front_pos+1"], False, contact["front"]["down_deg"] or 0),
+            "rear": lean_to_ground(results["rear_pos+1"], True, contact["rear"]["down_deg"] or 0)}
     wheel = {f"servo_pos{pos:+d}": servo_wheel_report(results[f"front_pos{pos:+d}"], pos)
              for pos in P.SERVO_POSITIONS}
     cable = {f"servo_pos{pos:+d}": servo_cable_report(pos) for pos in P.SERVO_POSITIONS}
@@ -414,6 +426,7 @@ def main():
                        "min_clearance_mm": sweeps[worst]["min_clearance_mm"], "worst_variant": worst,
                        "variants": sweeps},
         "floor_contact_tilt_deg": contact,
+        "lean_to_ground_deg_by_down_tilt": lean,
         "servo_wheel": wheel,
         "servo_cable_route": cable,
         "tilts": tilts,

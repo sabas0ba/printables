@@ -155,8 +155,8 @@ assert HD_EAR_LOW <= SV_CABLE_Y[0], "holder ear lower part reaches the servo cab
 assert CLAMP_HOLE_H - PIN_D / 2 - 1 >= SV_CABLE_H + SV_CABLE_T / 2, "holder ear upper part reaches the servo cable"
 
 # ---- 首振りの検査 ----
-# サーボの可動域 (公式仕様 0〜180°、中央から ±90°) に、25 歯のスプラインで中央に合わせるときの
-# ずれ (1 歯 14.4° の半分の 7.2°) と余裕を足した範囲を、可動部が干渉なく、隙間 TILT_CLEARANCE 以上で
+# サーボの可動域 (公式仕様 0〜180°、中央から ±90°) に、20 歯のスプライン (公式ドキュメント) で中央に
+# 合わせるときのずれ (1 歯 18° の半分の 9°) と余裕 1° を足した範囲を、可動部が干渉なく、隙間 TILT_CLEARANCE 以上で
 # 回れることを確かめる。床は含めず、床に当たる角度は別に求める。
 TILT_RANGE = (-100.0, 100.0)
 TILT_CLEARANCE = 1.0       # mm

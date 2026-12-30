@@ -196,18 +196,35 @@ def fall_energy_nmm(pitch_deg):
     return m * G * (CM_HEIGHT_MAX_MM - P.WHEEL_R) * (1 - math.cos(math.radians(pitch_deg)))
 
 
+SENSOR_MASS_G = 1.7           # 公式ドキュメント
+ACCEL_G = 3.0                 # 倒立の揺れと走行の加減速を含めて見る加速度 (重力込み)
+SG90_STALL_NM = 1.6 * G / 100  # 仕様表のトルク 1.6 kg·cm (4.8 V)
+
+
+def gravity_case():
+    """腕の自重とセンサの重さに 3 g を下向きに掛ける (チルト 0、腕が水平で軸まわりの腕の長さが最大)。"""
+    a = (0.0, 0.0, -ACCEL_G * G)
+    sensor = Force(sensor_seat_region(), (0.0, 0.0, -SENSOR_MASS_G / 1000 * ACCEL_G * G))
+    return StructuralCase("arm_3g", "sensor_arm", ring_supports(), forces=(sensor,), safety_factor=SAFETY,
+                          acceleration_m_per_s2=a, voxel_mm=VOXEL, max_deflection_mm=0.5)
+
+
+def servo_torque_nm(arm_mass_g, arm_cm_y):
+    """3 g で腕とセンサがチルト軸に掛けるトルク。センサは座面の中心にあるとする。"""
+    sensor_y = P.AXIS_Y + P.SENSOR_BACK + P.S_LEN / 2
+    moment = arm_mass_g * (arm_cm_y - P.AXIS_Y) + SENSOR_MASS_G * (sensor_y - P.AXIS_Y)
+    return moment / 1000 * ACCEL_G * G / 1000
+
+
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     arm = parts()["sensor_arm"]
-    mode = sys.argv[1] if len(sys.argv) > 1 else "both"
-    unit = StructuralCase("arm_unit_tip", "sensor_arm", arm_supports(mode),
-                          forces=(Force(arm_tip_region(), (0.0, 0.0, 1.0)),), voxel_mm=VOXEL,
-                          max_deflection_mm=100.0)
-    rows, result = run(arm, (unit,), "unit")
-    print(json.dumps(rows, ensure_ascii=False, indent=1))
-    for c in result.report["checks"]:
-        if c["rule"] == "strength":
-            print({k: v for k, v in c.items()})
+    rows, result = run(arm, (gravity_case(),), "arm_3g")
+    checks = [{k: c[k] for k in ("target", "status", "message")} for c in result.report["checks"]
+              if c["rule"] == "strength"]
+    for c in checks:
+        print(c["target"], c["status"], c["message"][:400])
+    print(json.dumps({k: v for k, v in result.report.items() if k in ("mass", "mass_properties")}, ensure_ascii=False)[:600])
 
 
 if __name__ == "__main__":
