@@ -1,0 +1,49 @@
+title = "Phone amp horn speaker"
+summary = "Passive guitar-amp-shaped speaker: the phone stands in the cradle on the top, screen to the front at 65 degrees, and a folded exponential horn (throat 84 x 7 mm, 409 mm path, 238 x 98 mm mouth, lower limit about 290 Hz in a one-dimensional model) carries the bottom-edge speaker to the front grille; bar phones up to 80 x 170 mm and 7-12 mm thick, with printed spacers for narrower ones; four parts and four spacers within the Bambu Lab A2L bed, 16 M3 screws all driven from the top, support-free"
+prototype = true
+added = 2026-12-27
+lang = "ja"
+source = "typedsolid"
+cover = "output/preview.png"
+
+[[fits]]
+part = "Smartphone standing in the cradle (bar type, up to 80 x 170 mm, 7-12 mm thick including a case)"
+sources = [
+    "Apple, Accessory Design Guidelines, dimensional drawings of iPhone 17, iPhone 17 Pro Max, iPhone 16 Pro, iPhone 16 and iPhone 16e: outline, corner and edge profiles, camera plateau, lenses and camera glass height, bottom-edge openings, USB-C connector position and the recommended connector keepout (12.45 x 6.60 mm, R3.25, 14.0 mm out)",
+    "Apple, tech specs of iPhone 17 (177 g), iPhone 17 Pro Max (233 g), iPhone 16 Pro (199 g), iPhone 16 (170 g) and iPhone 16e (167 g)",
+    "Bambu Lab, PLA Basic technical data sheet: density 1.24 g/cm3, tensile strength 35 MPa across the layers",
+    "Target envelope set for this design: width up to 80 mm, length up to 170 mm, thickness 7-12 mm including a case",
+]
+estimates = [
+    "The rounded edges and plan corners of each phone are circular arcs that enclose every point of the drawn profiles (edge 0.82-1.60 mm, corner 11.07-12.97 mm); the profile between the points is replaced by the arc, and the model sits slightly higher in the cradle than the phone",
+    "Read off the drawings to scale: the unlabelled second bottom opening of iPhone 17, 16 Pro and 16, the lower edge of the iPhone 17 Pro Max camera plateau and one point of the iPhone 16e corner profile; the openings between the dimensioned ends of each row are taken as evenly spaced",
+    "Phones other than the five drawn models, and phones in cases, are checked as envelope boxes (80 x 170 x 7/12, 75 x 160 x 9.5, 70 x 146 x 7/12 mm) of 0.30 kg with the USB-C connector at the centre and no camera",
+    "The design push of 2.59 N at the top of the phone is the largest mean fingertip force of sliding gestures in Asakawa et al. 2017 (PubMed 28314216) plus three standard deviations",
+    "Part masses take two perimeters (0.84 mm) and 15 % infill; the backrest strength takes the perimeter walls only (0.76 mm across the 65 degree faces) against 35 MPa / 2, a value measured on annealed specimens at 100 % infill",
+    "No friction is taken in the tipping and lift-out forces",
+]
+
+[[parts]]
+file = "output/tub.stl"
+quantity = 1
+description = "Tub: outer box with the front grille, the lower horn layer with three fins, and the rear and bottom bends; locating pins and screw bosses on the rim"
+
+[[parts]]
+file = "output/core.stl"
+quantity = 1
+description = "Core: hollow box between the two horn layers; its rear face is the front wall of the vertical channel"
+
+[[parts]]
+file = "output/deck.stl"
+quantity = 1
+description = "Deck: floor and side walls of the upper horn layer with three fins"
+
+[[parts]]
+file = "output/lid.stl"
+quantity = 1
+description = "Lid: top plate with the cradle (backrest, V seat, throat slot) and six knobs"
+
+[[parts]]
+file = "output/spacer.stl"
+quantity = 4
+description = "Spacer set beside a narrower phone in the cradle (as many as the phone width calls for), printed on its side"

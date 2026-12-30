@@ -1,16 +1,10 @@
-"""Render the STL files into views, sections, a usage image and acoustic plots.
+"""Render the saved STLs into views, sections, a usage image and acoustic plots.
 
-The STL files are stored in their assembled position except the tonearm,
-which is stored lying on its side for printing; the assembled tonearm is
-rebuilt here from generate.py. usage.png adds a plain box with the largest
-supported phone size as a stand-in for the phone; it shows the placement,
-not a product shape. acoustics.png plots the design area law against the
-areas measured on the solids (verification.json) and the throat resistance
-of the one-dimensional model in acoustics.py.
+Reads output/*.stl (as printed), output/assembly/*.stl (assembled, with the phones built from Apple's
+dimensional drawings in their checked pose) and output/validation.json. Writes the images to output/.
 """
 
 import json
-from pathlib import Path
 import struct
 
 import matplotlib
@@ -19,30 +13,26 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
+from common import ASSEMBLY, OUT, PARTS  # noqa: E402
 import acoustics  # noqa: E402
-import generate  # noqa: E402
-import layout as L  # noqa: E402
+import params as L  # noqa: E402
 
 
-DIRECTORY = Path(__file__).resolve().parent
 LIGHT = np.array([-0.30, 0.55, 0.78])
 LIGHT /= np.linalg.norm(LIGHT)
 BACKGROUND = "#e9eef0"
 INK = "#25333c"
 PART_COLORS = {
-    "base": (196, 204, 210),
-    "divider": (232, 186, 112),
-    "deck": (214, 222, 226),
-    "hood": (120, 132, 142),
-    "platter": (58, 62, 68),
-    "tonearm-base": (150, 160, 168),
-    "tonearm-arm": (236, 238, 240),
+    "tub": (58, 62, 66),
+    "core": (232, 186, 112),
+    "deck": (196, 204, 210),
+    "lid": (150, 92, 52),
+    "spacers": (208, 112, 58),
+    "spacer": (208, 112, 58),
 }
 PHONE_COLOR = (44, 47, 52)
-SCREEN_COLOR = (24, 26, 30)
-PHONE = (L.PHONE_MAX_WIDTH, L.PHONE_MAX_LENGTH, L.PHONE_MAX_THICKNESS)
-EXPLODE = {"base": 0.0, "divider": 40.0, "deck": 80.0, "hood": 120.0, "platter": 120.0,
-           "tonearm-base": 120.0, "tonearm-arm": 120.0}
+PHONE = "iphone_17"
+EXPLODE = {"tub": 0.0, "core": 70.0, "deck": 130.0, "lid": 190.0, "spacers": 250.0}
 
 
 def read_binary_stl(path):
@@ -60,16 +50,6 @@ def read_binary_stl(path):
     return records["vertices"].astype(np.float64), records["normal"].astype(np.float64)
 
 
-def assembled_arm():
-    """The tonearm in its assembled position, tessellated from generate.py."""
-    vertices, triangles = generate.make_tonearm_arm().tessellate(0.05, 0.2)
-    points = np.array([(v.x, v.y, v.z) for v in vertices])
-    tris = points[np.array(triangles)]
-    normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
-    normals /= np.linalg.norm(normals, axis=1, keepdims=True)
-    return tris, normals
-
-
 def font(size):
     return ImageFont.load_default(size=size)
 
@@ -81,29 +61,6 @@ def with_color(vertices, normals, color):
 def shifted(part, dz):
     vertices, normals, color = part
     return (vertices + np.array([0.0, 0.0, dz]), normals, color)
-
-
-def box_part(x0, x1, y0, y1, z0, z1, color):
-    corners = np.array([[x, y, z] for z in (z0, z1) for y in (y0, y1) for x in (x0, x1)])
-    faces = [(0, 2, 3, 1, (0, 0, -1)), (4, 5, 7, 6, (0, 0, 1)), (0, 1, 5, 4, (0, -1, 0)),
-             (2, 6, 7, 3, (0, 1, 0)), (0, 4, 6, 2, (-1, 0, 0)), (1, 3, 7, 5, (1, 0, 0))]
-    triangles, normals = [], []
-    for a, b, c, d, normal in faces:
-        triangles += [[corners[a], corners[b], corners[c]], [corners[a], corners[c], corners[d]]]
-        normals += [normal, normal]
-    return with_color(np.array(triangles), np.array(normals, dtype=np.float64), color)
-
-
-def phone_stand_in():
-    """Box of the largest supported phone, bottom edge against the hood ceiling."""
-    width, length, thickness = PHONE
-    x0, x1 = L.PHONE_X - width / 2, L.PHONE_X + width / 2
-    y0 = L.phone_edge_y(thickness)
-    z0 = L.PHONE_REST_Z
-    body = box_part(x0, x1, y0, y0 + length, z0, z0 + thickness - 0.5, PHONE_COLOR)
-    screen = box_part(x0 + 2, x1 - 2, y0 + 2, y0 + length - 2, z0 + thickness - 0.5,
-                      z0 + thickness, SCREEN_COLOR)
-    return [body, screen]
 
 
 def draw_scene(image, parts, region, u, v, depth, label, padding=60):
@@ -204,29 +161,30 @@ def darker(color):
     return tuple(int(c * 0.62) for c in color)
 
 
-def render_sections(parts, phone):
-    """Long section through the throat and a plan section of the upper layer."""
-    meshes = {name: part[0] for name, part in parts.items()}
-    long_layers = [(section_segments(mesh, 0, L.PHONE_X), darker(PART_COLORS[name]))
-                   for name, mesh in meshes.items()]
-    long_layers += [(section_segments(part[0], 0, L.PHONE_X), (70, 76, 84)) for part in phone]
-    upper_z = (L.DIVIDER_TOP_Z + L.DECK_BOTTOM_Z) / 2
-    upper_layers = [(section_segments(meshes["divider"], 2, upper_z),
-                     darker(PART_COLORS["divider"]))]
-    cross_layers = [(section_segments(meshes[name], 1, 0.0), darker(PART_COLORS[name]))
-                    for name in ("base", "divider", "deck", "platter")]
-    cross_layers += [(section_segments(part[0], 1, 0.0), (70, 76, 84)) for part in phone]
+def section_color(name):
+    return darker(PART_COLORS[name]) if name in PART_COLORS else (70, 76, 84)
 
-    canvas = Image.new("RGB", (1600, 1500), BACKGROUND)
-    draw_section(canvas, long_layers, (24, 24, 1552, 520),
-                 f"LONG SECTION  ·  x = {L.PHONE_X:.0f} mm, FRONT LEFT  ·  "
-                 "THROAT, UPPER LAYER, REAR TURN, LOWER LAYER, GRILLE")
-    draw_section(canvas, upper_layers, (24, 568, 1552, 440),
-                 f"UPPER LAYER  ·  z = {upper_z:.1f} mm, TOP VIEW, FRONT DOWN")
-    draw_section(canvas, cross_layers, (24, 1032, 1552, 444),
-                 "CROSS SECTION  ·  y = 0 mm, SEEN FROM THE FRONT  ·  "
-                 "UPPER CHANNEL, LOWER LAYER WITH FINS")
-    canvas.save(DIRECTORY / "sections.png", optimize=True)
+
+def render_sections(parts, phone):
+    """Side section through the cradle and the folds, plan sections of the upper and lower layers."""
+    meshes = {name: part[0] for name, part in parts.items()}
+    side = [(section_segments(mesh, 0, L.PHONE_X - 20.0), section_color(name)) for name, mesh in meshes.items()]
+    side += [(section_segments(part[0], 0, L.PHONE_X - 20.0), (70, 76, 84)) for part in phone]
+    upper_z = L.LID_Z - L.UPPER_HEIGHT / 2
+    upper = [(section_segments(meshes["deck"], 2, upper_z), section_color("deck")),
+             (section_segments(meshes["tub"], 2, upper_z), section_color("tub"))]
+    lower_z = (L.FLOOR_MIN + L.LOWER_FLOOR_REAR_Z) / 2
+    lower = [(section_segments(meshes["tub"], 2, lower_z), section_color("tub"))]
+
+    canvas = Image.new("RGB", (1600, 1700), BACKGROUND)
+    draw_section(canvas, side, (24, 24, 1552, 760),
+                 f"SIDE SECTION  ·  x = {L.PHONE_X - 20.0:.0f} mm, FRONT LEFT  ·  "
+                 "V AND SLOT, UPPER LAYER, BACK SLAB, LOWER LAYER, GRILLE", flip_u=True)
+    draw_section(canvas, upper, (24, 808, 764, 868),
+                 f"UPPER LAYER  ·  z = {upper_z:.1f} mm, TOP VIEW")
+    draw_section(canvas, lower, (812, 808, 764, 868),
+                 f"LOWER LAYER  ·  z = {lower_z:.1f} mm, TOP VIEW")
+    canvas.save(OUT / "sections.png", optimize=True)
 
 
 def camera(viewer):
@@ -244,18 +202,18 @@ def render_parts(stored):
     canvas = Image.new("RGB", (1600, 1040), BACKGROUND)
     view = camera((0.40, -0.60, 0.70))
     cells = [(24, 24, 760, 500), (816, 24, 760, 500),
-             (24, 548, 760, 468), (816, 548, 370, 228), (1206, 548, 370, 228),
-             (816, 788, 370, 228), (1206, 788, 370, 228)]
+             (24, 548, 760, 468), (816, 548, 500, 468), (1336, 548, 240, 468)]
     for name, cell in zip(names, cells):
         vertices = stored[name][0]
         size = vertices.reshape(-1, 3).max(axis=0) - vertices.reshape(-1, 3).min(axis=0)
-        label = f"{name.upper()}  ·  {size[0]:.0f} x {size[1]:.0f} x {size[2]:.0f}"
+        count = f" x {PARTS[name]}" if PARTS[name] > 1 else ""
+        label = f"{name.upper()}{count}  ·  {size[0]:.1f} x {size[1]:.1f} x {size[2]:.1f}"
         draw_scene(canvas, [stored[name]], cell, *view, label, padding=40)
-    canvas.save(DIRECTORY / "parts.png", optimize=True)
+    canvas.save(OUT / "parts.png", optimize=True)
 
 
 def render_acoustics():
-    report = json.loads((DIRECTORY / "verification.json").read_text())
+    report = json.loads((OUT / "validation.json").read_text())
     frequencies = acoustics.FREQUENCIES
     horn = acoustics.throat_impedance()
     bare = acoustics.bare_throat_impedance()
@@ -266,11 +224,13 @@ def render_acoustics():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11})
     figure, (left, right) = plt.subplots(1, 2, figsize=(14, 5.2), dpi=110)
     left.plot(s, L.area(s), color="#3a6f8f", label="design S0 exp(m s)")
-    rows = report["measured_areas"]
-    left.plot([r["s"] for r in rows], [r["measured_mm2"] for r in rows], "o",
-              color="#d0703a", label="measured on the solids")
-    left.axvline(L.UPPER_LENGTH, color="#888888", linewidth=0.8)
-    left.axvline(L.UPPER_LENGTH + L.BEND_LENGTH, color="#888888", linewidth=0.8)
+    rows = report["horn"]["measured_areas"]
+    for layer, marker in (("upper", "o"), ("slab", "s"), ("lower", "^")):
+        picked = [r for r in rows if r["layer"] == layer]
+        left.plot([r["s"] for r in picked], [r["measured_mm2"] for r in picked], marker,
+                  color="#d0703a", label=f"measured on the solids, {layer}")
+    for mark in (L.UPPER_LENGTH, L.SLAB_START, L.SLAB_START + L.SLAB_LENGTH, L.LOWER_START):
+        left.axvline(mark, color="#888888", linewidth=0.8)
     left.set_yscale("log")
     left.set_xlabel("path length from the throat s [mm]")
     left.set_ylabel("cross-section area [mm²]")
@@ -284,54 +244,53 @@ def render_acoustics():
     right.semilogx(frequencies, bare.real, color="#d0703a", label="Re Z, throat without horn")
     summary = report["acoustics"]
     right.axvline(summary["mouth_frequency_hz"], color="#888888", linewidth=0.8)
+    right.axvline(summary["lower_limit_hz"], color="#3a6f8f", linewidth=0.8, linestyle=":")
     right.axvspan(*summary["band_hz"], color="#3a6f8f", alpha=0.06)
     right.set_xlim(frequencies[0], frequencies[-1])
     right.set_ylim(-1.5, 3.0)
     right.set_xlabel("frequency [Hz]")
     right.set_ylabel("throat impedance / (ρc / S0)")
-    right.set_title(f"1D model, desk image: mouth limit {summary['mouth_frequency_hz']:.0f} Hz, "
+    right.set_title(f"1D model, desk image: lower limit {summary['lower_limit_hz']:.0f} Hz, "
                     f"flare cutoff {summary['flare_cutoff_hz']:.0f} Hz")
     right.legend(loc="upper right")
     right.grid(True, which="both", alpha=0.3)
     figure.tight_layout()
-    figure.savefig(DIRECTORY / "acoustics.png", metadata={"Software": None})
+    figure.savefig(OUT / "acoustics.png", metadata={"Software": None})
     plt.close(figure)
 
 
 def main():
-    stored = {}
-    for name in PART_COLORS:
-        vertices, normals = read_binary_stl(DIRECTORY / f"{name}.stl")
-        stored[name] = with_color(vertices, normals, PART_COLORS[name])
-    assembled = dict(stored)
-    assembled["tonearm-arm"] = with_color(*assembled_arm(), PART_COLORS["tonearm-arm"])
+    stored = {name: with_color(*read_binary_stl(OUT / f"{name}.stl"), PART_COLORS[name]) for name in PARTS}
+    assembled = {name: with_color(*read_binary_stl(ASSEMBLY / f"{name}.stl"), PART_COLORS[name])
+                 for name in EXPLODE}
     parts = list(assembled.values())
-    phone = phone_stand_in()
+    phone = [with_color(*read_binary_stl(ASSEMBLY / f"{PHONE}.stl"), PHONE_COLOR)]
     flat = np.concatenate([p[0] for p in parts]).reshape(-1, 3)
     size = flat.max(axis=0) - flat.min(axis=0)
 
     oblique = camera((0.42, -0.62, 0.66))
     preview = Image.new("RGB", (1600, 950), BACKGROUND)
-    draw_scene(preview, parts, (25, 25, 1550, 900), *oblique,
-               f"PHONE TURNTABLE HORN SPEAKER  ·  {size[0]:.0f} x {size[1]:.0f} x "
+    draw_scene(preview, parts + phone, (25, 25, 1550, 900), *oblique,
+               f"PHONE AMP HORN SPEAKER  ·  {size[0]:.0f} x {size[1]:.0f} x "
                f"{size[2]:.0f} mm", padding=90)
-    preview.save(DIRECTORY / "preview.png", optimize=True)
+    preview.save(OUT / "preview.png", optimize=True)
 
     usage = Image.new("RGB", (1600, 1100), BACKGROUND)
     scene = parts + phone
-    draw_scene(usage, scene, (24, 24, 1552, 640), *oblique,
-               "IN USE  ·  PHONE FACE UP, BOTTOM EDGE INTO THE HOOD")
-    draw_scene(usage, scene, (24, 688, 764, 388), (1, 0, 0), (0, 1, 0), (0, 0, 1),
-               "IN USE  ·  TOP")
-    draw_scene(usage, scene, (812, 688, 764, 388), (1, 0, 0), (0, 0, 1), (0, -1, 0),
-               "IN USE  ·  FRONT, GRILLE")
-    usage.save(DIRECTORY / "usage.png", optimize=True)
+    spacers = L.spacer_count(L.REAL_PHONES[PHONE]["size"][0])
+    draw_scene(usage, scene, (24, 24, 1552, 640), *camera((0.30, -0.80, 0.30)),
+               f"IN USE  ·  IPHONE 17 STANDING IN THE CRADLE, SCREEN TO THE FRONT, {spacers} SPACERS")
+    draw_scene(usage, scene, (24, 688, 764, 388), (1, 0, 0), (0, 0, 1), (0, -1, 0),
+               "IN USE  ·  FRONT")
+    draw_scene(usage, scene, (812, 688, 764, 388), (0, -1, 0), (0, 0, 1), (-1, 0, 0),
+               "IN USE  ·  SIDE")
+    usage.save(OUT / "usage.png", optimize=True)
 
     exploded = [shifted(assembled[name], EXPLODE[name]) for name in assembled]
     views = Image.new("RGB", (1600, 1000), BACKGROUND)
     draw_scene(views, exploded, (24, 24, 1552, 952), *camera((0.40, -0.65, 0.45)),
-               "ASSEMBLY  ·  BASE, DIVIDER, DECK, HOOD, PLATTER, TONEARM", padding=70)
-    views.save(DIRECTORY / "views.png", optimize=True)
+               "ASSEMBLY  ·  TUB, CORE, DECK, LID, SPACERS", padding=70)
+    views.save(OUT / "views.png", optimize=True)
 
     render_sections(assembled, phone)
     render_parts(stored)

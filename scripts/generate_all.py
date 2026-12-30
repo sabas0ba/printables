@@ -32,10 +32,6 @@ MODELS = {
     "so101-desk-clamp": ("rib.stl", "saddle.stl", "nut-bridge.stl", "screw.stl",
                          "pad.stl", "pin.stl", "views.png", "sections.png",
                          "preview.png", "usage.png"),
-    "phone-turntable-speaker": ("base.stl", "divider.stl", "deck.stl", "hood.stl",
-                                "platter.stl", "tonearm-base.stl", "tonearm-arm.stl",
-                                "verification.json", "preview.png", "usage.png",
-                                "views.png", "sections.png", "parts.png", "acoustics.png"),
 }
 
 
@@ -61,8 +57,8 @@ def main():
         for name in ("generate.py", "render.py"):
             subprocess.run([sys.executable, str(ROOT / model / name)], cwd=ROOT, check=True)
 
-    subprocess.run([sys.executable, str(ROOT / "slipper-stand/scripts/check.py")],
-                   cwd=ROOT, check=True)
+    for check in ("slipper-stand/scripts/check.py", "phone-amp-speaker/scripts/check.py"):
+        subprocess.run([sys.executable, str(ROOT / check)], cwd=ROOT, check=True)
     current = outputs()
     if args.check and set(current) != set(previous):
         changed = sorted(str(p.relative_to(ROOT)) for p in set(current) ^ set(previous))

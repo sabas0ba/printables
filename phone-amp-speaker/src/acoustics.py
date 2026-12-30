@@ -1,6 +1,6 @@
 """One-dimensional (Webster) model of the horn, from the throat to the mouth.
 
-The horn is cut into short cylindrical steps along the path of layout.py and
+The horn is cut into short cylindrical steps along the path of params.py and
 the plane-wave transfer matrices of the steps are chained. The mouth is
 loaded with the radiation impedance of a circular piston in an infinite
 baffle; the desk under the mouth is taken as a mirror, so the piston has
@@ -16,7 +16,7 @@ import math
 
 import numpy as np
 
-import layout as L
+import params as L
 
 
 STEP = 1.0                      # mm, length of one cylindrical step
@@ -52,19 +52,20 @@ def piston_impedance(frequency, area_m2):
 def path_steps():
     """(length, area) of each step from the chamber floor to the mouth, mm and mm^2."""
     steps = []
-    # Throat duct: down through the hood floor and the deck, then into the upper
-    # layer under the slot: constant area S0.
-    duct = L.SLOT_LENGTH + L.UPPER_HEIGHT / 2 + L.THROAT_DEPTH / 2
+    # Throat duct: from the middle of the slot opening in the V down through
+    # the cradle and the lid into the upper layer under the slot: area S0.
+    top = (L.SLOT_TOP_Z + L.ceiling_z(L.SLOT_FRONT_Y)) / 2
+    duct = top - (L.LID_Z - L.UPPER_HEIGHT / 2) + L.THROAT_DEPTH / 2
     for _ in range(int(round(duct / STEP))):
         steps.append((STEP, L.THROAT_AREA))
     count = int(math.ceil(L.HORN_LENGTH / STEP))
     for i in range(count):
         s = (i + 0.5) * L.HORN_LENGTH / count
         steps.append((L.HORN_LENGTH / count, float(L.area(s))))
-    # Grille bars in the front wall.
-    open_fraction = 1 - L.GRILLE_BAR / L.GRILLE_PITCH
+    # Slots of the grille in front of the mouth.
+    grille = L.grille_open_area(L.FLOOR_MIN, L.CORE_Z)
     for _ in range(int(round(L.WALL / STEP))):
-        steps.append((STEP, L.MOUTH_AREA * open_fraction))
+        steps.append((STEP, grille))
     return steps
 
 
