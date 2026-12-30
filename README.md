@@ -86,7 +86,7 @@ After adding a design or changing a `design.toml`, run `scripts/build_site.py --
 
 The 3D viewer uses three.js r186. The files in `site/vendor/three/` are taken from the pinned upstream Git commit listed in `site/vendor/three.toml`, not from the npm registry. `scripts/vendor_three.py` fetches them again and requires the recorded SHA-256 hashes; `--check` verifies the committed files offline. To update three.js, change the tag and commit in the manifest, review the upstream diff, then run the script with `--record`.
 
-CI builds the site on every pull request and deploys it to GitHub Pages on pushes to `main`. The repository's Pages source must be set to "GitHub Actions".
+CI does not run on pull requests: run the container check above before opening one, or start the workflow by hand. On pushes to `main`, CI runs the same checks, builds the site and deploys it to GitHub Pages. A manual run checks and builds the site without deploying it. The repository's Pages source must be set to "GitHub Actions".
 
 Unless otherwise noted, this repository is licensed under
 [CC BY-SA 4.0](LICENSE.md).
