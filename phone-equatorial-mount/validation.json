@@ -1,303 +1,440 @@
 {
+  "typedsolid": {
+    "revision": "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8",
+    "passed": {
+      "polar-drive": {
+        "valid_solid": 8,
+        "single_solid": 8,
+        "part_interference": 28,
+        "access_clearance": 80,
+        "disassembly_path": 27,
+        "disassembly_separation": 6,
+        "fastener_fit": 30,
+        "fastener_release": 6,
+        "mechanism_motion": 1,
+        "keepout_clearance": 1
+      },
+      "dec-drive": {
+        "valid_solid": 8,
+        "single_solid": 8,
+        "part_interference": 28,
+        "access_clearance": 80,
+        "disassembly_path": 27,
+        "disassembly_separation": 6,
+        "fastener_fit": 30,
+        "fastener_release": 6,
+        "mechanism_motion": 1,
+        "keepout_clearance": 1
+      },
+      "arm": {
+        "valid_solid": 6,
+        "single_solid": 6,
+        "part_interference": 15,
+        "access_clearance": 68,
+        "disassembly_path": 9,
+        "disassembly_separation": 2,
+        "fastener_fit": 20,
+        "fastener_release": 4,
+        "mechanism_motion": 1,
+        "keepout_clearance": 1
+      },
+      "control": {
+        "valid_solid": 3,
+        "single_solid": 3,
+        "part_interference": 3,
+        "access_clearance": 19,
+        "disassembly_path": 3,
+        "disassembly_separation": 2,
+        "fastener_fit": 20,
+        "fastener_release": 4,
+        "mechanism_motion": 1,
+        "keepout_clearance": 3
+      }
+    }
+  },
   "parts": {
     "base": {
+      "quantity": 1,
       "size_mm": [
-        140.0,
+        144.0,
         204.0,
         161.0
       ],
-      "volume_cm3": 427.8,
-      "overhang_beyond_45deg_mm2": 1070
+      "volume_cm3": 315.0,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 24.9
+      },
+      "sha256": "3d676d26795d25627399320d40e5db7ac26657dfb4bbd69416dad3dd3aff333a"
     },
     "azimuth-plate": {
+      "quantity": 1,
       "size_mm": [
-        140.0,
+        144.0,
         208.0,
         27.0
       ],
-      "volume_cm3": 114.3,
-      "overhang_beyond_45deg_mm2": 50
+      "volume_cm3": 119.3,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 2.2
+      },
+      "sha256": "ef30dd3b0af8e1bf8a6afd9f69e312bb10116c796e0edb8867322a9f33b508c7"
     },
     "adjuster": {
+      "quantity": 3,
       "size_mm": [
-        21.8,
-        21.8,
-        10.0
+        19.8,
+        19.8,
+        47.0
       ],
-      "volume_cm3": 3.5,
-      "overhang_beyond_45deg_mm2": 0
+      "volume_cm3": 4.6,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 2.0
+      },
+      "sha256": "1198a28c9342f0664312092f127e083546844dd16d875ce97614f6bc2672a77c"
+    },
+    "core-stand": {
+      "quantity": 1,
+      "size_mm": [
+        54.0,
+        50.0,
+        63.5
+      ],
+      "volume_cm3": 40.4,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 3.8
+      },
+      "sha256": "52ae94a42ea2b8018917007a5b9be64f80f4c3df8177c90ba18590ecbbd9e237"
+    },
+    "core-holder": {
+      "quantity": 1,
+      "size_mm": [
+        60.8,
+        66.5,
+        34.4
+      ],
+      "volume_cm3": 40.8,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 2.6
+      },
+      "sha256": "d2caab744a2702374a77d8e8b4997bd932c47eda38ed031169a03a20ea727d9b"
     },
     "polar-head": {
+      "quantity": 1,
       "size_mm": [
-        107.2,
-        130.1,
-        80.2
+        91.0,
+        133.5,
+        44.0
       ],
-      "volume_cm3": 260.8,
-      "overhang_beyond_45deg_mm2": 450
-    },
-    "arm": {
-      "size_mm": [
-        131.5,
-        63.0,
-        13.4
-      ],
-      "volume_cm3": 64.2,
-      "overhang_beyond_45deg_mm2": 480
-    },
-    "hour-pointer": {
-      "size_mm": [
-        40.9,
-        14.8,
-        13.6
-      ],
-      "volume_cm3": 5.2,
-      "overhang_beyond_45deg_mm2": 10
+      "volume_cm3": 200.6,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 12.4
+      },
+      "sha256": "405c1a64fa6f1d1809ff153ecbb18a743ae210b197cef9fa40071ce65a0fecdc"
     },
     "dec-head": {
+      "quantity": 1,
       "size_mm": [
-        103.7,
-        106.1,
-        80.2
+        59.0,
+        92.5,
+        44.0
       ],
-      "volume_cm3": 196.3,
-      "overhang_beyond_45deg_mm2": 490
+      "volume_cm3": 145.0,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 15.6
+      },
+      "sha256": "550afc7287805e95fad9241ccc14ebc137b113fa13f23d2cb18add31e8376788"
+    },
+    "bearing-cap": {
+      "quantity": 2,
+      "size_mm": [
+        60.6,
+        34.4,
+        44.0
+      ],
+      "volume_cm3": 33.1,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 27.2
+      },
+      "sha256": "83cc4090f0d06c876095efba44c93cea6ebe37826864ff78262e701eb89afc79"
     },
     "spindle": {
+      "quantity": 2,
       "size_mm": [
         77.5,
         77.5,
         62.2
       ],
-      "volume_cm3": 68.1,
-      "overhang_beyond_45deg_mm2": 170
+      "volume_cm3": 62.0,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "cf9b936f3348e8b5ed7abeff85bdcd8514552a0eeca545e11c7ba232de86fd96"
     },
-    "worm-rollercan-lite": {
+    "carrier-rollercan-lite": {
+      "quantity": 1,
       "size_mm": [
-        38.0,
-        38.0,
-        63.0
+        100.7,
+        62.0,
+        54.0
       ],
-      "volume_cm3": 12.7,
-      "overhang_beyond_45deg_mm2": 1170
+      "volume_cm3": 41.7,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "ac300fb3ea2be2e49a5df18a8b515ccb78d49eab3f86762397a2c23f6ccd5b16"
     },
-    "worm-roller485": {
+    "carrier-roller485": {
+      "quantity": 1,
       "size_mm": [
-        38.0,
-        38.0,
-        63.0
+        110.7,
+        62.0,
+        54.0
       ],
-      "volume_cm3": 12.6,
-      "overhang_beyond_45deg_mm2": 1170
+      "volume_cm3": 44.5,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "f8a32f51cd6156b91c696befe7aaadd561d5171891cbb799a67ce137f6d975f7"
     },
     "motor-clamp": {
+      "quantity": 2,
       "size_mm": [
-        60.0,
-        60.0,
-        4.0
+        62.0,
+        47.6,
+        12.0
       ],
-      "volume_cm3": 8.9,
-      "overhang_beyond_45deg_mm2": 0
+      "volume_cm3": 6.9,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "14da0ea56bef72e37319b158275d80b9b581031ad5eb2f1ceea8434bad262b49"
+    },
+    "coupler-rollercan-lite": {
+      "quantity": 1,
+      "size_mm": [
+        38.0,
+        38.0,
+        9.5
+      ],
+      "volume_cm3": 5.9,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "d9668ada33988f316086dbd3c0aacd3447267244e1be01b867d867fb14e5712f"
+    },
+    "coupler-roller485": {
+      "quantity": 1,
+      "size_mm": [
+        37.9,
+        38.0,
+        9.5
+      ],
+      "volume_cm3": 5.8,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "dfd7cccca2d4c5d197cfc17ac24676b7de07d0c6c372774a77c9de9e39bb75f8"
+    },
+    "worm": {
+      "quantity": 2,
+      "size_mm": [
+        26.0,
+        26.0,
+        65.7
+      ],
+      "volume_cm3": 12.9,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 22.5
+      },
+      "sha256": "cd37609db0e023384a268b63167f6d32ea5d9c63cb5e0c2b6709f5ab95fa7d2a"
+    },
+    "bushing": {
+      "quantity": 2,
+      "size_mm": [
+        23.1,
+        20.0,
+        15.5
+      ],
+      "volume_cm3": 2.6,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "8c52308c6a46eb7daac51552fd9b4ed83800a02f31543c65373c0353e9785f3b"
+    },
+    "arm": {
+      "quantity": 1,
+      "size_mm": [
+        124.5,
+        63.0,
+        13.4
+      ],
+      "volume_cm3": 64.3,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.6
+      },
+      "sha256": "7a2d15cdcd99e6d67baaf061060b6fff6cc5c1e08449fab6968ac7d075d29892"
     },
     "cradle": {
+      "quantity": 1,
       "size_mm": [
         108.0,
-        192.8,
-        30.0
+        194.3,
+        29.0
       ],
-      "volume_cm3": 106.4,
-      "overhang_beyond_45deg_mm2": 1720
+      "volume_cm3": 115.3,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 17.7
+      },
+      "sha256": "1a6f4ddcbf16116edaa7203c7f48dead29605cbc142c9e216ac7d0bf99fce9ae"
     },
     "ledge": {
+      "quantity": 2,
       "size_mm": [
         36.6,
         44.0,
         27.0
       ],
       "volume_cm3": 16.0,
-      "overhang_beyond_45deg_mm2": 30
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.7
+      },
+      "sha256": "ae0a27a751b47b32502bdf32e610f2aa76e2fa28de53fee3f0971670c624e5c3"
     },
     "jaw-right": {
+      "quantity": 1,
       "size_mm": [
         28.0,
         37.7,
         19.0
       ],
       "volume_cm3": 10.3,
-      "overhang_beyond_45deg_mm2": 610
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 1.2
+      },
+      "sha256": "a0bf7d6c028bfe2ab507debbfe793c8df3303614e87d0d1444d9c63c767fade4"
     },
     "jaw-left": {
+      "quantity": 1,
       "size_mm": [
         28.0,
         37.7,
         19.0
       ],
       "volume_cm3": 10.3,
-      "overhang_beyond_45deg_mm2": 400
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.5
+      },
+      "sha256": "2be7c70ca1bdee44a1ecb2231c82316f9ea69c5315424ba4ff86027b1861e6a3"
     },
     "screw": {
+      "quantity": 1,
       "size_mm": [
         104.0,
         9.6,
         9.5
       ],
       "volume_cm3": 5.4,
-      "overhang_beyond_45deg_mm2": 110
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 4.0
+      },
+      "sha256": "d0a1b976f308a875aee484506413eac22aa6ee3d856c953d67bb6ea629bed7eb"
     },
     "knob": {
+      "quantity": 1,
       "size_mm": [
         20.8,
         20.8,
         9.0
       ],
       "volume_cm3": 2.1,
-      "overhang_beyond_45deg_mm2": 0
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "07480bc571822ea76ebc2803845e104b83361a3382b30fa1632f86f7e9506f7c"
     },
     "bolt": {
+      "quantity": 28,
       "size_mm": [
         31.0,
         13.0,
         11.1
       ],
       "volume_cm3": 1.8,
-      "overhang_beyond_45deg_mm2": 10
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 0.1
+      },
+      "sha256": "393e7b0caa9057762bd9367fc4e561fe5becd2d82de72b9b7c30f10f855080e0"
     }
   },
-  "motors": {
-    "rollercan-lite": {
-      "corner_plane_x_mm": -54.0,
-      "face": 30.0,
-      "seat": 2.8,
-      "screw": 5.0,
-      "through": 0.0,
-      "mass": 72.2
-    },
-    "roller485": {
-      "corner_plane_x_mm": -64.0,
-      "face": 40.0,
-      "seat": 2.0,
-      "screw": 14.0,
-      "through": 10.0,
-      "mass": 82.9
-    }
-  },
-  "overlap_mm3": {
-    "polar-head / polar worm": 0.0,
-    "polar-head / polar motor": 0.0,
-    "polar-head / polar clamp": 0.0,
-    "polar-head / polar plug": 0.0,
-    "polar clamp / polar motor": 0.0,
-    "polar-head / polar spindle": 0.0,
-    "polar motor / polar spindle": 0.0,
-    "polar worm / polar motor": 0.0,
-    "polar-head / arm": 0.0,
-    "hour pointer / polar-head": 0.0,
-    "hour pointer / arm": 0.0,
-    "hour pointer / polar spindle": 0.0,
-    "polar spindle / arm": 0.0,
-    "arm / arm bolts": 0.0,
-    "arm / dec-head": 0.0,
-    "arm / dec spindle": 0.0,
-    "arm / dec clamp": 0.0,
-    "dec-head / dec worm": 0.0,
-    "dec-head / dec motor": 0.0,
-    "dec-head / dec clamp": 0.0,
-    "dec-head / dec plug": 0.0,
-    "dec-head / dec spindle": 0.0,
-    "dec motor / dec spindle": 0.0,
-    "dec worm / dec motor": 0.0,
-    "dec-head / cradle": 0.0,
-    "cradle / dec spindle": 0.0,
-    "cradle / jaw-left": 0.0,
-    "cradle / jaw-right": 0.0,
-    "cradle / knob": 0.0,
-    "cradle / screw": 0.0,
-    "cradle / ledges": 0.0,
-    "cradle / ledge bolts": 0.0,
-    "cradle / phone": 0.0,
-    "jaw-left / phone": 0.0,
-    "jaw-right / phone": 0.0,
-    "ledges / phone": 0.0,
-    "ledges / jaw-left": 0.0,
-    "ledges / jaw-right": 0.0,
-    "knob / phone": 0.0,
-    "base / CoreS3 stack": 0.0,
-    "base / polar-head, latitude 24": 0.0,
-    "CoreS3 / polar-head, latitude 24": 0.0,
-    "base / polar motor, latitude 24": 0.0,
-    "CoreS3 / polar motor, latitude 24": 0.0,
-    "base / polar clamp, latitude 24": 0.0,
-    "CoreS3 / polar clamp, latitude 24": 0.0,
-    "base / hour pointer, latitude 24": 0.0,
-    "CoreS3 / hour pointer, latitude 24": 0.0,
-    "base / polar plug, latitude 24": 0.0,
-    "CoreS3 / polar plug, latitude 24": 0.0,
-    "base / polar-head, latitude 35": 0.0,
-    "CoreS3 / polar-head, latitude 35": 0.0,
-    "base / polar motor, latitude 35": 0.0,
-    "CoreS3 / polar motor, latitude 35": 0.0,
-    "base / polar clamp, latitude 35": 0.0,
-    "CoreS3 / polar clamp, latitude 35": 0.0,
-    "base / hour pointer, latitude 35": 0.0,
-    "CoreS3 / hour pointer, latitude 35": 0.0,
-    "base / polar plug, latitude 35": 0.0,
-    "CoreS3 / polar plug, latitude 35": 0.0,
-    "base / polar-head, latitude 46": 0.0,
-    "CoreS3 / polar-head, latitude 46": 0.0,
-    "base / polar motor, latitude 46": 0.0,
-    "CoreS3 / polar motor, latitude 46": 0.0,
-    "base / polar clamp, latitude 46": 0.0,
-    "CoreS3 / polar clamp, latitude 46": 0.0,
-    "base / hour pointer, latitude 46": 0.0,
-    "CoreS3 / hour pointer, latitude 46": 0.0,
-    "base / polar plug, latitude 46": 0.0,
-    "CoreS3 / polar plug, latitude 46": 0.0
-  },
-  "gear_mesh": {
-    "flank_gap_mm": [
-      0.15,
-      0.15
-    ],
-    "tip_gap_mm": 0.35,
-    "backlash_deg": 0.47
-  },
-  "drive": {
-    "ratio": 60,
-    "lead_angle_deg": 4.76,
-    "efficiency": 0.22,
-    "output_torque_Nm": 0.64,
-    "self_locking_above_friction": 0.07,
-    "worm_rpm_at_sidereal_rate": 0.0418,
-    "command_step_deg": 0.00017
-  },
+  "drive_pairs_without_overlap": 69,
+  "ground_pairs_without_overlap": 97,
   "dec_clearance_any_angle_mm": {
-    "cradle / arm": 15.3,
+    "cradle / arm": 33.2,
     "cradle / dec-head": 0.2,
-    "cradle / dec motor": 44.2,
-    "cradle / dec clamp": 60.4,
-    "phone / arm": 11.5,
-    "phone / dec-head": 18.0,
-    "phone / dec motor": 47.8,
-    "phone / dec clamp": 42.3,
-    "jaw-left / arm": 9.7,
-    "jaw-left / dec-head": 89.0,
-    "jaw-left / dec motor": 119.8,
-    "jaw-left / dec clamp": 112.5,
-    "ledges / arm": 23.5,
-    "ledges / dec-head": 13.0,
-    "ledges / dec motor": 44.0,
-    "ledges / dec clamp": 44.8,
-    "ledge bolts / arm": 53.0,
-    "ledge bolts / dec-head": 26.0,
-    "ledge bolts / dec motor": 69.1,
-    "ledge bolts / dec clamp": 77.3
+    "cradle / dec cap": 0.2,
+    "cradle / dec bolts": 5.9,
+    "cradle / dec carrier": 43.9,
+    "cradle / dec motor": 47.0,
+    "cradle / dec clamp": 66.2,
+    "phone / arm": 28.5,
+    "phone / dec-head": 19.5,
+    "phone / dec cap": 19.5,
+    "phone / dec bolts": 22.0,
+    "phone / dec carrier": 39.6,
+    "phone / dec motor": 49.8,
+    "phone / dec clamp": 45.7,
+    "jaw-left / arm": 24.7,
+    "jaw-left / dec-head": 90.5,
+    "jaw-left / dec cap": 90.5,
+    "jaw-left / dec bolts": 93.0,
+    "jaw-left / dec carrier": 112.2,
+    "jaw-left / dec motor": 121.7,
+    "jaw-left / dec clamp": 113.5,
+    "ledges / arm": 40.5,
+    "ledges / dec-head": 14.5,
+    "ledges / dec cap": 14.5,
+    "ledges / dec bolts": 17.0,
+    "ledges / dec carrier": 39.2,
+    "ledges / dec motor": 46.2,
+    "ledges / dec clamp": 49.5,
+    "ledge bolts / arm": 70.0,
+    "ledge bolts / dec-head": 26.6,
+    "ledge bolts / dec cap": 26.6,
+    "ledge bolts / dec bolts": 33.3,
+    "ledge bolts / dec carrier": 69.8,
+    "ledge bolts / dec motor": 71.9,
+    "ledge bolts / dec clamp": 82.3
   },
   "polar_clearance_any_angle_mm": {
     "arm group / polar drive": 0.2,
-    "cradle at any declination / polar drive": 13.0,
-    "turning parts / towers and CoreS3, latitude 24": 4.0,
-    "turning parts / towers and CoreS3, latitude 35": 7.0,
-    "turning parts / towers and CoreS3, latitude 46": 6.8
+    "cradle at any declination / polar drive": 30.0,
+    "turning parts / towers and CoreS3, latitude 24": 2.2,
+    "turning parts / towers and CoreS3, latitude 35": 2.0,
+    "turning parts / towers and CoreS3, latitude 46": 2.5
   },
   "free_hour_angle_deg": {
     "latitude 24": [
@@ -313,94 +450,134 @@
       180
     ]
   },
-  "lowest_free_declination_deg": {
-    "74 deg view": -25,
-    "40 deg view": -45,
-    "20 deg view": -60
+  "motors": {
+    "rollercan-lite": {
+      "face": 30.0,
+      "seat": 2.8,
+      "screw": 5.0,
+      "through": 0.0,
+      "mass": 72.2
+    },
+    "roller485": {
+      "face": 40.0,
+      "seat": 2.0,
+      "screw": 14.0,
+      "through": 10.0,
+      "mass": 82.9
+    }
+  },
+  "gear_mesh": {
+    "nominal": {
+      "flank_gap_mm": [
+        0.15,
+        0.15
+      ],
+      "tip_gap_mm": 0.35,
+      "backlash_deg": 0.47
+    },
+    "carrier 0.15 mm closer": {
+      "flank_gap_mm": [
+        0.07,
+        0.07
+      ],
+      "tip_gap_mm": 0.2,
+      "backlash_deg": 0.21
+    },
+    "carrier 0.8 mm away": {
+      "flank_gap_mm": [
+        0.62,
+        0.61
+      ],
+      "tip_gap_mm": 1.15,
+      "backlash_deg": 1.88
+    }
+  },
+  "drive": {
+    "ratio": 60,
+    "lead_angle_deg": 4.76,
+    "efficiency": 0.22,
+    "output_torque_Nm": 0.64,
+    "self_locking_above_friction": 0.07,
+    "worm_rpm_at_sidereal_rate": 0.0418,
+    "command_step_deg": 0.00017
   },
   "loads": {
     "with_phone": {
-      "polar_torque_Nm": 0.24,
-      "dec_torque_Nm": 0.21,
-      "polar_safety": 2.6,
-      "dec_safety": 3.0,
-      "turning_mass_g": 789
+      "polar_torque_Nm": 0.26,
+      "dec_torque_Nm": 0.22,
+      "polar_safety": 2.4,
+      "dec_safety": 2.9,
+      "turning_mass_g": 825
     },
     "without_phone": {
-      "polar_torque_Nm": 0.29,
+      "polar_torque_Nm": 0.31,
       "dec_torque_Nm": 0.04,
-      "polar_safety": 2.2,
-      "dec_safety": 17.7,
-      "turning_mass_g": 489
+      "polar_safety": 2.1,
+      "dec_safety": 16.9,
+      "turning_mass_g": 525
     }
   },
   "structure": {
     "across": {
-      "phone_moves_mm": 0.32,
-      "phone_turns_deg": 0.164,
-      "stress_MPa": 0.44
+      "phone_moves_mm": 0.39,
+      "phone_turns_deg": 0.183,
+      "stress_MPa": 0.45
     },
     "along_polar_axis": {
       "phone_moves_mm": 0.31,
-      "phone_turns_deg": 0.195,
-      "stress_MPa": 0.55
+      "phone_turns_deg": 0.193,
+      "stress_MPa": 0.56
     },
     "along_dec_axis": {
-      "phone_moves_mm": 0.32,
-      "phone_turns_deg": 0.16,
-      "stress_MPa": 0.44
+      "phone_moves_mm": 0.42,
+      "phone_turns_deg": 0.189,
+      "stress_MPa": 0.56
     }
   },
   "stand": {
-    "total_mass_g": 1349,
-    "min_tip_angle_deg": 19.2
+    "total_mass_g": 1395,
+    "min_tip_angle_deg": 16.3
   },
   "fine_adjustment": {
-    "overlap_mm3": {
-      "latitude screw / towers, latitude 24": 0.0,
-      "latitude screw / CoreS3, latitude 24": 0.0,
-      "latitude screw / polar-head, latitude 24": 0.0,
-      "latitude screw / polar motor, latitude 24": 0.0,
-      "latitude screw / polar spindle, latitude 24": 0.0,
-      "latitude screw / towers, latitude 35": 0.0,
-      "latitude screw / CoreS3, latitude 35": 0.0,
-      "latitude screw / polar-head, latitude 35": 0.0,
-      "latitude screw / polar motor, latitude 35": 0.0,
-      "latitude screw / polar spindle, latitude 35": 0.0,
-      "latitude screw / towers, latitude 46": 0.0,
-      "latitude screw / CoreS3, latitude 46": 0.0,
-      "latitude screw / polar-head, latitude 46": 0.0,
-      "latitude screw / polar motor, latitude 46": 0.0,
-      "latitude screw / polar spindle, latitude 46": 0.0,
-      "base / azimuth plate, -4 deg": 0.0,
-      "azimuth screw -1 / base, -4 deg": 0.0,
-      "azimuth screw +1 / base, -4 deg": 0.0,
-      "base / azimuth plate, +0 deg": 0.0,
-      "azimuth screw -1 / base, +0 deg": 0.0,
-      "azimuth screw +1 / base, +0 deg": 0.0,
-      "base / azimuth plate, +4 deg": 0.0,
-      "azimuth screw -1 / base, +4 deg": 0.0,
-      "azimuth screw +1 / base, +4 deg": 0.0
-    },
     "latitude_screw_force_N": [
-      7.6,
-      12.2
+      10.9,
+      15.9
     ],
     "latitude_deg_per_turn": 3.8,
-    "azimuth_deg_per_turn": 1.5
+    "azimuth_deg_per_turn": 1.5,
+    "pairs_without_overlap": 30
   },
   "cables": {
     "xt30_straight_mm": {
-      "latitude 24": 79,
-      "latitude 35": 69,
-      "latitude 46": 58
+      "latitude 24": {
+        "middle": 74,
+        "travel": [
+          67,
+          82
+        ]
+      },
+      "latitude 35": {
+        "middle": 65,
+        "travel": [
+          59,
+          73
+        ]
+      },
+      "latitude 46": {
+        "middle": 56,
+        "travel": [
+          52,
+          64
+        ]
+      }
     },
-    "shaft_overlap_mm3": {
-      "polar-head": 0.0,
-      "arm": 0.0,
-      "polar spindle": 0.0
-    },
-    "twisting_length_mm": 128,
-    "twist_at_6h_deg_per_mm": 0.7
+    "twisting_length_mm": 137,
+    "twist_at_6h_deg_per_mm": 0.7,
+    "free_plug_positions": 15
+  },
+  "lowest_free_declination_deg": {
+    "74 deg view": -30,
+    "40 deg view": -50,
+    "20 deg view": -60
   }
 }

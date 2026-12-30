@@ -120,33 +120,31 @@ def stack():
         return np.stack([-(part[..., 2] - centre_z), depth + top - part[..., 1],
                          g.STACK_WIDTH / 2 - (part[..., 0] - centre_x)], axis=-1)
     local = np.concatenate([turn(core, 248.39, 0.0, -6.7, 0.0), turn(din, 154.47, -0.63, -19.85, 28.7)])
-    # Same transformation as generate.stack_frame, on arrays.
-    angle = np.radians(-g.LEAN)
-    y, z = local[..., 1] - g.STACK_DEPTH, local[..., 2]
-    return np.stack([local[..., 0] + g.STACK_X, y * np.cos(angle) - z * np.sin(angle) + g.STACK_REAR[0],
-                     y * np.sin(angle) + z * np.cos(angle) + g.STACK_REAR[1]], axis=-1)
+    # Same position as generate.stack_frame.
+    centre, screen, bottom = g.f.holder_frame()
+    return local + np.array([centre, screen, bottom])
 
 
 def main():
     report = {}
-    for name, body in (("rollercan-lite", g.polar_head()), ("roller485", g.dec_head())):
-        cloud, body = sample(motor(name)), surface(body)
+    for name in ("rollercan-lite", "roller485"):
+        cloud, body = sample(motor(name)), surface(g.carrier(name))
         low, high = cloud.min(axis=0), cloud.max(axis=0)
-        plane = g.corner_plane(name)
+        parts = check.drive_parts(name)
         report[name] = {
             "points": len(cloud),
             "size_mm": [round(float(v), 1) for v in high - low],
-            "inside_block": deep_points(cloud, body),
-            "inside_clamp": deep_points(cloud, surface(check.drive_clamp(name))),
-            "inside_worm": deep_points(cloud, surface(check.drive_worm(name))),
-            # Negative control: the housing pushed 1 mm toward the worm must hit the block.
+            "inside_carrier": deep_points(cloud, body),
+            "inside_clamp": deep_points(cloud, surface(parts["clamp"])),
+            "inside_coupler": deep_points(cloud, surface(parts["coupler"])),
+            # Negative control: the housing pushed 1 mm toward the worm must hit the carrier.
             "control_shifted_1mm": deep_points(cloud + [1.0, 0, 0], body),
-            "corner_faces_mm_from_wall": round(float(np.abs(cloud[:, 0] - plane).min()), 2),
+            "corner_faces_mm_from_wall": round(float(np.abs(cloud[:, 0] - g.corner_plane(name)).min()), 2),
         }
-    cloud, base = sample(stack()), surface(g.base())
+    cloud, holder = sample(stack()), surface(g.core_holder())
     report["cores3 and base din"] = {
-        "points": len(cloud), "inside_base": deep_points(cloud, base),
-        "control_shifted_1mm": deep_points(cloud + [0, 0, -1.0], base)}
+        "points": len(cloud), "inside_holder": deep_points(cloud, holder),
+        "control_shifted_1mm": deep_points(cloud + [0, 0, -1.0], holder)}
     problems = [f"{part}: {key}" for part, item in report.items() for key, value in item.items()
                 if key.startswith("inside") and value]
     problems += [f"{part}: control" for part, item in report.items() if not item["control_shifted_1mm"]]

@@ -1,15 +1,16 @@
 title = "Equatorial phone mount for M5Stack"
-summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with its load on a printed journal; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; scales for latitude, azimuth, hour angle, declination and phone length; wires of the second motor run through the polar shaft; holder for CoreS3, PwrCAN and Base DIN; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
+summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with adjustable centre distance and a shaft in an adjustable V-block bearing; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; scales for latitude, azimuth, hour angle, declination and phone length; wires of the second motor run through the polar shaft; adjustable holder for CoreS3, PwrCAN and Base DIN; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
 prototype = true
 added = 2026-12-27
 lang = "ja"
-source = "CadQuery"
+source = "typedsolid"
 cover = "preview.png"
+assembly = "assembly.toml"
 
 [[parts]]
 file = "base.stl"
 quantity = 1
-description = "Base with the towers for the latitude hinge and the holder for CoreS3"
+description = "Base with the towers of the latitude hinge"
 
 [[parts]]
 file = "azimuth-plate.stl"
@@ -22,24 +23,29 @@ quantity = 3
 description = "Hand screw: 1 for latitude, 2 for azimuth"
 
 [[parts]]
+file = "core-stand.stl"
+quantity = 1
+description = "Stand of the CoreS3 holder, moves north and south"
+
+[[parts]]
+file = "core-holder.stl"
+quantity = 1
+description = "Holder for CoreS3, PwrCAN and Base DIN, moves up and down"
+
+[[parts]]
 file = "polar-head.stl"
 quantity = 1
-description = "Polar drive: journal, block for RollerCAN Lite, worm bearing, hinge cheeks"
+description = "V block of the polar shaft with the latitude hinge"
 
 [[parts]]
 file = "dec-head.stl"
 quantity = 1
-description = "Declination drive: journal, block for Roller485, worm bearing"
+description = "V block of the declination shaft"
 
 [[parts]]
-file = "arm.stl"
-quantity = 1
-description = "Arm from the polar shaft to the declination drive, with the hour scale and a groove for the wires"
-
-[[parts]]
-file = "hour-pointer.stl"
-quantity = 1
-description = "Pointer of the hour scale, pressed into the polar drive"
+file = "bearing-cap.stl"
+quantity = 2
+description = "Cap that presses a shaft into its V block; pointer of the hour scale"
 
 [[parts]]
 file = "spindle.stl"
@@ -47,19 +53,44 @@ quantity = 2
 description = "Output shaft with the 60-tooth worm wheel, one per axis"
 
 [[parts]]
-file = "worm-rollercan-lite.stl"
+file = "carrier-rollercan-lite.stl"
 quantity = 1
-description = "Worm with the flange for RollerCAN Lite"
+description = "Carrier of the worm and RollerCAN Lite"
 
 [[parts]]
-file = "worm-roller485.stl"
+file = "carrier-roller485.stl"
 quantity = 1
-description = "Worm with the flange for Roller485"
+description = "Carrier of the worm and Roller485"
 
 [[parts]]
 file = "motor-clamp.stl"
 quantity = 2
-description = "Rear plate that holds a motor in its block"
+description = "Rear plate that holds a motor in its carrier"
+
+[[parts]]
+file = "coupler-rollercan-lite.stl"
+quantity = 1
+description = "Coupling on the output face of RollerCAN Lite"
+
+[[parts]]
+file = "coupler-roller485.stl"
+quantity = 1
+description = "Coupling on the output face of Roller485, marked by a notch"
+
+[[parts]]
+file = "worm.stl"
+quantity = 2
+description = "Worm with a bearing at each end, one per axis"
+
+[[parts]]
+file = "bushing.stl"
+quantity = 2
+description = "Eccentric stop that sets the centre distance of worm and wheel"
+
+[[parts]]
+file = "arm.stl"
+quantity = 1
+description = "Arm from the polar shaft to the declination drive, with the hour scale and a groove for the wires"
 
 [[parts]]
 file = "cradle.stl"
@@ -93,8 +124,8 @@ description = "Knob on the hexagon of the clamp screw"
 
 [[parts]]
 file = "bolt.stl"
-quantity = 10
-description = "Printed bolt: 4 for the declination drive, 4 for the latitude hinge, 2 for the end stops"
+quantity = 28
+description = "Printed bolt for all joints without metal screws"
 
 [[fits]]
 part = "M5Stack Unit RollerCAN Lite"
@@ -110,7 +141,7 @@ sources = [
   "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
   "Official datasheet: dimension drawing, flange, accessories",
 ]
-estimates = ["Size of the HT3.96 plug and diameter of the wire bundle"]
+estimates = ["Size of the HT3.96 plug; wire bundle with its sleeve up to 7.5 mm"]
 
 [[fits]]
 part = "M5Stack CoreS3 with Base DIN"
@@ -122,7 +153,7 @@ sources = [
 [[fits]]
 part = "M5Stack Module13.2 PwrCAN"
 sources = ["Official datasheet: dimension drawing"]
-estimates = ["Checked as a 54 x 54 x 13.2 mm box; socket positions read from the drawing"]
+estimates = ["Checked as a 54 x 54 x 13.2 mm box; socket positions read from the drawing", "Room for plugs and cable bends: 55 mm to the west, 25 mm above"]
 
 [[fits]]
 part = "Phone, 58 to 86 mm wide, 120 to 170 mm long, 6.5 to 14 mm thick with its case"

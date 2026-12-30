@@ -21,11 +21,16 @@ BACKGROUND = "#e9eef0"
 FIXED, POLAR, DEC = (206, 218, 224), (120, 170, 196), (240, 178, 104)
 CLAMP, DEVICE, DARK = (214, 120, 84), (92, 100, 108), (60, 66, 74)
 WORM, SCREEN, LENS = (90, 160, 140), (70, 130, 190), (20, 22, 26)
+CARRIER, SHAFT_COLOR = (150, 168, 178), (92, 146, 176)
 COLORS = {"base": FIXED, "polar-head": (180, 196, 204), "arm": POLAR, "arm bolts": CLAMP,
-          "dec-head": POLAR, "polar spindle": (92, 146, 176), "dec spindle": (222, 150, 70),
+          "dec-head": POLAR, "polar spindle": SHAFT_COLOR, "dec spindle": (222, 150, 70),
           "cradle": DEC, "ledges": CLAMP, "ledge bolts": FIXED, "jaw-left": CLAMP,
           "jaw-right": CLAMP, "screw": FIXED, "knob": CLAMP, "phone": DARK, "screen": SCREEN,
-          "camera": LENS, "hour pointer": CLAMP, "wires": (200, 60, 60), "XT30 cable": (60, 60, 66), "hand screws": CLAMP, "azimuth plate": (150, 168, 178), "stack": DEVICE, "display": SCREEN}
+          "camera": LENS, "wires": (200, 60, 60), "XT30 cable": (60, 60, 66), "hand screws": CLAMP,
+          "azimuth plate": CARRIER, "CoreS3": DEVICE, "display": SCREEN, "core-stand": CARRIER,
+          "core-holder": POLAR, "stand bolts": CLAMP, "hinge bolts": CLAMP}
+BY_WORD = {"worm": WORM, "coupler": CLAMP, "bushing": (200, 80, 70), "carrier": CARRIER, "cap": DEC, "clamp": FIXED,
+           "bolts": CLAMP, "motor": DEVICE, "plug": (150, 134, 110)}
 
 
 def color_of(name):
@@ -33,17 +38,13 @@ def color_of(name):
         name = "wires"
     if name in COLORS:
         return COLORS[name]
-    if "worm" in name:
-        return WORM
-    if "clamp" in name:
-        return FIXED
-    return DEVICE if "motor" in name else (150, 134, 110)
+    return next(color for word, color in BY_WORD.items() if word in name)
 
 
 def mesh(shape, name=""):
     """Triangles and outward normals of a shape; twisted surfaces are drawn coarser."""
-    twisted = any(word in name for word in ("worm", "spindle", "screw", "bolt", "jaw", "ledge", "wires", "lead", "cable"))
-    vertices, triangles = g.shape_of(shape).tessellate(*((0.3, 1.0) if twisted else (0.15, 0.4)))
+    twisted = any(word in name for word in ("worm", "spindle", "screw", "bolt", "jaw", "ledge", "wires", "lead", "cable", "head", "adjuster"))
+    vertices, triangles = g.shape_of(shape).tessellate(*((0.1, 0.5) if "hand" in name else (0.3, 1.0) if twisted else (0.15, 0.4)))
     corners = np.array([v.toTuple() for v in vertices])[np.array(triangles)]
     normals = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
     length = np.linalg.norm(normals, axis=1)
@@ -162,37 +163,60 @@ def tube(points, radius):
 
 def cable_parts():
     """Suggested routes at hour angle 0 and latitude 35 degrees."""
-    top = g.AXIAL_PLAY + g.ARM_THICKNESS - 3.4
-    side = g.DEC_Z - g.CENTRE - g.BLOCK - (g.LOOP[0] - 2) / 2
-    turning = tube([(139, 69, 44), (152, 69, 40), (152, 68, 10), (140, 67.8, side), (90, 67.8, side),
-                    (72, 46, side), (62, 42, side), (40, 30, 9), (10, 26, top), (0, 20, top), (0, 6, top),
-                    (0, 0, top - 3), (0, 0, -62)], g.WIRES / 2)
-    hinge = g.shape_of(g.world(g.box((-0.1, 0.1), (-0.1, 0.1), (-62.1, -61.9)), 35.0)).Center()
-    eye = (-g.TOWER[0] + (g.LOOP[0] - 2) / 2, 6, g.HINGE_Z - 68 + g.LOOP[0] + g.LOOP[3])
-    terminal = g.shape_of(g.stack_frame(g.box((-31.1, -30.9), (22, 22.2), (33.9, 34.1)))).Center().toTuple()
-    fixed = tube([hinge.toTuple(), (-14, -18, eye[2] + 18), (-30, 2, eye[2] + 8), eye, (eye[0], 6, eye[2] - 16),
-                  (eye[0] - 22, -12, 66), (terminal[0] - 20, -34, 72),
-                  (terminal[0] - 20, terminal[1], terminal[2]), terminal], g.WIRES / 2)
-    socket = g.shape_of(g.stack_frame(g.box((-9.1, -8.9), (22, 22.2), (54, 54.2)))).Center().toTuple()
-    end = g.shape_of(g.world(g.box((-59.7, -59.5), (-45.2, -45), (-70.3, -70.1)), 35.0)).Center().toTuple()
-    middle = tuple((a + b) / 2 + d for a, b, d in zip(socket, end, (-6, -8, -4)))
+    def center(shape):
+        return g.shape_of(shape).Center().toTuple()
+
+    def dot(x, y, z):
+        return g.box((x - 0.1, x + 0.1), (y - 0.1, y + 0.1), (z - 0.1, z + 0.1))
+
+    top = g.AXIAL_PLAY + g.ARM_THICKNESS - 5.2
+    # Along the outside of the declination carrier to the plug of Roller485.
+    back = g.CARRIER_Y - g.WIRES / 2
+    outer = g.corner_plane("roller485") - g.MOTOR_CORNER + 6.5
+    along = [center(g.dec_place(dot(*p))) for p in (
+        (outer, -g.CENTRE, g.WHEEL_Z - 42), (outer, -g.CENTRE, g.WHEEL_Z - 52), (outer + 4, back - 2, g.WHEEL_Z - 46),
+        (g.TIE_X[0], back, g.TIE_Z), (g.TIE_X[1], back, g.TIE_Z))]
+    turning = tube([*along, (g.DEC_X + 14, 33, 22), (30, 32, 12), (0, 26, top), (0, 8, top), (0, 0, top - 3),
+                    (0, 0, -62)], g.WIRES / 2)
+    hinge = center(g.world(dot(0, 0, -62), 35.0))
+    eye = (-g.TOWER[0] + (g.EYE[0] - 2) / 2, g.TOWER_EYE_Y, g.HINGE_Z - 76 + g.EYE[0] + g.EYE[3])
+    terminal = center(g.stack_frame(dot(-27, 22, 34)))
+    fixed = tube([hinge, (-16, 6, eye[2] + 12), eye, (eye[0], g.TOWER_EYE_Y, eye[2] - 20), (eye[0], 0, 50),
+                  (terminal[0] - 14, terminal[1] + 14, terminal[2] - 8), (terminal[0] - 14, terminal[1], terminal[2]), terminal],
+                 g.WIRES / 2)
+    socket = center(g.stack_frame(dot(-9, 22, 54)))
+    bottom = g.corner_plane("rollercan-lite") - g.MOTOR_CORNER
+    end = center(g.world(dot(bottom + 6.5, -g.CENTRE, g.WHEEL_Z - 20), 35.0))
+    middle = tuple((a + b) / 2 + d for a, b, d in zip(socket, end, (-8, -10, -4)))
     return turning, fixed, tube([socket, (socket[0], socket[1], socket[2] + 14), middle, end], 3.0)
 
 
 def print_layout():
-    """One of each printed part in its print orientation."""
-    positions = {"base": (0, 0), "azimuth-plate": (0, -205), "adjuster": (540, -60), "polar-head": (150, 45), "dec-head": (150, -60), "arm": (290, 65), "hour-pointer": (240, 20),
-                 "cradle": (300, -45), "spindle": (420, 50), "worm-rollercan-lite": (420, -10),
-                 "worm-roller485": (465, -10), "motor-clamp": (505, 45), "ledge": (505, -15),
-                 "jaw-right": (420, -60), "jaw-left": (455, -60), "screw": (290, 120),
-                 "knob": (490, -60), "bolt": (515, -60)}
-    parts = []
-    for name, workplane in g.printed_parts().items():
-        vertices, normals = mesh(workplane, name)
-        color = COLORS.get(name) or {"spindle": (92, 146, 176), "ledge": CLAMP, "bolt": CLAMP, "adjuster": CLAMP, "hour-pointer": CLAMP,
-                                     "azimuth-plate": (150, 168, 178),
-                                     "motor-clamp": FIXED}.get(name, WORM)
-        parts.append(with_color(vertices + np.array([*positions[name], 0.0]), normals, color))
+    """One of each printed part in its print orientation, in rows."""
+    rows = (("azimuth-plate", "base"), ("polar-head", "dec-head", "carrier-rollercan-lite", "carrier-roller485", "arm"),
+            ("cradle", "spindle", "core-holder", "core-stand", "bearing-cap"),
+            ("motor-clamp", "worm", "coupler-rollercan-lite", "coupler-roller485", "ledge", "jaw-right", "jaw-left",
+             "bushing", "adjuster", "knob", "screw", "bolt"))
+    if sorted(n for row in rows for n in row) != sorted(g.PARTS):
+        raise ValueError("the layout must show every printed part once")
+    colors = {"spindle": SHAFT_COLOR, "ledge": CLAMP, "bolt": CLAMP, "adjuster": CLAMP, "azimuth-plate": CARRIER}
+    parts, x = [], 0.0
+    for row in rows:
+        y, widest = 0.0, 0.0
+        column = 0.0
+        for name in row:
+            vertices, normals = mesh(g.printed(name), name)
+            low, high = vertices.min(axis=(0, 1)), vertices.max(axis=(0, 1))
+            if name in row[7:] and column == 0.0:      # small parts in a second column
+                column, y = widest + 8, 0.0
+            shift = np.array([x + column - low[0], -y - high[1], 0.0])
+            parts.append(with_color(vertices + shift, normals, colors.get(name) or color_of(name)))
+            y += high[1] - low[1] + 10
+            if column == 0.0:
+                widest = max(widest, high[0] - low[0])
+            else:
+                widest = max(widest, column + high[0] - low[0])
+        x += widest + 16
     return parts
 
 
@@ -210,9 +234,9 @@ def main():
                      (side * g.AZIMUTH_TAB, *g.AZIMUTH_SCREW), (0, 1, 0), (side, 0, 0)) for side in (-1, 1)]
     wires, lead, power = cable_parts()
     scene["turning"]["wires"] = wires
-    scene["world"] = {"lead": lead, "XT30 cable": power,
+    scene["world"] = {"lead": lead, "XT30 cable": power, **check.control(), "hinge bolts": check.hinge_bolts(35.0),
                       "base": g.base(), "azimuth plate": g.azimuth_plate(),
-                      "hand screws": check.compound([hand, *sides]), "stack": check.stack(),
+                      "hand screws": check.compound([hand, *sides]),
                       "display": g.stack_frame(g.box((-half + 6, half - 6), (-0.4, 0), (6, 48)))}
     meshes = {group: {name: with_color(*mesh(part, name), color_of(name)) for name, part in parts.items()}
               for group, parts in scene.items()}
@@ -234,34 +258,36 @@ def main():
     motion.save(DIRECTORY / "motion.png", optimize=True)
 
     drive = Image.new("RGB", (1600, 760), BACKGROUND)
-    inside = [meshes["fixed"][n] for n in ("polar worm", "polar motor")] + [meshes["turning"]["polar spindle"]]
-    draw_scene(drive, inside, (20, 20, 770, 720), *camera((0.35, -1.0, -0.75)),
-               "WORM DRIVE, 60 : 1", padding=50)
-    draw_scene(drive, [meshes["fixed"][n] for n in ("polar-head", "polar worm", "polar motor", "polar clamp")]
-               + [meshes["turning"]["polar spindle"]], (810, 20, 770, 720), *camera((0.55, -1.0, -0.8)),
-               "IN THE POLAR HEAD", padding=50)
+    names = ("polar carrier", "polar worm", "polar motor", "polar coupler", "polar clamp", "polar bushing")
+    inside = [meshes["fixed"][n] for n in names] + [meshes["turning"]["polar spindle"]]
+    draw_scene(drive, inside, (20, 20, 770, 720), *camera((0.45, 0.8, -0.8)),
+               "WORM DRIVE, 60 : 1  ·  CARRIER WITH THE ECCENTRIC BUSHING", padding=50)
+    whole = [meshes["fixed"][n] for n in (*names, "polar-head", "polar cap", "polar bolts")]
+    draw_scene(drive, whole + [meshes["turning"]["polar spindle"]], (810, 20, 770, 720), *camera((0.5, 0.9, 0.7)),
+               "SHAFT IN THE V BLOCK UNDER ITS CAP", padding=50)
     drive.save(DIRECTORY / "drive.png", optimize=True)
 
     guides = Image.new("RGB", (1800, 1850), BACKGROUND)
     everything = pose(meshes, hour=0, dec=30)
     draw_scene(guides, everything, (20, 20, 870, 590), *camera((-1.0, -0.45, 0.35)),
                "WIRES THROUGH THE POLAR SHAFT", padding=40)
-    head = [meshes["fixed"][n] for n in ("polar-head", "hour pointer")] + [
-        meshes["turning"]["arm"], turn(meshes["turning"]["dec-head"], "z", 0), meshes["turning"]["wires"]]
+    head = [meshes["fixed"][n] for n in ("polar-head", "polar cap", "polar bolts")] + [
+        *(meshes["turning"][n] for n in ("arm", "dec-head", "dec carrier", "dec motor", "dec plug", "dec clamp", "wires"))]
     draw_scene(guides, head, (910, 20, 870, 590), *camera((-0.35, 0.8, 0.75)),
-               "HOUR SCALE AND POINTER", closeup=((-14, 27, 0), 85))
-    joint = [meshes["turning"]["dec-head"]] + [turn(meshes["pointing"][n], "x", -30, (0, 0, g.DEC_Z), (0, 0, g.DEC_Z))
+               "HOUR SCALE AND POINTER", closeup=((-7, 27, 0), 85))
+    joint = [meshes["turning"][n] for n in ("dec-head", "dec cap")] + [turn(meshes["pointing"][n], "x", -30, (0, 0, g.DEC_Z), (0, 0, g.DEC_Z))
                                               for n in ("cradle", "ledges")]
     draw_scene(guides, joint, (20, 630, 870, 590), *camera((-0.75, -0.25, 1.0)),
                "DECLINATION SCALE AT +30 deg  ·  PHONE LENGTH MARKS",
                closeup=((g.DEC_X - 42, 0, g.DEC_Z + 12), 150))
     ground = [meshes["world"][n] for n in ("azimuth plate", "base", "hand screws")]
-    draw_scene(guides, ground, (910, 630, 870, 590), *camera((0.25, -0.75, 1.0)),
-               "MERIDIAN LINE  ·  CABLE EYES", padding=40)
+    core = [meshes["world"][n] for n in ("CoreS3", "display", "core-stand", "core-holder", "stand bolts", "lead", "XT30 cable")]
+    draw_scene(guides, ground + core, (910, 630, 870, 590), *camera((-0.9, -0.6, 0.6)),
+               "ADJUSTABLE HOLDER OF CoreS3  ·  CABLE EYES", padding=40)
     draw_scene(guides, ground, (20, 1240, 870, 590), *camera((0.1, -0.75, 1.0)),
                "AZIMUTH SCALE", closeup=((0, g.AZIMUTH_SCREW[0] - 5, 2), 60))
-    draw_scene(guides, head, (910, 1240, 870, 590), *camera((-0.45, 0.8, 0.75)),
-               "WIRE GROOVE IN THE ARM AND EYES ON THE DECLINATION DRIVE", padding=40)
+    draw_scene(guides, head, (910, 1240, 870, 590), *camera((-0.75, 0.6, 0.35)),
+               "WIRES IN THE ARM AND ALONG THE DECLINATION DRIVE", padding=40)
     guides.save(DIRECTORY / "guides.png", optimize=True)
 
     layout = Image.new("RGB", (1800, 1240), BACKGROUND)

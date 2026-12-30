@@ -1,6 +1,10 @@
-"""Negative controls: the assembly checks must report faults that are put in on purpose."""
+"""Negative controls: the checks must report faults that are put in on purpose.
+
+Run with the Python of the typedsolid development environment; see README.md.
+"""
 
 import math
+from dataclasses import replace
 from pathlib import Path
 import sys
 import unittest
@@ -11,6 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import check  # noqa: E402
 import generate as g  # noqa: E402
+import assembly  # noqa: E402
 
 
 LITE, RING = "rollercan-lite", "roller485"
@@ -18,10 +23,12 @@ LITE, RING = "rollercan-lite", "roller485"
 
 class Overlap(unittest.TestCase):
     def test_shifted_devices_are_detected(self):
-        cases = (("motor in block", check.motor(LITE), g.polar_head(), (0, 0, 1)),
-                 ("motor against corners", check.motor(LITE), g.polar_head(), (1, 0, 0)),
-                 ("worm tail", check.drive_worm(LITE), g.polar_head(), (0, 1, 0)),
-                 ("stack", check.stack(), g.base(), (0, 0, -2)),
+        lite = check.drive_parts(LITE)
+        cases = (("motor in its box", lite["motor"], lite["carrier"], (0, -1, 0)),
+                 ("motor against its corners", lite["motor"], lite["carrier"], (1, 0, 0)),
+                 ("worm in its bearings", lite["worm"], lite["carrier"], (0, -1, 0)),
+                 ("shaft in the V", g.spindle(), g.polar_head(), (0, -0.5, 0)),
+                 ("stack", check.stack(), g.core_holder(), (0, 0, -2)),
                  ("cradle rails", g.jaw(1, 41.0), g.cradle(), (0, -2, 0)))
         for name, device, part, shift in cases:
             with self.subTest(name):
@@ -30,35 +37,45 @@ class Overlap(unittest.TestCase):
 
 
 class AssemblyOrder(unittest.TestCase):
-    """Parts moved along their insertion path must not hit what is already in place."""
+    """typedsolid must reject faults in the order, the tools and the fasteners."""
 
-    def clear(self, part, others, direction, distances):
-        for distance in distances:
-            moved = part.translate(tuple(distance * d for d in direction))
-            for other in others:
-                self.assertLess(check.overlap(moved, other), 0.5, distance)
+    def failures(self, model):
+        from typedsolid.cadquery import build
+        report = build(model)
+        return {c["rule"] for c in report.report["checks"] if c["status"] == "fail"}
 
-    def test_worm_and_motor_slide_in_from_the_side(self):
-        for name, body in ((LITE, g.polar_head()), (RING, g.dec_head())):
-            with self.subTest(name):
-                self.clear(check.drive_worm(name), (body,), (-1, 0, 0), (3, 10, 25, 45, 70))
-                self.clear(check.motor(name), (body,), (-1, 0, 0), (3, 10, 20))
+    def test_control_model_passes_and_reports_a_bolt_that_is_too_short(self):
+        model = assembly.MODELS["control"]()
+        self.assertFalse(self.failures(model) & set(assembly.RULES))
+        short = replace(model.fasteners[0], screw=replace(model.fasteners[0].screw, length_mm=16.0))
+        self.assertIn("fastener_fit", self.failures(replace(model, fasteners=(short, *model.fasteners[1:]))))
 
-    def test_spindle_slides_in_from_the_wheel_side(self):
-        for body in (g.polar_head(), g.dec_head()):
-            self.clear(g.spindle(), (body,), (0, 0, -1), (3, 15, 30, 50))
+    def test_cradle_screws_from_the_phone_side_would_not_be_reachable(self):
+        """The reason why the joint screws enter from the wheel's side."""
+        offset = g.JOINT_CIRCLE / math.sqrt(2)
+        tool = g.cylinder("z", (offset, g.CRADLE_AXIS + offset, 0), 5, g.JOINT_Z - g.JOINT_HEAD)
+        self.assertGreater(check.overlap(tool, g.cradle()), 100.0)
 
-    def test_core_slides_into_the_holder(self):
-        lean = math.radians(g.LEAN)
-        self.clear(check.stack(), (g.base(),), (0, math.sin(lean), math.cos(lean)), (5, 20, 40))
+
+class Hinge(unittest.TestCase):
+    def test_the_lock_slot_has_a_wall_all_around(self):
+        """The bolt's head rests on the tower: a ring of 2 mm around the hole must be solid."""
+        for latitude in (g.LATITUDES[0], 35.0, g.LATITUDES[1]):
+            a = math.radians(latitude)
+            y, z = g.LOCK_RADIUS * math.sin(a), g.HINGE_Z - g.LOCK_RADIUS * math.cos(a)
+            # Without the slot itself, which runs along the arc.
+            for turn in (a, a + math.pi):
+                out = (math.sin(turn), -math.cos(turn))
+                probe = g.cylinder("x", (g.TOWER[0] + 1, y + 6.2 * out[0], z + 6.2 * out[1]), 1.6, 7)
+                self.assertGreater(check.overlap(probe, g.base()), 0.95 * math.pi * 0.8 ** 2 * 7, (latitude, turn))
 
 
 class Mesh(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        vertices = g.shape_of(g.worm(LITE)).tessellate(0.1, 0.3)[0]
+        vertices = g.shape_of(g.worm()).tessellate(0.1, 0.3)[0]
         cloud = np.array([v.toTuple() for v in vertices])
-        cls.cloud = cloud[np.abs(cloud[:, 0]) < g.WORM_HALF - 0.2]
+        cls.cloud = cloud[(np.abs(cloud[:, 0]) < g.WORM_HALF - 2) & (np.hypot(cloud[:, 1], cloud[:, 2]) > 5.8)]
 
     def test_wheel_follows_the_worm(self):
         for turn in (0, 100, 250):
@@ -70,6 +87,11 @@ class Mesh(unittest.TestCase):
     def test_wrong_hand_is_detected(self):
         with mock.patch.object(g, "WHEEL_TWIST", -g.WHEEL_TWIST):
             self.assertLess(min(check.mesh(self.cloud, 0, 0)), 0)
+
+    def test_centre_distance_error_is_detected(self):
+        """The range of the bushing covers an error that would jam the teeth."""
+        self.assertLess(min(check.mesh(self.cloud, 0, 0, -0.4)[:2]), 0.02)
+        self.assertGreater(g.CENTRE_RANGE, 0.4)
 
     def test_wheel_solid_has_the_checked_profile(self):
         vertices = g.shape_of(g.wheel()).tessellate(0.05, 0.2)[0]
@@ -123,9 +145,9 @@ class Scales(unittest.TestCase):
         height = g.AXIAL_PLAY + 1.2
         angle = math.radians(g.POINTER_ANGLE)
         probe = (depth * math.cos(angle), depth * math.sin(angle), height)
-        line = (34 * math.cos(angle), 34 * math.sin(angle), -0.4 - g.MARK[1] / 2)
-        self.assertTrue(self.groove(g.hour_pointer(), line))
-        for hour in (1, 3, 6, -3, -5):
+        line = (36 * math.cos(angle), 36 * math.sin(angle), -g.MARK[1] / 2)
+        self.assertTrue(self.groove(g.bearing_cap(), line))
+        for hour in (1, 3, 6, -2, -4):
             # An object that moves west turns the arm by minus the hour angle around z.
             turned = g.arm().rotate((0, 0, 0), (0, 0, 1), -15 * hour)
             self.assertTrue(self.groove(turned, probe), hour)
@@ -192,7 +214,7 @@ class Parameters(unittest.TestCase):
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTHS", (120.0, 185.0)), ("PHONE_WIDTHS", (58.0, 96.0)),
                             ("MOTOR_THREAD_DEPTH", 2.0),
-                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("WIRES", 5.5), ("DEC_X", 50.0)):
+                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("WIRES", 9.0), ("DEC_X", 48.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 if name == "DEC_X":
                     with mock.patch.object(g, "JOINT_Z", value - g.PHONE_X):
