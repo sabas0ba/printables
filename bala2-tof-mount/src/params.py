@@ -124,6 +124,7 @@ TEARDROP_CUT = 1.15        # 横穴の屋根の頂部を穴中心から半径の
 HUB_X1 = WHEEL_OUT_X
 HUB_X0 = WHEEL_OUT_X - HUB_T
 BEAM_Z = (-13.0, 0.0)      # ハブと棚をつなぐ梁の z (軸から)
+BEAM_GUSSET = 4.0         # 梁と棚の内角を埋める三角の脚の長さ
 BEAM_SLOPE_Y0 = 20.0       # 梁の下面を棚へ向けて上げ始める位置 (軸から前へ)
 BOSS_X = (-S_HOLE_DX - PIN_D / 2 - WALL, S_HOLE_DX + PIN_D / 2 + WALL)
 BOSS_Y = (S_HOLE_Y - PIN_D / 2 - WALL, S_HOLE_Y + PIN_D / 2 + WALL)

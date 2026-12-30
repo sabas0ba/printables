@@ -208,6 +208,9 @@ def arm_features():
                    (beam_y1 - AXIS_Y - BEAM_SLOPE_Y0, shelf_z[0] - AXIS_Z - BEAM_Z[0]), hub,
                    ("minus_y", "plus_z")),
         add("shelf", box((HUB_X0, SHELF_X1), (AXIS_Y + SHELF_Y0, SENSOR_FRONT_Y), shelf_z), "base"),
+        # 梁の +x 側面と棚の上面の内角を埋め、梁から棚へ曲げを渡す所の応力集中を下げる
+        inner_chamfer("beam_gusset", "y", (HUB_X1, SENSOR_Z0), BEAM_GUSSET, (AXIS_Y + SHELF_Y0, beam_y1),
+                      ("plus_x", "plus_z"), "rib"),
         # センサ固定ピンのボス。印刷時に下になる -x 側を 45° に落とす。
         add("boss", box(BOSS_X, BOSS_Y, (SENSOR_Z0 - BOSS_D, SENSOR_Z0)), "mount"),
         inner_chamfer("boss_slope", "y", (BOSS_X[0], shelf_z[0]), BOSS_D - SHELF_T, BOSS_Y,
