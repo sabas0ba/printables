@@ -433,12 +433,33 @@
         "lid": 0.0,
         "spacer_left_0": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         0.5,
         0.5
       ],
       "screen_behind_hood_mm": 2.3,
-      "top_z_mm": 369.0
+      "top_z_mm": 369.0,
+      "usb_c_plug_overlap_mm3": 572.6,
+      "x_mm": 1.5,
+      "along_mm": 12.014
     },
     "box_80x170x7": {
       "size_mm": [
@@ -453,12 +474,33 @@
         "lid": 0.0,
         "spacer_left_0": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         0.5,
         0.5
       ],
       "screen_behind_hood_mm": 9.6,
-      "top_z_mm": 362.4
+      "top_z_mm": 362.4,
+      "usb_c_plug_overlap_mm3": 672.7,
+      "x_mm": 1.5,
+      "along_mm": 7.014
     },
     "box_75x160x9.5": {
       "size_mm": [
@@ -474,12 +516,33 @@
         "spacer_left_0": 0.0,
         "spacer_right_0": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 20.5,
+          "positions": 42,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 20.5,
+          "positions": 42,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 20.5,
+          "positions": 42,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         1.5,
         1.5
       ],
       "screen_behind_hood_mm": 5.9,
-      "top_z_mm": 356.6
+      "top_z_mm": 356.6,
+      "usb_c_plug_overlap_mm3": 633.6,
+      "x_mm": 0.0,
+      "along_mm": 9.514
     },
     "box_70x146x7": {
       "size_mm": [
@@ -497,12 +560,33 @@
         "spacer_right_0": 0.0,
         "spacer_right_1": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 23.0,
+          "positions": 47,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         1.0,
         1.0
       ],
       "screen_behind_hood_mm": 9.6,
-      "top_z_mm": 340.6
+      "top_z_mm": 340.6,
+      "usb_c_plug_overlap_mm3": 672.7,
+      "x_mm": 0.0,
+      "along_mm": 7.014
     },
     "box_70x146x12": {
       "size_mm": [
@@ -520,12 +604,33 @@
         "spacer_right_0": 0.0,
         "spacer_right_1": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 18.0,
+          "positions": 37,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         1.0,
         1.0
       ],
       "screen_behind_hood_mm": 2.3,
-      "top_z_mm": 347.3
+      "top_z_mm": 347.3,
+      "usb_c_plug_overlap_mm3": 572.6,
+      "x_mm": 0.0,
+      "along_mm": 12.014
     }
   },
   "phones": {
@@ -536,7 +641,7 @@
         7.95
       ],
       "spacers": 3,
-      "bottom_edge_up_backrest_mm": 6.65,
+      "bottom_edge_up_backrest_mm": 7.13,
       "ceiling_gap_mm": 0.01,
       "overlap_mm3": {
         "lid": 0.0,
@@ -544,36 +649,198 @@
         "spacer_left_1": 0.0,
         "spacer_right_0": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         1.77,
         1.77
       ],
-      "screen_behind_hood_mm": 9.5,
-      "top_z_mm": 343.2,
+      "screen_behind_hood_mm": 9.0,
+      "top_z_mm": 344.0,
+      "usb_c_plug_overlap_mm3": 720.5,
+      "x_mm": 1.5,
+      "along_mm": 7.134,
+      "camera_to_lid_mm": 26.0,
       "openings": [
         {
-          "x": -5.42,
-          "y": -78.79,
-          "z": 206.71,
-          "to_cradle_mm": 1.9
+          "x": -14.52,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
         },
         {
-          "x": 8.42,
-          "y": -78.79,
-          "z": 206.71,
-          "to_cradle_mm": 1.9
+          "x": -12.23,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
         },
         {
-          "x": -15.77,
-          "y": -78.79,
-          "z": 206.71,
-          "to_cradle_mm": 1.9
+          "x": -10.01,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
         },
         {
-          "x": 18.77,
-          "y": -78.79,
-          "z": 206.71,
-          "to_cradle_mm": 1.9
+          "x": 13.0,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
+        },
+        {
+          "x": 15.26,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
+        },
+        {
+          "x": 17.51,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
+        },
+        {
+          "x": 19.77,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
+        },
+        {
+          "x": 22.02,
+          "y": -78.58,
+          "z": 207.14,
+          "to_cradle_mm": 2.24
+        }
+      ]
+    },
+    "iphone_17_pro_max": {
+      "size_mm": [
+        77.98,
+        163.43,
+        8.75
+      ],
+      "spacers": 1,
+      "bottom_edge_up_backrest_mm": 7.87,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0
+      },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 21.5,
+          "positions": 44,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 21.5,
+          "positions": 44,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 21.5,
+          "positions": 44,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
+      "side_gap_mm": [
+        1.51,
+        1.51
+      ],
+      "screen_behind_hood_mm": 7.9,
+      "top_z_mm": 357.4,
+      "usb_c_plug_overlap_mm3": 713.1,
+      "x_mm": 1.5,
+      "along_mm": 7.869,
+      "camera_to_lid_mm": 37.4,
+      "openings": [
+        {
+          "x": -22.08,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": -19.84,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": -17.58,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": -15.33,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": -13.07,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": -10.82,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 13.81,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 16.07,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 18.32,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 20.58,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 22.83,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
+        },
+        {
+          "x": 25.08,
+          "y": -78.64,
+          "z": 207.98,
+          "to_cradle_mm": 2.47
         }
       ]
     },
@@ -584,7 +851,7 @@
         8.25
       ],
       "spacers": 3,
-      "bottom_edge_up_backrest_mm": 6.92,
+      "bottom_edge_up_backrest_mm": 7.33,
       "ceiling_gap_mm": 0.01,
       "overlap_mm3": {
         "lid": 0.0,
@@ -592,38 +859,478 @@
         "spacer_left_1": 0.0,
         "spacer_right_0": 0.0
       },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 22.0,
+          "positions": 45,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 22.0,
+          "positions": 45,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 22.0,
+          "positions": 45,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
       "side_gap_mm": [
         1.77,
         1.77
       ],
-      "screen_behind_hood_mm": 9.1,
-      "top_z_mm": 343.6,
+      "screen_behind_hood_mm": 8.7,
+      "top_z_mm": 344.2,
+      "usb_c_plug_overlap_mm3": 723.6,
+      "x_mm": 1.5,
+      "along_mm": 7.329,
+      "camera_to_lid_mm": 23.3,
       "openings": [
         {
-          "x": -5.41,
-          "y": -78.81,
-          "z": 207.01,
-          "to_cradle_mm": 1.98
+          "x": -14.53,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
         },
         {
-          "x": 8.41,
-          "y": -78.81,
-          "z": 207.01,
-          "to_cradle_mm": 1.98
+          "x": -12.23,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
         },
         {
-          "x": -15.77,
-          "y": -78.81,
-          "z": 207.01,
-          "to_cradle_mm": 1.98
+          "x": -10.02,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
         },
         {
-          "x": 18.77,
-          "y": -78.81,
-          "z": 207.01,
-          "to_cradle_mm": 1.98
+          "x": 13.0,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
+        },
+        {
+          "x": 15.26,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
+        },
+        {
+          "x": 17.51,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
+        },
+        {
+          "x": 19.77,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
+        },
+        {
+          "x": 22.02,
+          "y": -78.64,
+          "z": 207.38,
+          "to_cradle_mm": 2.27
         }
       ]
+    },
+    "iphone_16": {
+      "size_mm": [
+        71.63,
+        147.64,
+        7.81
+      ],
+      "spacers": 3,
+      "bottom_edge_up_backrest_mm": 7.02,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0
+      },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
+      "side_gap_mm": [
+        1.69,
+        1.69
+      ],
+      "screen_behind_hood_mm": 9.2,
+      "top_z_mm": 342.0,
+      "usb_c_plug_overlap_mm3": 721.8,
+      "x_mm": 1.5,
+      "along_mm": 7.019,
+      "camera_to_lid_mm": 23.8,
+      "openings": [
+        {
+          "x": -14.56,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": -12.31,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": -10.05,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": 13.05,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": 15.31,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": 17.56,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": 19.82,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        },
+        {
+          "x": 22.08,
+          "y": -78.58,
+          "z": 207.01,
+          "to_cradle_mm": 2.2
+        }
+      ]
+    },
+    "iphone_16e": {
+      "size_mm": [
+        71.52,
+        146.71,
+        7.8
+      ],
+      "spacers": 3,
+      "bottom_edge_up_backrest_mm": 7.34,
+      "ceiling_gap_mm": 0.01,
+      "overlap_mm3": {
+        "lid": 0.0,
+        "spacer_left_0": 0.0,
+        "spacer_left_1": 0.0,
+        "spacer_right_0": 0.0
+      },
+      "slide_in_out": {
+        "centre": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "left": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        },
+        "right": {
+          "path_mm": 22.5,
+          "positions": 46,
+          "max_overlap_mm3": 0.0
+        }
+      },
+      "tilt_forward_deg": 30.0,
+      "side_gap_mm": [
+        1.74,
+        1.74
+      ],
+      "screen_behind_hood_mm": 8.9,
+      "top_z_mm": 341.6,
+      "usb_c_plug_overlap_mm3": 697.6,
+      "x_mm": 1.5,
+      "along_mm": 7.335,
+      "camera_to_lid_mm": 46.0,
+      "openings": [
+        {
+          "x": -15.47,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": -12.45,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": -9.43,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": 12.43,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": 15.07,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": 17.71,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": 20.34,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        },
+        {
+          "x": 22.98,
+          "y": -78.43,
+          "z": 207.3,
+          "to_cradle_mm": 2.43
+        }
+      ]
+    }
+  },
+  "stability": {
+    "design_push_n": 2.59,
+    "allowed_stress_mpa": 17.5,
+    "phones": {
+      "box_80x170x12": {
+        "phone_mass_kg": 0.3,
+        "mass_kg": 1.956,
+        "centre_mm": [
+          0.2,
+          -6.5
+        ],
+        "into_screen_n": 6.7,
+        "down_screen_n": 21.1,
+        "across_n": 6.7,
+        "lift_out_push_n": 2.67,
+        "backrest_allowed_push_n": 81.9,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.132,
+          "per_newton_mpa": 0.212,
+          "allowed_push_n": 81.9
+        }
+      },
+      "box_80x170x7": {
+        "phone_mass_kg": 0.3,
+        "mass_kg": 1.956,
+        "centre_mm": [
+          0.2,
+          -6.5
+        ],
+        "into_screen_n": 6.8,
+        "down_screen_n": 22.4,
+        "across_n": 6.9,
+        "lift_out_push_n": 2.67,
+        "backrest_allowed_push_n": 87.6,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.123,
+          "per_newton_mpa": 0.198,
+          "allowed_push_n": 87.6
+        }
+      },
+      "box_75x160x9.5": {
+        "phone_mass_kg": 0.3,
+        "mass_kg": 1.957,
+        "centre_mm": [
+          0.0,
+          -6.8
+        ],
+        "into_screen_n": 7.1,
+        "down_screen_n": 21.6,
+        "across_n": 7.0,
+        "lift_out_push_n": 2.67,
+        "backrest_allowed_push_n": 90.1,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.12,
+          "per_newton_mpa": 0.193,
+          "allowed_push_n": 90.1
+        }
+      },
+      "box_70x146x7": {
+        "phone_mass_kg": 0.3,
+        "mass_kg": 1.958,
+        "centre_mm": [
+          0.0,
+          -7.3
+        ],
+        "into_screen_n": 7.5,
+        "down_screen_n": 22.3,
+        "across_n": 7.3,
+        "lift_out_push_n": 2.67,
+        "backrest_allowed_push_n": 102.1,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.106,
+          "per_newton_mpa": 0.17,
+          "allowed_push_n": 102.1
+        }
+      },
+      "box_70x146x12": {
+        "phone_mass_kg": 0.3,
+        "mass_kg": 1.958,
+        "centre_mm": [
+          0.0,
+          -7.3
+        ],
+        "into_screen_n": 7.4,
+        "down_screen_n": 20.9,
+        "across_n": 7.2,
+        "lift_out_push_n": 2.67,
+        "backrest_allowed_push_n": 95.5,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.113,
+          "per_newton_mpa": 0.182,
+          "allowed_push_n": 95.5
+        }
+      },
+      "iphone_17": {
+        "phone_mass_kg": 0.177,
+        "mass_kg": 1.834,
+        "centre_mm": [
+          0.1,
+          -4.5
+        ],
+        "into_screen_n": 6.8,
+        "down_screen_n": 21.2,
+        "across_n": 6.8,
+        "lift_out_push_n": 1.57,
+        "backrest_allowed_push_n": 99.7,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.064,
+          "per_newton_mpa": 0.175,
+          "allowed_push_n": 99.7
+        }
+      },
+      "iphone_17_pro_max": {
+        "phone_mass_kg": 0.233,
+        "mass_kg": 1.889,
+        "centre_mm": [
+          0.2,
+          -5.4
+        ],
+        "into_screen_n": 6.7,
+        "down_screen_n": 21.4,
+        "across_n": 6.7,
+        "lift_out_push_n": 2.07,
+        "backrest_allowed_push_n": 90.2,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.093,
+          "per_newton_mpa": 0.193,
+          "allowed_push_n": 90.2
+        }
+      },
+      "iphone_16_pro": {
+        "phone_mass_kg": 0.199,
+        "mass_kg": 1.856,
+        "centre_mm": [
+          0.1,
+          -5.1
+        ],
+        "into_screen_n": 6.9,
+        "down_screen_n": 21.3,
+        "across_n": 6.9,
+        "lift_out_push_n": 1.77,
+        "backrest_allowed_push_n": 99.4,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.072,
+          "per_newton_mpa": 0.175,
+          "allowed_push_n": 99.4
+        }
+      },
+      "iphone_16": {
+        "phone_mass_kg": 0.17,
+        "mass_kg": 1.827,
+        "centre_mm": [
+          0.1,
+          -4.4
+        ],
+        "into_screen_n": 6.8,
+        "down_screen_n": 21.2,
+        "across_n": 6.8,
+        "lift_out_push_n": 1.51,
+        "backrest_allowed_push_n": 101.2,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.061,
+          "per_newton_mpa": 0.172,
+          "allowed_push_n": 101.2
+        }
+      },
+      "iphone_16e": {
+        "phone_mass_kg": 0.167,
+        "mass_kg": 1.824,
+        "centre_mm": [
+          0.1,
+          -4.4
+        ],
+        "into_screen_n": 6.8,
+        "down_screen_n": 21.2,
+        "across_n": 6.8,
+        "lift_out_push_n": 1.48,
+        "backrest_allowed_push_n": 101.4,
+        "backrest_worst_section": {
+          "s_mm": 0.5,
+          "walls_area_mm2": 163.6,
+          "weight_mpa": 0.06,
+          "per_newton_mpa": 0.172,
+          "allowed_push_n": 101.4
+        }
+      }
     }
   },
   "printing": {
@@ -704,8 +1411,8 @@
     "deck": "27da47e0782d6254109735aca0d40b2085a19ffe83976dcb27677fd05a46ad6d",
     "lid": "1dc02cab0041d0b2c3899292d7e6b8952cd9dce84767eca22d0e1cb705019fe3",
     "spacers": "411748cd78d0ad1b9b4cfb6c82f1e75402b49e9d356441f0c39ffeb78fbd813f",
-    "iphone_17": "51ead5d62356361ec84a28f217ab7bbd6bc6a7542281f21400c5c765d301529c",
-    "iphone_16_pro": "efb9736215b6b051a3e45cd4f48fab41e10bdf47ffbb6bfed9e617805251924e"
+    "iphone_16_pro": "3ac635c9e9f5e9b20ad4c8b828c89c45910899a3520aaac06a6cf0ccce65eb28",
+    "iphone_17": "e01343a33fffe11f588bcba36c011effebc4ad6007a0eea1765e6349340deeca"
   },
   "outer_size_mm": [
     260.0,

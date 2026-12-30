@@ -471,35 +471,129 @@ def open_chamber(count):
 # Envelope boxes checked in the cradle: width, length, thickness.
 PHONE_BOXES = ((80.0, 170.0, 12.0), (80.0, 170.0, 7.0), (75.0, 160.0, 9.5),
                (70.0, 146.0, 7.0), (70.0, 146.0, 12.0))
-# Phones drawn from Apple's dimensional drawings (Accessory Design Guidelines,
-# "iPhone 17" dated 2025-09-09 and "iPhone 16 Pro" dated 2024-09-19), checked
-# with their rounded corners and edges and the camera on the back.
-# corner: plan radius of the outline (circle through the 45 degree point of
-# the drawn corner profile); edge: radius of the rounded edges (circle
-# through the drawn edge profile, which it meets within 0.15 mm); plateau:
-# x and y ranges from the back view (origin at the top corner on the camera
-# side, x across, y down the phone) and its height above the back glass;
-# lens_height: the camera glass above the back glass, from the drawing.
-# The lens centres and diameters are estimates (centred in the plateau,
-# spaced along it). speaker_x: distances of the bottom-edge openings from one
-# side; port_z: their height above the back glass (mid-thickness).
+BOX_MASS = 0.30                 # kg, taken for the envelope boxes in the tipping check (no drawing)
+
+# USB-C plug envelope from Apple's drawings ("recommended connector keepout",
+# the same on every drawing): a stadium of this width and thickness with
+# R3.25 ends, centred on the connector, kept clear this far out of the
+# bottom face ("mating connector keepout area ... outward 14.0 mm").
+PLUG_KEEPOUT = (12.45, 6.60, 14.0)
+
+
+def envelope_radius(points):
+    """Largest arc, tangent to both faces of a rounded corner or edge, that keeps every drawn profile
+    point inside the modelled solid. points: (u, v) insets of the profile from the two faces."""
+    radius = math.inf
+    for u, v in points:
+        radius = min(radius, u + v + math.sqrt(2 * u * v))
+    return radius
+
+
+def corner_points(values):
+    """Corner profile of Apple's detail A: the listed offsets pair as (a_i, a_(n-i))."""
+    return list(zip(values, reversed(values)))
+
+
+def edge_points(half, pairs):
+    """Edge profile of Apple's detail B: (height from mid-thickness, inset from the side) to (u, v)."""
+    return [(inset, half - z) for z, inset in pairs]
+
+
+def spaced(first, last, count):
+    """Openings drawn at an even pitch with only the end ones dimensioned."""
+    return tuple(first + (last - first) * k / (count - 1) for k in range(count))
+
+
+# Phones drawn from Apple's dimensional drawings (developer.apple.com,
+# accessories/dimensional-drawings), checked with their rounded corners and
+# edges, the camera, the bottom-edge openings and the USB-C plug envelope.
+# Frame of each drawing: the bottom view puts its datum (0.00) on the side
+# away from the camera; openings and connector are distances from it.
+# corner, edge: envelope_radius of the drawn profiles (detail A, detail B; the
+# smaller of the two faces where they differ). plateau: x and y ranges from
+# the back view (origin at the top corner on the camera side) and its height
+# above the back glass; lenses: centre and diameter from detail D;
+# lens_height: camera glass above the back glass. mass: Apple tech specs.
 REAL_PHONES = {
     "iphone_17": {
-        "size": (71.45, 149.61, 7.95), "corner": 12.8, "edge": 2.24,
+        "drawing": "iPhone 17, 2025-09-09", "size": (71.45, 149.61, 7.95), "mass": 0.177,
+        "corner": envelope_radius(corner_points((0.0, 0.02, 0.48, 2.26, 5.56, 9.87, 14.53, 19.23))),
+        "edge": envelope_radius(edge_points(7.95 / 2, ((1.69, 0.0), (2.27, 0.0), (2.85, 0.05), (3.39, 0.27),
+                                                       (3.78, 0.70), (3.93, 1.27)))),
         "plateau": ((1.18, 26.06), (1.34, 43.62), 1.78),
-        "lenses": (((13.62, 13.62), 8.0), ((13.62, 31.34), 8.0)), "lens_height": 3.45,
-        "speaker_x": (42.65, 53.0), "port_z": 3.97,
+        "lenses": (((13.62, 13.62), 16.0), ((13.62, 31.34), 16.0)), "lens_height": 3.45,
+        "openings": (19.71, 22.0, 24.22) + spaced(47.23, 56.25, 5), "opening_d": 1.35,
+        "port_z": 3.97, "connector": 71.45 - 35.72,
+    },
+    "iphone_17_pro_max": {
+        "drawing": "iPhone 17 Pro Max, 2025-09-09", "size": (77.98, 163.43, 8.75), "mass": 0.233,
+        "corner": envelope_radius(corner_points((0.0, 0.04, 0.92, 3.80, 8.46, 13.90, 19.43))),
+        "edge": min(envelope_radius(edge_points(8.75 / 2, ((1.50, 0.01), (2.99, 0.15), (4.24, 0.90),
+                                                           (4.29, 1.20), (4.375, 2.61)))),
+                    envelope_radius(edge_points(8.75 / 2, ((1.44, 0.0), (2.86, 0.17), (4.01, 0.97),
+                                                           (4.35, 2.35), (4.375, 3.79))))),
+        "plateau": ((1.0, 76.98), (1.0, 46.6), 2.55),
+        "lenses": (((14.37, 14.37), 16.2), ((14.37, 33.61), 16.2), ((32.36, 23.99), 16.2)),
+        "lens_height": 2.55 + 1.88,
+        "openings": (15.41, 17.65, 19.91, 22.16, 24.42, 26.67, 51.30, 53.56, 55.81, 58.07, 60.32, 62.57),
+        "opening_d": 1.53, "port_z": 4.375, "connector": 77.98 - 38.99,
     },
     "iphone_16_pro": {
-        "size": (71.45, 149.61, 8.25), "corner": 12.8, "edge": 2.3,
+        "drawing": "iPhone 16 Pro, 2024-09-19", "size": (71.45, 149.61, 8.25), "mass": 0.199,
+        "corner": envelope_radius(corner_points((0.0, 0.04, 0.89, 3.74, 8.36, 13.75, 19.23))),
+        "edge": envelope_radius(edge_points(8.25 / 2, ((1.84, 0.0), (2.86, 0.07), (3.76, 0.58), (4.10, 1.47),
+                                                       (4.12, 2.41)))),
         "plateau": ((1.04, 45.22), (1.04, 46.54), 2.05),
-        "lenses": (((14.17, 14.17), 8.1), ((14.17, 33.41), 8.1), ((32.16, 23.79), 8.1)),
+        "lenses": (((14.17, 14.17), 16.2), ((14.17, 33.41), 16.2), ((32.16, 23.79), 16.2)),
         "lens_height": 4.28,
-        "speaker_x": (42.64, 53.0), "port_z": 4.12,
+        "openings": (19.70, 22.0, 24.21) + spaced(47.23, 56.25, 5), "opening_d": 1.35,
+        "port_z": 4.12, "connector": 71.45 - 35.72,
+    },
+    "iphone_16": {
+        "drawing": "iPhone 16, 2024-09-19", "size": (71.63, 147.64, 7.81), "mass": 0.170,
+        "corner": envelope_radius(corner_points((0.0, 0.04, 0.59, 2.29, 5.24, 9.06, 13.21, 17.40))),
+        "edge": envelope_radius(edge_points(7.81 / 2, ((1.62, 0.0), (2.12, 0.0), (2.61, 0.02), (3.09, 0.13),
+                                                       (3.50, 0.40), (3.77, 0.81)))),
+        "plateau": ((1.09, 26.16), (1.25, 43.72), 1.85),
+        "lenses": (((13.62, 13.62), 16.0), ((13.62, 31.34), 16.0)), "lens_height": 3.48,
+        "openings": (19.75, 22.0, 24.26) + spaced(47.37, 56.39, 5), "opening_d": 1.35,
+        "port_z": 3.91, "connector": 71.63 - 35.81,
+    },
+    "iphone_16e": {
+        "drawing": "iPhone 16e, 2025-03-17", "size": (71.52, 146.71, 7.80), "mass": 0.167,
+        "corner": envelope_radius([(15.89, 0.0), (11.38, 0.07), (6.97, 0.95), (3.22, 3.40), (0.70, 7.20),
+                                   (0.06, 11.63), (0.0, 16.14)]),
+        "edge": envelope_radius(edge_points(7.80 / 2, ((2.71, 0.0), (3.14, 0.01), (3.54, 0.14), (3.79, 0.49),
+                                                       (3.82, 0.91)))),
+        "plateau": None,
+        "lenses": (((13.32, 13.32), 14.97),), "lens_height": 1.68,
+        "openings": spaced(18.79, 24.83, 3) + spaced(46.69, 57.24, 5), "opening_d": 1.53,
+        "port_z": 3.90, "connector": 71.52 - 35.76,
     },
 }
+# Read off the drawings to scale, as nothing dimensions them: the middle
+# opening of the three on the datum side of iPhone 17, 16 Pro and 16 (22.0)
+# and the lower edge of the iPhone 17 Pro Max camera plateau (46.6), and the
+# inset of the iPhone 16e corner profile at 7.20 (0.70). The openings between
+# the two dimensioned ends of each row are taken as evenly spaced.
 
 # ---- Printing ----
+# Material: Bambu PLA Basic, technical data sheet (typical values, ISO 1183 and
+# ISO 527 on specimens printed at 100 % infill).
+DENSITY = 1.24e-3               # g/mm^3
+TENSILE_Z = 35.0                # MPa, across the layers
+STRENGTH_FACTOR = 2.0           # the stress allowed is TENSILE_Z / this
+# Print settings that the strength and mass checks take (README): two walls
+# of 0.42 mm lines and 15 % sparse infill. Only the walls are counted in the
+# strength check; the mass is walls over the whole surface plus the infill.
+PRINT_WALL = 2 * 0.42           # mm
+PRINT_INFILL = 0.15
+GRAVITY = 9.81
+# Fingertip force on a touchscreen, Asakawa et al. 2017 (PubMed 28314216): tap 0.50 +- 0.09 N, sliding gestures
+# 0.79 +- 0.32 to 1.18 +- 0.47 N. The tipping and backrest checks take the largest mean plus three SD, at the
+# top edge of the phone, in each direction.
+DESIGN_PUSH = 1.18 + 3 * 0.47
+
 BUILD_VOLUME = (330.0, 320.0, 325.0)   # Bambu Lab A2L, published value (W x D x H)
 MIN_WALL = 1.2
 MIN_FEATURE = 0.6               # least size of an added primitive

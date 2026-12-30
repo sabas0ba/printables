@@ -9,15 +9,18 @@ cover = "output/preview.png"
 [[fits]]
 part = "Smartphone standing in the cradle (bar type, up to 80 x 170 mm, 7-12 mm thick including a case)"
 sources = [
-    "Apple, Accessory Design Guidelines, iPhone 17 dimensional drawing (2025-09-09): outline 71.45 x 149.61 x 7.95 mm, corner and edge profiles, camera plateau and camera glass heights, bottom-edge openings",
-    "Apple, Accessory Design Guidelines, iPhone 16 Pro dimensional drawing (2024-09-19): outline 71.45 x 149.61 x 8.25 mm, corner and edge profiles, camera plateau and camera glass heights, bottom-edge openings",
+    "Apple, Accessory Design Guidelines, dimensional drawings of iPhone 17, iPhone 17 Pro Max, iPhone 16 Pro, iPhone 16 and iPhone 16e: outline, corner and edge profiles, camera plateau, lenses and camera glass height, bottom-edge openings, USB-C connector position and the recommended connector keepout (12.45 x 6.60 mm, R3.25, 14.0 mm out)",
+    "Apple, tech specs of iPhone 17 (177 g), iPhone 17 Pro Max (233 g), iPhone 16 Pro (199 g), iPhone 16 (170 g) and iPhone 16e (167 g)",
+    "Bambu Lab, PLA Basic technical data sheet: density 1.24 g/cm3, tensile strength 35 MPa across the layers",
     "Target envelope set for this design: width up to 80 mm, length up to 170 mm, thickness 7-12 mm including a case",
 ]
 estimates = [
-    "The rounded edge of each phone is modelled as one circular arc fitted to the drawn edge profile (r 2.24 mm on iPhone 17, 2.3 mm on iPhone 16 Pro, within 0.15 mm of the profile), and the plan corners as a circle through the 45 degree point of the drawn corner",
-    "Lens centres and diameters are estimated within the drawn camera plateau; the backrest ends below the plateau, so they do not set the standing pose",
-    "The drawing gives the bottom-edge openings from one side only, so both mirrored positions are checked",
-    "Phones other than the two drawn models, and phones in cases, are checked as envelope boxes (80 x 170 x 7/12, 75 x 160 x 9.5, 70 x 146 x 7/12 mm) with the spacers their width calls for",
+    "The rounded edges and plan corners of each phone are circular arcs that enclose every point of the drawn profiles (edge 0.82-1.60 mm, corner 11.07-12.97 mm); the profile between the points is replaced by the arc, and the model sits slightly higher in the cradle than the phone",
+    "Read off the drawings to scale: the unlabelled second bottom opening of iPhone 17, 16 Pro and 16, the lower edge of the iPhone 17 Pro Max camera plateau and one point of the iPhone 16e corner profile; the openings between the dimensioned ends of each row are taken as evenly spaced",
+    "Phones other than the five drawn models, and phones in cases, are checked as envelope boxes (80 x 170 x 7/12, 75 x 160 x 9.5, 70 x 146 x 7/12 mm) of 0.30 kg with the USB-C connector at the centre and no camera",
+    "The design push of 2.59 N at the top of the phone is the largest mean fingertip force of sliding gestures in Asakawa et al. 2017 (PubMed 28314216) plus three standard deviations",
+    "Part masses take two perimeters (0.84 mm) and 15 % infill; the backrest strength takes the perimeter walls only (0.76 mm across the 65 degree faces) against 35 MPa / 2, a value measured on annealed specimens at 100 % infill",
+    "No friction is taken in the tipping and lift-out forces",
 ]
 
 [[parts]]

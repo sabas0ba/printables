@@ -12,6 +12,11 @@ Checks:
   (rounded corners and edges, camera plateau and lenses): back on the backrest, slid down until the
   bottom touches the ceiling of the V; no interference with the lid and the spacers, side gaps, the
   speaker openings in the chamber, and the band of the screen behind the hood.
+- Insertion and removal: the phone slid along the backrest, centred and against either side, until it is
+  above the spacers, without meeting the cradle; and how far it tilts forward on its bottom edge.
+- USB-C plug: the drawing's connector keepout at the port of the standing phone, its overlap with the lid.
+- Tipping and strength (mechanics.py): params.DESIGN_PUSH at the top of the phone into the screen, down it
+  and across it does not tip the speaker or take the backrest over the allowed stress.
 """
 import argparse
 import hashlib
@@ -25,10 +30,11 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 import typedsolid
 from typedsolid.cadquery import build
 
-from common import ASSEMBLY, OUT, PARTS, WORK, inspect
+from common import ASSEMBLY, ASSEMBLY_MESHES, OUT, PARTS, WORK, inspect
 import acoustics
 import params as P
 import model
+import mechanics
 
 TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 STL_TOLERANCE = (0.02, 0.1)     # chord (mm) and angle (rad) of the printed STLs
@@ -37,6 +43,10 @@ AREA_TOLERANCE = 0.03           # measured horn area against the law
 SLAB = 0.2                      # thickness of the slabs that measure the horn area
 CONTACT = 0.02                  # phone to ceiling when the phone is counted as touching
 PORT_CLEARANCE = 1.0            # least distance from a speaker opening to the cradle
+SLIDE_STEP = 0.5
+SIDE_TOUCH = 0.05       # mm left beside the phone when it is pushed to one side of the cradle
+TILT_STEP = 1.0         # degrees
+TILT_MAX = 30.0                # mm between the positions of the insertion check (features are 0.6 mm or more)
 
 
 # ---- Environment ----
@@ -153,32 +163,39 @@ def box_phone(width, length, thickness):
 
 
 def phone_solid(spec):
-    """Phone in its own frame: x across (centred), y from the bottom edge (0) to the top, z from the back
-    glass (0) to the display. The camera stands below the back at the top end. Returns the body and the
-    camera (plateau and lenses)."""
+    """Phone in its own frame: x across (centred, the camera side at +x), y from the bottom edge (0) to the
+    top, z from the back glass (0) to the display. The camera stands below the back at the top end.
+    Returns the body and the camera (plateau and lenses)."""
     w, length, t = spec["size"]
     body = (cq.Workplane("XY").box(w, length, t, centered=(True, False, False))
             .edges("|Z").fillet(spec["corner"])
             .faces(">Z or <Z").edges().fillet(spec["edge"]))
-    (px0, px1), (py0, py1), plateau_h = spec["plateau"]
-    plateau = (cq.Workplane("XY").box(px1 - px0, py1 - py0, plateau_h, centered=False)
-               .translate((w / 2 - px1, length - py1, -plateau_h)))
-    camera = plateau
+    camera = None
+    if spec["plateau"] is not None:
+        (px0, px1), (py0, py1), plateau_h = spec["plateau"]
+        camera = (cq.Workplane("XY").box(px1 - px0, py1 - py0, plateau_h, centered=False)
+                  .translate((w / 2 - px1, length - py1, -plateau_h)))
     for (lx, ly), d in spec["lenses"]:
         lens = (cq.Workplane("XY").circle(d / 2).extrude(spec["lens_height"])
                 .translate((w / 2 - lx, length - ly, -spec["lens_height"])))
-        camera = camera.union(lens)
+        camera = lens if camera is None else camera.union(lens)
     return body.val(), camera.val()
 
 
 def ports(spec):
-    """Speaker and microphone openings on the bottom face (frame coordinates): both sides of the
-    connector are listed, since the drawing gives the distances from one side only."""
+    """Speaker and microphone openings on the bottom face (frame coordinates), from the drawing's datum."""
     w = spec["size"][0]
-    xs = []
-    for d in spec["speaker_x"]:
-        xs += [w / 2 - d, d - w / 2]
-    return [(x, 0.0, spec["port_z"]) for x in xs]
+    return [(d - w / 2, 0.0, spec["port_z"]) for d in spec["openings"]]
+
+
+def plug_solid(spec):
+    """USB-C plug envelope below the bottom face (frame coordinates): the drawing's connector keepout."""
+    w = spec["size"][0]
+    width, thickness, depth = P.PLUG_KEEPOUT
+    plug = (cq.Workplane("XY").box(width, depth, thickness, centered=(True, False, True))
+            .edges("|Y").fillet(3.25)
+            .translate((spec["connector"] - w / 2, -depth, spec["port_z"])))
+    return plug.val()
 
 
 def to_world(point, x, along):
@@ -214,8 +231,44 @@ def stand(name, phone, thickness, x, ceiling):
     return high, pose, gap
 
 
-def check_phone(name, phone, camera, size, shapes, openings=()):
-    """Pose and checks of one phone; raises SystemExit if it does not fit."""
+def cradle_region(lid):
+    """The part of the lid that a phone sliding along the backrest can reach: hood, V and backrest."""
+    return lid.intersect(slab_box((-P.HOOD_HALF - 2, P.HOOD_HALF + 2),
+                                  (P.HOOD_FRONT_Y - 1, P.backrest_rear_y(P.BACKREST_TOP_Z) + 1),
+                                  (P.LID_TOP_Z - 0.5, P.BACKREST_TOP_Z + 1)))
+
+
+def slide(whole, x, along, others, lift):
+    """Insertion and removal: the phone slides along the backrest plane from its seat until its lowest point
+    is above the spacer grips. Largest overlap with the cradle and the spacers at each SLIDE_STEP."""
+    clear_z = P.HOOD_TOP_Z + P.SPACER_GRIP + 1.0
+    worst, steps, a = 0.0, 0, along
+    while True:
+        pose = posed(whole, x, a).translate(lift)
+        worst = max([worst] + [overlap(pose, v) for v in others.values()])
+        steps += 1
+        if pose.BoundingBox().zmin > clear_z:
+            return {"path_mm": round(a - along, 1), "positions": steps, "max_overlap_mm3": round(worst, 4)}
+        a += SLIDE_STEP
+
+
+def tilt_out(whole, x, along, thickness, edge, others, lift):
+    """Seated, the phone turns forward (top away from the backrest), rolling on its rounded bottom front edge
+    on the ceiling of the V: about the centre of that edge's arc (the edge itself on a box). The largest angle,
+    in TILT_STEP up to TILT_MAX, reached without meeting the cradle or the spacers."""
+    pivot = cq.Vector(*to_world((0.0, edge, thickness - edge), x, along)) + lift
+    seated = posed(whole, x, along).translate(lift)
+    angle = 0.0
+    while angle + TILT_STEP <= TILT_MAX + 1e-9:
+        turned = seated.rotate(pivot, pivot + cq.Vector(1, 0, 0), angle + TILT_STEP)
+        if any(overlap(turned, v) > 1e-3 for v in others.values()):
+            break
+        angle += TILT_STEP
+    return angle
+
+
+def check_phone(name, phone, camera, size, shapes, openings=(), plug=None, edge=0.0):
+    """Pose and checks of one phone; raises SystemExit if it does not fit or cannot slide in and out."""
     w, length, t = size
     spacers = P.spacer_count(w)
     left, right = P.open_chamber(spacers)
@@ -226,17 +279,24 @@ def check_phone(name, phone, camera, size, shapes, openings=()):
     # Off the backrest and the ceiling by a hundredth, to test for overlap rather than contact.
     ny, nz = P.NORMAL
     fy, fz = P.ALONG
-    lifted = pose.translate(cq.Vector(0, 0.01 * ny + 0.02 * fy, 0.01 * nz + 0.02 * fz))
+    lift = cq.Vector(0, 0.01 * ny + 0.02 * fy, 0.01 * nz + 0.02 * fz)
+    lifted = pose.translate(lift)
     others = {"lid": shapes["lid"], **{k: shapes[k] for k in spacer_ids(spacers)}}
     hits = {k: round(overlap(lifted, v), 4) for k, v in others.items()}
     if any(v > 1e-3 for v in hits.values()):
         raise SystemExit(f"{name} enters {hits}")
     bb = pose.BoundingBox()
     side = (round(bb.xmin - left, 2), round(right - bb.xmax, 2))
+    reach = {"lid": shapes["cradle"], **{k: shapes[k] for k in spacer_ids(spacers)}}
+    # Along the backrest, centred and against either side of the cradle.
+    moves = {f"{tag}": slide(whole, x + dx, along, reach, lift)
+             for tag, dx in (("centre", 0.0), ("left", -(side[0] - SIDE_TOUCH)), ("right", side[1] - SIDE_TOUCH))}
+    if any(m["max_overlap_mm3"] > 1e-3 for m in moves.values()):
+        raise SystemExit(f"{name}: the phone meets the cradle while sliding in or out ({moves})")
+    tilt = tilt_out(whole, x, along, t, edge, reach, lift)
     if min(side) < P.PHONE_SIDE_CLEARANCE - 1e-6:
         raise SystemExit(f"{name}: side gap {side} below {P.PHONE_SIDE_CLEARANCE}")
     # The screen above the hood: the front face meets the plane z = hood top this far up the phone.
-    ny, nz = P.NORMAL
     _, front_y, front_z = to_world((0.0, 0.0, t), x, along)
     hidden = max(0.0, (P.HOOD_TOP_Z - front_z) / P.ALONG[1])
     rows = []
@@ -249,16 +309,25 @@ def check_phone(name, phone, camera, size, shapes, openings=()):
                      "to_cradle_mm": round(clear, 2)})
         if not inside or clear < PORT_CLEARANCE:
             raise SystemExit(f"{name}: an opening at {q} is outside the chamber or against the cradle")
+    plugged = posed(plug, x, along).translate(lift)
+    plug_hit = overlap(plugged, shapes["lid"])
     row = {
         "size_mm": list(size),
         "spacers": spacers,
         "bottom_edge_up_backrest_mm": round(along, 2),
         "ceiling_gap_mm": round(gap, 3),
         "overlap_mm3": hits,
+        "slide_in_out": moves,
+        "tilt_forward_deg": tilt,
         "side_gap_mm": list(side),
         "screen_behind_hood_mm": round(hidden, 1),
         "top_z_mm": round(bb.zmax, 1),
+        "usb_c_plug_overlap_mm3": round(plug_hit, 1),
+        "x_mm": round(x, 2),
+        "along_mm": round(along, 3),
     }
+    if camera is not None:
+        row["camera_to_lid_mm"] = round(distance(posed(camera, x, along), shapes["lid"]), 1)
     if openings:
         row["openings"] = rows
     return pose, row
@@ -266,6 +335,32 @@ def check_phone(name, phone, camera, size, shapes, openings=()):
 
 def spacer_ids(count):
     return [model.spacer_id(side, index) for side, index in P.spacer_places(count)]
+
+
+def mechanics_report(shapes, boxes, phones):
+    """Tipping of the speaker and stress in the backrest for every phone; raises SystemExit if a push of
+    params.DESIGN_PUSH at the top of the phone tips the speaker or takes the backrest over the allowed stress."""
+    feet = mechanics.footprint(shapes["tub"])
+    cases = {name: (P.BOX_MASS, P.PHONE_BOXES[k]) for k, name in enumerate(boxes)}
+    cases.update({name: (spec["mass"], spec["size"]) for name, spec in P.REAL_PHONES.items()})
+    result = {}
+    for name, (mass, size) in cases.items():
+        row = {**boxes, **phones}[name]
+        w, length, t = size
+        x, along = row["x_mm"], row["along_mm"]
+        centre = to_world((0.0, length / 2, t / 2), x, along)
+        top = to_world((0.0, length, t), x, along)
+        parts = [shapes[k] for k in ("tub", "core", "deck", "lid")] + [shapes[k] for k in spacer_ids(row["spacers"])]
+        tip = mechanics.tipping(parts, mass, centre, top[1:], feet)
+        rest = mechanics.backrest(shapes["lid"], mass, along, length)
+        least = min(tip["into_screen_n"], tip["down_screen_n"], tip["across_n"], rest["allowed_push_n"])
+        if least < P.DESIGN_PUSH:
+            raise SystemExit(f"{name}: {least} N at the top of the phone tips the speaker or overloads the backrest")
+        result[name] = {"phone_mass_kg": mass, **tip, "lift_out_push_n": mechanics.lift_out(mass),
+                        "backrest_allowed_push_n": rest["allowed_push_n"],
+                        "backrest_worst_section": rest["worst_section"]}
+    return {"design_push_n": round(P.DESIGN_PUSH, 2), "allowed_stress_mpa": P.TENSILE_Z / P.STRENGTH_FACTOR,
+            "phones": result}
 
 
 # ---- Main ----
@@ -287,20 +382,27 @@ def main():
 
     print("horn areas", flush=True)
     areas = measured_areas(shapes)
+    shapes["cradle"] = cradle_region(shapes["lid"])
     boxes = {}
     for size in P.PHONE_BOXES:
         name = "box_{:g}x{:g}x{:g}".format(*size)
         print(f"phone: {name}", flush=True)
-        boxes[name] = check_phone(name, *box_phone(*size), size, shapes)[1]
+        plug = plug_solid({"size": size, "connector": size[0] / 2, "port_z": size[2] / 2})
+        boxes[name] = check_phone(name, *box_phone(*size), size, shapes, plug=plug)[1]
     phones, poses = {}, {}
     for name, spec in P.REAL_PHONES.items():
         print(f"phone: {name}", flush=True)
         body, camera = phone_solid(spec)
-        poses[name], phones[name] = check_phone(name, body, camera, spec["size"], shapes, ports(spec))
+        poses[name], phones[name] = check_phone(name, body, camera, spec["size"], shapes, ports(spec),
+                                                plug_solid(spec), spec["edge"])
+
+    print("mass, tipping and backrest", flush=True)
+    stands = mechanics_report(shapes, boxes, phones)
 
     shown = spacer_ids(P.spacer_count(P.REAL_PHONES["iphone_17"]["size"][0]))
     scene = {"tub": shapes["tub"], "core": shapes["core"], "deck": shapes["deck"], "lid": shapes["lid"],
-             "spacers": compound(shapes[k] for k in shown), **poses}
+             "spacers": compound(shapes[k] for k in shown),
+             **{k: poses[k] for k in ASSEMBLY_MESHES if k in poses}}
     meshes = {}
     for name, shape in scene.items():
         write_stl(shape, ASSEMBLY / f"{name}.stl", SCENE_TOLERANCE)
@@ -325,6 +427,7 @@ def main():
         "acoustics": acoustics.summary(),
         "phone_boxes": boxes,
         "phones": phones,
+        "stability": stands,
         "printing": printing,
         "assembly_meshes": meshes,
         "outer_size_mm": [P.OUTER_WIDTH, P.OUTER_DEPTH, round(P.BACKREST_TOP_Z, 1)],
