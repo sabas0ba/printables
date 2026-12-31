@@ -7,11 +7,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from common import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, grove_cable_path, scene, servo_cable_path,
+from common import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, scene, servo_cable_path,
                     triangles, window)
 
 BG = "#f3f5f7"
-GROVE, SERVO_CABLE = "#c0392b", "#e67e22"
+SERVO_CABLE = "#e67e22"
 COLORS = {"printed": "#527387", "servo_model": "#3d3d44", "sensors": "#d6a557", "robot": "#b9c0c7"}
 SCENE = ("robot", "printed", "servo_model", "sensors")
 
@@ -54,7 +54,7 @@ def draw_3d(ax, items, elev, azim, title, zoom=1.0, lines=()):
 
 
 def side_view(ax, tilt):
-    """右 (+x) から見た外形と、前後の視野 (25°) の範囲、前側の Grove ケーブル。床は z = 0。"""
+    """右 (+x) から見た外形と、前後の視野 (25°) の範囲、サーボケーブル。床は z = 0。"""
     for name in SCENE:
         t = load(name, tilt)
         area = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])[:, 0]
@@ -75,8 +75,6 @@ def side_view(ax, tilt):
                 far = min(far, -start[2] / direction[2])
             end = start + far * direction
             ax.plot([start[1], end[1]], [start[2], end[2]], color="#b5852f", lw=.8)
-    cable = grove_cable_path(tilt)
-    ax.plot(cable[:, 1], cable[:, 2], color=GROVE, lw=1.6)
     servo_cable = servo_cable_path(1)
     ax.plot(servo_cable[:, 1], servo_cable[:, 2], color=SERVO_CABLE, lw=1.6)
     ax.axhline(0, color="#596673", lw=1)
@@ -100,8 +98,8 @@ def main():
     front = [(t[t[:, :, 1].min(axis=1) > 20], None) for t, _ in items[1:]]
     front = [(t, shaded(t, COLORS[n])) for (t, _), n in zip(front, SCENE[1:])]
     draw_3d(fig.add_subplot(grid[0, 1], projection="3d"), front, 25, -40,
-            "FRONT UNIT FROM BEHIND-RIGHT (CABLES: RED GROVE, ORANGE SERVO)", 1.0,
-            [(grove_cable_path(0), GROVE), (servo_cable_path(1), SERVO_CABLE)])
+            "FRONT UNIT FROM BEHIND-RIGHT (ORANGE: SERVO CABLE)", 1.0,
+            [(servo_cable_path(1), SERVO_CABLE)])
     for index, tilt in enumerate(sorted(TILTS, reverse=True)):
         side_view(fig.add_subplot(grid[1 + index // 2, index % 2]), tilt)
     ax = fig.add_subplot(grid[2, 1])
@@ -120,7 +118,7 @@ def main():
         f"Sensor front at y = {report['layout_mm']['front_y']} mm (axle = 0)",
         "Blue: printed parts.  Dark: servo body (official size) and wheel (official drawing).",
         "Gold: sensor and Grove plug (plug estimated).  Gray: BALA2 Fire estimated from photos.",
-        "Red: Grove cable, tied on the tilt axis. Route from the arm face to the port: not designed.",
+        "Grove cable route: not designed yet.",
         "Orange: assumed servo cable route from the exit (scaled from the drawing) to the fin root.",
     ]
     ax.text(0, .9, "\n".join(lines), fontsize=11, va="top", color="#2f3b45", linespacing=1.8)

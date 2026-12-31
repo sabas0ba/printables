@@ -201,8 +201,8 @@ def arm_features():
     features = [
         add("hub", Cylinder("x", (AXIS_Y, AXIS_Z), HUB_R, hub), "base"),
         add("beam", box(hub, (AXIS_Y, beam_y1), (AXIS_Z + BEAM_Z[0], AXIS_Z + BEAM_Z[1])), "rib"),
-        bevel_edge("beam_top", "x", (beam_y1, AXIS_Z + BEAM_Z[1]), AXIS_Z + BEAM_Z[1] - SENSOR_Z0, hub,
-                   ("minus_y", "minus_z")),
+        bevel_edge("beam_top", "x", (beam_y1, AXIS_Z + BEAM_Z[1]), AXIS_Z + BEAM_Z[1] - SENSOR_Z0,
+                   (HUB_X0, HUB_X1 + BEAM_GUSSET), ("minus_y", "minus_z")),
         # 梁の下面は前へ向けて棚の下面まで緩く上げ、首振りの下端で車体の前下の角から離す
         bevel_edge("beam_bottom", "x", (beam_y1, AXIS_Z + BEAM_Z[0]),
                    (beam_y1 - AXIS_Y - BEAM_SLOPE_Y0, shelf_z[0] - AXIS_Z - BEAM_Z[0]), hub,

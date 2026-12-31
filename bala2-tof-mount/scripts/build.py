@@ -32,7 +32,7 @@ TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 PIN_SOURCE = ROOT / "src" / "pin.scad"
 # pin.scad に写した相手の寸法と、params.py の名前
 PIN_COPIES = {"cb_d": "CB_D", "cb_h": "CB_H", "br_t": "BR_T", "hub_t": "HUB_T", "boss_d": "BOSS_D",
-              "hd_ear_y": "HD_EAR_Y"}
+              "hd_ear_y": "HD_EAR_Y", "pin_d_shaft": "PIN_SHAFT_D"}
 PINS_PER_UNIT = 9             # アーム 3、金具 2、ホイール 2、センサ 2
 STL_TOLERANCE = (0.01, 0.1)   # 印刷用 STL の弦の誤差 (mm) と角度の誤差 (rad)
 SCENE_TOLERANCE = (0.05, 0.2)
@@ -243,6 +243,21 @@ def servo_cable_report(pos):
     return {"robot_wheel_clearance_mm": round(distance(route, wheels), 2)}
 
 
+def pin_play_report():
+    """センサ腕をホイールに留める 2 本のピンのがたによる、チルトの回転のがた。
+
+    ピンの軸と、ホイールの穴・腕の穴の径の差の半分ずつを足した分だけ、ピンが周方向へずれるとみなす
+    (山の締めしろは見込まない安全側)。サーボの可動範囲の端にこのがたを足した角が、首振りの検査範囲
+    (TILT_RANGE) に収まることを確かめる。"""
+    slip = (P.SV_WHEEL_HOLE_D - P.PIN_SHAFT_D) / 2 + (P.PIN_D - P.PIN_SHAFT_D) / 2
+    play = float(np.degrees(slip / P.SV_WHEEL_HOLE_R))
+    reach = P.SERVO_TRAVEL + play
+    assert reach <= min(abs(a) for a in P.TILT_RANGE), (reach, P.TILT_RANGE)
+    return {"pin_slip_mm": round(slip, 3), "play_deg": round(play, 2),
+            "play_at_window_mm": round(float(np.radians(play)) * (P.SENSOR_FRONT_Y - P.AXIS_Y), 2),
+            "servo_travel_plus_play_deg": round(reach, 2), "checked_range_deg": list(P.TILT_RANGE)}
+
+
 # ---- 表示・解析用の外形 ----
 def scenes(shapes, display):
     """確認画像と解析に使う、前後のユニットの外形 (車体座標) を WORK/scenes へ書く。"""
@@ -431,6 +446,7 @@ def main():
         "lean_to_ground_deg_by_down_tilt": lean,
         "servo_wheel": wheel,
         "servo_cable_route": cable,
+        "tilt_pin_play": pin_play_report(),
         "tilts": tilts,
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),
