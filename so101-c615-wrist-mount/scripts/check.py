@@ -17,8 +17,9 @@ def main():
     if report["failures"]:
         raise SystemExit("記録上の検査に失敗がある: " + ", ".join(report["failures"]))
     models = report["typedsolid"]["models"]
-    if sorted(models) != ["camera", "fit", "print"]:
-        raise SystemExit("記録上の typedsolid の検査が 3 つそろっていない")
+    expected = ["camera", "fit", "pin_a", "pin_b", "print", "rigid"]
+    if sorted(models) != expected:
+        raise SystemExit(f"記録上の typedsolid の検査が {len(expected)} つそろっていない")
     print("Validated checks")
 
 

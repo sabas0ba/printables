@@ -1,11 +1,16 @@
-"""typedsolid でマウントを作って検査し、output/mount.stl と output/validation.json を書く。
+"""typedsolid でマウントとピン 2 本を作って検査し、output/*.stl と output/validation.json を書く。
 
 リポジトリのルートで、typedsolid の開発環境の Python から実行する (README 参照)。SO-101 の上流データ
 (reference.toml) を初回だけ ../.work/so-arm100/ へ取得するため、ネットワークを使う。
 
 検査の内容:
-- typedsolid の検査 3 つ (model.py)。帯の嵌合と付け外し・背面の板ばね、造形 (支持なし)、カメラの出し入れと
-  爪の板ばね。必須の規則に失敗があれば止める。
+- typedsolid の検査 (model.py)。帯の嵌合と付け外し・背面の板ばね (fit)、マウントとピンの造形 (print, pin_a,
+  pin_b)、カメラとピンの出し入れとピンの返し (camera)、板ばねを押し切った剛な当たり (rigid)。必須の規則に失敗が
+  あれば止める。
+- カメラの保持 (holding.py)。剛な当たりに対するカメラの全方向のがた、畳んだ台座の蝶番の開き、寸法の誤差の最大の
+  カメラが入ること、板ばねのひずみと押し付け力。帯のグリッパに対するがたとひし形ピンの差し込み。
+- 腕の加減速によるカメラの加速度の上限 (dynamics.py) と、その慣性力による支柱・ホルダの根元・ピン・帯の断面の
+  応力 (sections.py)。
 - SO-101 の実形状 (Wrist_Roll_Follower_SO101.step と MuJoCo モデルの mesh) に対する検査。typedsolid の
   検査で使うグリッパの胴体は帯の高さで実形状の内側に収まる直方体なので、実形状との干渉はここで確かめる。
   取付穴と外形の一致、胴体への食い込み、モータ・可動爪・手首・前腕との隙間、付ける経路、視野。
@@ -19,7 +24,6 @@ import subprocess
 import cadquery as cq
 import numpy as np
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopAbs import TopAbs_IN
 from OCP.gp import gp_Pnt
 import typedsolid
@@ -29,11 +33,18 @@ from common import (CACHE, OUT, PARTS, REFERENCE, STEP, WORK, Arm, fetch, inside
                     near_points, segment_hits, surface_samples, to_gripper_points)
 import params as P
 import model
+import dynamics
+import holding
+import sections
 
 TYPEDSOLID_REV = "df20763f743533f45c8475b87a81ac8354cccc88"
 STL_TOLERANCE = (0.01, 0.1)    # 印刷用 STL の弦の誤差 (mm) と角度の誤差 (rad)
 MESH_TOLERANCE = (0.05, 0.2)   # 検査と画像のメッシュ
-VOXEL = {"fit": 0.5, "print": 0.3, "camera": 0.5}
+VOXEL = {"fit": 0.5, "print": 0.3, "camera": 0.5, "rigid": 0.5, "pin_a": 0.2, "pin_b": 0.2}
+MODELS = {"fit": model.fit_model, "print": model.print_model, "camera": model.camera_model,
+          "rigid": lambda v: model.camera_model(v, state="rigid"),
+          "pin_a": lambda v: model.pin_print_model("a", v), "pin_b": lambda v: model.pin_print_model("b", v)}
+SAFETY_FACTOR = 2.0            # 断面の応力の安全率の基準。規格ではなく、はりの式の近似と造形のばらつきに対する本設計の値
 
 DIAGONAL_FOV = (74.0, 78.0)    # 公表の対角画角 (support.logi.com と製品終了ページ)。画面内の判定は狭い方
 ASPECT = (16, 9)
@@ -70,13 +81,6 @@ def single(shape):
     return solids[0]
 
 
-def distance(a, b):
-    d = BRepExtrema_DistShapeShape(a.wrapped, b.wrapped)
-    d.Perform()
-    assert d.IsDone(), "距離を計算できない"
-    return float(d.Value())
-
-
 def to_print(shape):
     """造形の上 (グリッパ座標の +x) を +z へ回し、最下点を z = 0 に置く。z の移動量も返す。"""
     shape = shape.rotate(cq.Vector(), cq.Vector(0, 1, 0), -90)
@@ -105,9 +109,8 @@ def penetration(shape, points, depth=0.1):
 
 # ---- typedsolid の検査 ----
 def run_checks():
-    models = {"fit": model.fit_model, "print": model.print_model, "camera": model.camera_model}
     results, summary = {}, {}
-    for name, make in models.items():
+    for name, make in MODELS.items():
         result = build(make(VOXEL[name]), cache_dir=WORK / "typedsolid-cache")
         checks = result.report["checks"]
         required = set(result.report["required"])
@@ -182,14 +185,15 @@ def install_path():
     return np.array(slide + shift)
 
 
-def arm_checks(arm, mount, holder_tris, camera_tris):
+def arm_checks(arm, mount, holder_tris, camera_tris, pin_tris):
     """実形状との食い込み・隙間と付ける経路。"""
     out = {}
     gripper = dict(arm.triangles("gripper", np.eye(4)))
     body = surface_samples(gripper["wrist_roll_follower_so101_v1"], 0.5)
     motor = surface_samples(gripper["sts3215_03a_v1"], 0.5)
     mount_tris = mesh(mount)
-    fine = {"mount": surface_samples(mount_tris), "camera": surface_samples(camera_tris)}
+    fine = {"mount": surface_samples(mount_tris), "camera": surface_samples(camera_tris),
+            "pins": surface_samples(pin_tris)}
 
     # 帯が囲む範囲 (帯の高さで腕の先まで) の胴体の点が BODY_OUTLINE の内側にあること
     arm_end = np.where(body[:, 1] >= 0, P.BAND_END[1], P.BAND_END[-1])
@@ -209,7 +213,8 @@ def arm_checks(arm, mount, holder_tris, camera_tris):
     out["moving_jaw_min_gap"] = {"range_deg": [round(math.degrees(v), 1) for v in jaw_range],
                                  **{k: round(v, 2) for k, v in gap.items()}}
 
-    coarse = np.concatenate([surface_samples(mount_tris, 1.0), surface_samples(camera_tris, 1.0)])
+    coarse = np.concatenate([surface_samples(mount_tris, 1.0), surface_samples(camera_tris, 1.0),
+                             surface_samples(pin_tris, 1.0)])
     rolls = np.linspace(*arm.joints["wrist_roll"], 25)
     flexes = np.linspace(*arm.joints["wrist_flex"], 19)
     reach = max(np.linalg.norm(coarse, axis=1)) + ARM_LIMIT
@@ -233,7 +238,8 @@ def arm_checks(arm, mount, holder_tris, camera_tris):
                               cq.Vector(P.BAND_BACK - 1.0, P.TONGUE_ROOT_Y, P.TONGUE_Z[0]))
     rigid = single(mount.cut(tongue))
     rigid_points = surface_samples(mesh(rigid), 0.5)
-    carried = np.concatenate([surface_samples(holder_tris, 1.0), surface_samples(camera_tris, 1.0)])
+    carried = np.concatenate([surface_samples(holder_tris, 1.0), surface_samples(camera_tris, 1.0),
+                              surface_samples(pin_tris, 1.0)])
     fixed = np.concatenate([body, motor])
     jaws = [np.concatenate([p for _, p in arm.samples("moving_jaw_so101_v1", arm.jaw(a), 1.0)])
             for a in (0.0, jaw_range[1])]
@@ -242,7 +248,8 @@ def arm_checks(arm, mount, holder_tris, camera_tris):
     for offset in path:
         moved = rigid_points + offset
         jaw_gap = min(jaw_gap, *(min_distance(moved, j, ARM_LIMIT) for j in jaws),
-                      *(min_distance(camera_tris.reshape(-1, 3) + offset, j, ARM_LIMIT) for j in jaws))
+                      *(min_distance(t.reshape(-1, 3) + offset, j, ARM_LIMIT)
+                        for j in jaws for t in (camera_tris, pin_tris)))
         carried_gap = min(carried_gap, min_distance(carried + offset, fixed, ARM_LIMIT))
         inside += penetration(rigid, near_points(moved, fixed, 2.0) - offset, depth=0.05)
     best = None
@@ -254,8 +261,8 @@ def arm_checks(arm, mount, holder_tris, camera_tris):
     out["install_path"] = {
         "slide_plus_x_mm": SLIDE, "at_y_offset_mm": P.SHIFT, "then_minus_y_mm": P.SHIFT,
         "gripper_points_inside_mount_without_tongue": inside,
-        "holder_and_camera_min_gap_to_gripper": round(carried_gap, 2),
-        "mount_and_camera_min_gap_to_moving_jaw_closed_and_open": round(jaw_gap, 2),
+        "holder_camera_and_pins_min_gap_to_gripper": round(carried_gap, 2),
+        "mount_camera_and_pins_min_gap_to_moving_jaw_closed_and_open": round(jaw_gap, 2),
         "best_wrist_roll_deg": round(best[0], 1), "min_gap_to_wrist_at_that_roll": round(best[1], 2)}
     return out, gripper, fine
 
@@ -322,19 +329,45 @@ def failures(report):
     path = arm["install_path"]
     if path["gripper_points_inside_mount_without_tongue"]:
         f.append("付ける途中で帯か支柱がグリッパに当たる")
-    if path["holder_and_camera_min_gap_to_gripper"] < MOVING_CLEARANCE:
+    if path["holder_camera_and_pins_min_gap_to_gripper"] < MOVING_CLEARANCE:
         f.append("付ける途中でホルダかカメラがグリッパに当たる")
-    if path["mount_and_camera_min_gap_to_moving_jaw_closed_and_open"] < MOVING_CLEARANCE:
+    if path["mount_camera_and_pins_min_gap_to_moving_jaw_closed_and_open"] < MOVING_CLEARANCE:
         f.append("付ける途中で可動爪に当たる")
     if path["min_gap_to_wrist_at_that_roll"] < MOVING_CLEARANCE:
         f.append("どの手首の回転でも付ける途中で手首に当たる")
-    if report["camera_in_holder"]["min_gap_mm"] <= 0:
-        f.append("カメラがホルダに当たる")
+    hold = report["holding"]
+    for k, v in hold["translation_play_mm"].items():
+        if v is None:
+            f.append(f"カメラが {k} へ {holding.REACH_MM} mm 動いても当たらない (抜ける)")
+    for hinge, rows in hold["hinge_play_deg"].items():
+        for k, v in rows.items():
+            if v is None:
+                f.append(f"蝶番 {hinge} の {k} が {holding.REACH_DEG}° 回っても当たらない (台座が開く)")
+    if not hold["largest_camera"]["fits"]:
+        f.append("寸法の誤差の最大のカメラが入らない")
+    for k, v in hold["springs"].items():
+        if max(v["strain_at_max_preload"], v["strain_at_full"]) > P.ALLOWABLE_STRAIN:
+            f.append(f"板ばね {k} のひずみが許容値を超える")
+    weight = P.CAMERA_MASS * dynamics.GRAVITY
+    for k, v in hold["spring_min_force_n"].items():
+        if v <= weight:
+            f.append(f"板ばねの {k} の最小の押し付け力がカメラの重さ以下")
+    band = report["band_play"]
+    for k, v in band["translation_mm"].items():
+        if v is None:
+            f.append(f"帯が {k} へ動いても当たらない")
+    if band["translation_mm"]["plus_y"] is not None and band["translation_mm"]["plus_y"] >= band["peg_length_mm"]:
+        f.append("帯の +y のがたがひし形ピンの差し込み以上で、ピンが抜ける")
+    for k, v in band["rotation_deg"].items():
+        if v is None:
+            f.append(f"帯が {k} に回っても当たらない")
+    if not report["sections"]["passes"]:
+        f.append(f"断面の安全率が {SAFETY_FACTOR} を下回る")
     for name in ("fingertip", "fixed_jaw_tip", "moving_jaw_tip"):
         if not (view[name]["in_frame"] and view[name]["visible"]):
             f.append(f"{name} がカメラに映らない")
     if view["fov_edge_rays_meeting_the_mount"]:
-        f.append("マウントが視野に入る")
+        f.append("マウントかピンが視野に入る")
     return f
 
 
@@ -348,27 +381,46 @@ def main():
     mount = single(results["fit"].shapes["mount"])
     holder_local = single(results["camera"].shapes["holder"])
     camera_local = results["camera"].shapes["camera"]
+    pins_local = {n: single(results["camera"].shapes[f"pin_{n}"]) for n in model.PINS}
 
     report = {}
     placed, shift = to_print(mount)
     write_stl(placed, OUT / "mount.stl")
     report["mount"] = {"quantity": PARTS["mount"], "print_z_shift_mm": round(shift, 6), **inspect(OUT / "mount.stl")}
-    print("Validated: mount", flush=True)
+    for n, pin in pins_local.items():
+        # ピンの造形の上はカメラ座標の +x。to_print は +x を +z へ回す
+        placed, shift = to_print(pin)
+        write_stl(placed, OUT / f"pin_{n}.stl")
+        report[f"pin_{n}"] = {"quantity": PARTS[f"pin_{n}"], "print_z_shift_mm": round(shift, 6),
+                              **inspect(OUT / f"pin_{n}.stl")}
+    print("Validated: mount and pins", flush=True)
 
     holder_tris = to_gripper_points(mesh(holder_local))
     camera_tris = to_gripper_points(mesh(camera_local))
+    pin_tris = np.concatenate([to_gripper_points(mesh(p)) for p in pins_local.values()])
     np.save(WORK / "scenes" / "camera_local.npy", mesh(camera_local))
     np.save(WORK / "scenes" / "holder_local.npy", mesh(holder_local))
+    for n, pin in pins_local.items():
+        np.save(WORK / "scenes" / f"pin_{n}_local.npy", mesh(pin))
 
     arm = Arm()
     report["typedsolid"] = {"revision": rev, "models": summary}
     report["upstream"] = REFERENCE["upstream"]
     report["step"] = check_step()
-    report["arm"], gripper, _ = arm_checks(arm, mount, holder_tris, camera_tris)
-    report["camera_in_holder"] = {"min_gap_mm": round(distance(holder_local, camera_local), 3), "fit_mm": P.FIT,
-                                  "catch_gap_mm": P.CATCH_GAP}
+    report["arm"], gripper, _ = arm_checks(arm, mount, holder_tris, camera_tris, pin_tris)
+    print("holding", flush=True)
+    report["holding"] = holding.run(results["rigid"].shapes)
+    report["band_play"] = holding.band_play(results["fit"].shapes)
+    print("dynamics", flush=True)
+    pins_volume = sum(p.Volume() for p in pins_local.values())
+    report["dynamics"] = dynamics.run(mount.Volume() + pins_volume, mount.Center().toTuple())
+    print("sections", flush=True)
+    force = (P.CAMERA_MASS + report["dynamics"]["mount_mass_kg"]) * report["dynamics"]["peak_m_s2"]
+    report["sections"] = sections.run(mount, dynamics.camera_corners_m() * 1000.0, force,
+                                      report["dynamics"]["camera_force_n"], SAFETY_FACTOR)
+    report["sections"]["force_n"] = round(force, 2)
     print("view", flush=True)
-    report["view"] = view_checks(arm, gripper, mesh(mount))
+    report["view"] = view_checks(arm, gripper, np.concatenate([mesh(mount), pin_tris]))
     report["failures"] = failures(report)
     (OUT / "validation.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({k: v for k, v in report.items() if k != "typedsolid"}, indent=2, ensure_ascii=False))

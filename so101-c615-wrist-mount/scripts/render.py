@@ -1,4 +1,4 @@
-"""build.py が書いた STL と外形から確認画像 (output/views.png, preview.png, usage.png) を作る。
+"""build.py が書いた STL と外形から確認画像 (output/views.png, pins.png, preview.png, usage.png) を作る。
 
 usage.png は SO-ARM100 の mesh (reference.toml) を使う。build.py の後に、同じ環境で実行する。
 """
@@ -82,6 +82,8 @@ def main():
     camera_local = np.load(WORK / "scenes" / "camera_local.npy")
     holder_local = np.load(WORK / "scenes" / "holder_local.npy")
     camera = to_gripper_points(camera_local)
+    pins_local = [np.load(WORK / "scenes" / f"pin_{n}_local.npy") for n in ("a", "b")]
+    pins = np.concatenate([to_gripper_points(p) for p in pins_local])
 
     views = Image.new("RGB", (1600, 1010), "#e9eef0")
     flat = [part(printed, PART)]
@@ -91,13 +93,21 @@ def main():
                f"PRINT  ·  SIDE  ·  {size[1]:.0f} x {size[2]:.0f} mm")
     draw_scene(views, [part(mount, PART)], (24, 518, 760, 468), *viewer((-0.55, -0.45, 0.70)),
                "BAND, BACK SPRING AND PEGS")
-    draw_scene(views, [part(holder_local, PART), part(camera_local, CAMERA)], (816, 518, 760, 468),
-               *viewer((0.75, -0.55, -0.35)), "HOLDER FROM BEHIND  ·  SIDE SPRING HOOK")
+    draw_scene(views, [part(holder_local, PART), *(part(p, MOUNT) for p in pins_local), part(camera_local, CAMERA)],
+               (816, 518, 760, 468),
+               *viewer((0.75, -0.55, -0.35)), "HOLDER FROM BEHIND  ·  SPRINGS AND PIN TIPS")
     views.save(OUT / "views.png", optimize=True)
 
+    pin_view = Image.new("RGB", (1600, 520), "#e9eef0")
+    for i, n in enumerate(("a", "b")):
+        printed_pin = triangles(OUT / f"pin_{n}.stl")
+        draw_scene(pin_view, [part(printed_pin, MOUNT)], (24 + i * 792, 24, 760, 472), *viewer((0.45, -0.55, 0.70)),
+                   f"PIN {n.upper()}  ·  PRINT ORIENTATION")
+    pin_view.save(OUT / "pins.png", optimize=True)
+
     preview = Image.new("RGB", (1600, 950), "#e9eef0")
-    draw_scene(preview, [part(mount, PART), part(camera, CAMERA)], (25, 25, 1550, 900),
-               *viewer((0.55, -0.40, -0.73)), "SO-101 C615 WRIST HOLDER  ·  ONE PART, NO HARDWARE", padding=90)
+    draw_scene(preview, [part(mount, PART), part(pins, MOUNT), part(camera, CAMERA)], (25, 25, 1550, 900),
+               *viewer((0.55, -0.40, -0.73)), "SO-101 C615 WRIST HOLDER  ·  MOUNT AND 2 PINS, NO HARDWARE", padding=90)
     preview.save(OUT / "preview.png", optimize=True)
 
     fetch()
@@ -106,7 +116,7 @@ def main():
     scene = [part(t, GRIPPER if name == "wrist_roll_follower_so101_v1" else ARM) for name, t in gripper]
     scene += [part(t, GRIPPER) for _, t in arm.triangles("moving_jaw_so101_v1", arm.jaw(0.3))]
     scene += [part(t, WRIST) for _, t in arm.triangles("wrist", arm.gripper_from_wrist(0.0))]
-    scene += [part(mount, MOUNT), part(camera, CAMERA)]
+    scene += [part(mount, MOUNT), part(pins, MOUNT), part(camera, CAMERA)]
     usage = Image.new("RGB", (1600, 1000), "#e9eef0")
     draw_scene(usage, scene, (24, 24, 900, 952), *viewer((0.75, 0.80, 0.35)), "ON THE GRIPPER")
     draw_scene(usage, scene, (948, 24, 628, 952), (0, 1, 0), (0, 0, 1), (1, 0, 0), "SIDE  ·  FINGERS DOWN")

@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import params as P  # noqa: E402
 
-PARTS = {"mount": 1}
+PARTS = {"mount": 1, "pin_a": 1, "pin_b": 1}
 
 
 # ---- STL ----
