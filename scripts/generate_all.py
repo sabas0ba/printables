@@ -27,8 +27,6 @@ MODELS = {
     "cmf-watch-3-pro-charging-dock": ("dock.stl", "coupon.stl", "views.png", "sections.png",
                                       "preview.png", "usage.png"),
     "yubikey-5c-nfc-case": ("sleeve.stl", "views.png", "sections.png", "preview.png"),
-    "google-nest-hub-turntable": ("base.stl", "platter.stl", "views.png", "sections.png",
-                                  "preview.png"),
     "yubikey-5c-nfc-silicone-case": ("sleeve.stl", "views.png", "sections.png",
                                      "preview.png"),
     "so101-desk-clamp": ("rib.stl", "saddle.stl", "nut-bridge.stl", "screw.stl",
@@ -59,8 +57,8 @@ def main():
         for name in ("generate.py", "render.py"):
             subprocess.run([sys.executable, str(ROOT / model / name)], cwd=ROOT, check=True)
 
-    subprocess.run([sys.executable, str(ROOT / "slipper-stand/scripts/check.py")],
-                   cwd=ROOT, check=True)
+    for check in ("slipper-stand/scripts/check.py", "google-nest-hub-turntable/scripts/check.py"):
+        subprocess.run([sys.executable, str(ROOT / check)], cwd=ROOT, check=True)
     current = outputs()
     if args.check and set(current) != set(previous):
         changed = sorted(str(p.relative_to(ROOT)) for p in set(current) ^ set(previous))
