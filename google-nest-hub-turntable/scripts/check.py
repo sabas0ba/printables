@@ -15,7 +15,8 @@ def check_kit(name, checks):
     if min(checks["stop_deg"]["plus_deg"], -checks["stop_deg"]["minus_deg"]) < params.MIN_TRAVEL_DEG:
         raise SystemExit(f"{name}: 記録上のストッパの角度が足りない")
     foot = checks["foot"]
-    if len(foot["variants"]) != 13 or foot["min_torque_over_friction"] < foot["required_ratio"]:
+    if (len(foot["seated"]) != 13 or len(foot["hold"]["variants"]) != 5
+            or foot["min_torque_over_friction"] < foot["required_ratio"]):
         raise SystemExit(f"{name}: 記録上の回り止めが足りない")
 
 

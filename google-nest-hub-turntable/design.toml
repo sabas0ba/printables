@@ -1,5 +1,5 @@
 title = "Google Nest Hub turntable"
-summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's stadium-shaped foot rests on the front and rear slopes of a seat that makes the platter turn with the display, the platter slides on a central land around a hollow spigot and turns 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free. A second platter fits the earlier base already printed from PR 21"
+summary = "Two printed plates for the 7-inch Nest Hub (2nd gen): the display's foot, estimated as a stadium (no published shape), rests on the front and rear slopes of a seat meant to make the platter turn with the display, the platter slides on a central land around a hollow spigot and turns 176 degrees each way against a printed stop, the power cable runs through the centre, no purchased parts, support-free. A second platter fits the earlier base already printed from PR 21"
 prototype = true
 added = 2026-12-27
 lang = "ja"
@@ -15,9 +15,13 @@ sources = [
 estimates = [
   "Foot 115-127 x 64-70 mm (nominal 121 x 67), scaled from the photos, not measured; checked as a stadium solid at the nominal size and the four corners",
   "Power jack about 30 mm right of centre seen from the rear, scaled from a rear photo; no public drawing gives it; the plug path is checked for any position 20-40 mm right of centre",
-  "Power cable up to 4 mm and plug up to 14 mm across and 25 mm long, assumed",
+  "Plug bottom at least 3.0-6.3 mm (base A) or 3.0-7.8 mm (base B) above the foot, depending on foot depth, so it clears the rear slope kept across the plug opening; a rear photo on the first seat gives about 6.3-9.0 mm, read from the photo and not measured",
+  "Power cable up to 4 mm and plug up to 14 mm across, 15-25 mm long, plug top within 30 mm above the foot, assumed; the 1.5 m cable length is official",
+  "Allowed twist of the power cable not known; the bend radius follows HD 516 S2 / DIN VDE 0298-300 (4 x diameter for moving use); the computed twist (about 780 degrees per metre if spread) is beyond the highest torsion class in igus's cable classification (360 degrees with 1 m of cable)",
+  "Cable loop on the floor behind the seat is not guided; the check only shows a path with 16 mm bend radius exists for each plug position",
+  "Hub centre of mass above the foot centre at half the height, assumed",
   "Display lower edge at least 10 mm above the foot, assumed",
-  "PLA on PLA friction coefficient 0.3 at the central land, assumed",
+  "Friction coefficient 0.3 for PLA on PLA at the central land and for the base on the desk, assumed",
 ]
 
 [[fits]]
@@ -37,7 +41,7 @@ description = "Base on the table: central sliding land, hollow centring spigot, 
 [[parts]]
 file = "output/platter.stl"
 quantity = 1
-description = "Turning platter with the seat for the display's foot (45-degree slopes), plug opening, cable grooves and the front tab that stops against the post; printed with its flat underside on the bed"
+description = "Turning platter with the seat for the display's foot (50-degree slopes, the rear slope kept up to 7.06 mm across the plug opening), plug opening above it, a floor behind the seat for the cable loop, cable grooves and the front tab that stops against the post; printed with its flat underside on the bed"
 
 [[parts]]
 file = "output/old-base.stl"
@@ -47,4 +51,4 @@ description = "Base from PR 21, already printed: annular sliding land, hollow sp
 [[parts]]
 file = "output/platter-old-base.stl"
 quantity = 0
-description = "Platter for the PR 21 base; replaces platter.stl: a lower disc rests on the land inside the stop block, the seat (60-degree slopes) sits on 45-degree chamfered blocks above the block, and a rear tooth stops against the block; printed with its flat underside on the bed"
+description = "Platter for the PR 21 base; replaces platter.stl: a lower disc rests on the land inside the stop block, the seat (60-degree slopes, the rear slope kept up to 9.36 mm across the plug opening) and the cable floor behind it sit on 45-degree chamfered blocks above the block, and a rear tooth stops against the block; printed with its flat underside on the bed"

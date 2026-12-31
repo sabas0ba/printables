@@ -58,19 +58,17 @@ def hub_edges(deg, z0):
     return lines
 
 
-def cable_path(seat, deg):
-    """電源ケーブルの想定経路の中心線: ジャックから後ろへ、上面の溝で中心へ、軸の中を下り、台座の下を後ろへ。"""
-    z = seat.deck_z + seat.rest_height(P.FOOT_DEPTH[1])
-    y_plug = -P.FOOT_DEPTH[1] / 2 - P.PLUG_LENGTH
-    g = seat.groove_floor + P.CABLE_DIAMETER / 2
-    moving = np.array([[P.JACK_X, -P.FOOT_DEPTH[1] / 2, z + 8], [P.JACK_X, y_plug, z + 8],
-                       [P.JACK_X, P.GROOVE_BACK_Y, g], [0, P.GROOVE_BACK_Y, g], [0, 0, g]])
-    fixed = np.array([[0, 0, g], [0, 0, 2], [0, -P.BASE_RADIUS - 8, 2]])
-    return rotate_z(moving, deg), fixed
+def cable_path(kit_name, deg):
+    """電源ケーブルの中心線 (build.py が検査した経路のうち、公称の底面とジャックの位置のもの)。
+    回転板に付く区間は deg だけ回し、台座に固定の区間はそのまま返す。"""
+    report = json.loads((OUT / "validation.json").read_text())
+    path = report["assembly_checks"][kit_name]["cable"]["preview_path"]
+    return rotate_z(np.array(path["moving"]), deg), np.array(path["fixed"])
 
 
 def preview(kit):
     name, base, platter, seat, suffix, _ = kit
+    kit_name = "new" if base == "base" else "printed"
     fig = plt.figure(figsize=(9, 7), dpi=110, facecolor=BG)
     ax = fig.add_subplot(projection="3d", computed_zorder=False)
     tris = [placed(base), rotate_z(placed(platter), PREVIEW_DEG)]
@@ -81,7 +79,7 @@ def preview(kit):
     ax.plot(*loop.T, color=FOOT, lw=2)
     for line in hub_edges(PREVIEW_DEG, z + P.SCREEN_LIFT):
         ax.plot(*line.T, color=HUB, lw=1, alpha=.6)
-    moving, fixed = cable_path(seat, PREVIEW_DEG)
+    moving, fixed = cable_path(kit_name, PREVIEW_DEG)
     ax.plot(*moving.T, color=CABLE, lw=2.2)
     ax.plot(*fixed.T, color=CABLE, lw=2.2, ls="--")
     ax.set(xlim=(-100, 100), ylim=(-100, 100), zlim=(0, 160))

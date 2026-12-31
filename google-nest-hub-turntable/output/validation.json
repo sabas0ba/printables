@@ -3,29 +3,29 @@
     "quantity": 1,
     "print_z_shift_mm": -0.0,
     "size_mm": [
-      184.0,
-      183.981,
+      200.0,
+      199.977,
       18.0
     ],
-    "solid_volume_cm3": 236.468,
+    "solid_volume_cm3": 279.613,
     "triangles": 2052,
     "watertight": true,
     "components": 1,
-    "sha256": "4cdeded543ef598e87d57d9a94a12a8c1fa1c3ae9390197cc81c78df2fbc0e17"
+    "sha256": "2ca811a520ee9c88e40cb4b6bf1282336c7b9a46e5a3f741315fc27e9d897bae"
   },
   "platter": {
     "quantity": 1,
     "print_z_shift_mm": -10.0,
     "size_mm": [
-      160.0,
-      168.0,
-      20.0
+      176.0,
+      183.975,
+      35.0
     ],
-    "solid_volume_cm3": 244.514,
-    "triangles": 1670,
+    "solid_volume_cm3": 505.538,
+    "triangles": 1630,
     "watertight": true,
     "components": 1,
-    "sha256": "f9a7d565153f44dd299c5838c41ae49bfe158c37436be6e0b107fd1cf078b112"
+    "sha256": "9d503b31a43e6d21c152435b3d7cbc618f7bc5103ae55ac25052f775b93b972d"
   },
   "old-base": {
     "quantity": 0,
@@ -52,14 +52,14 @@
     "print_z_shift_mm": -11.5,
     "size_mm": [
       137.0,
-      130.981,
-      34.4
+      146.981,
+      50.5
     ],
-    "solid_volume_cm3": 255.184,
-    "triangles": 1768,
+    "solid_volume_cm3": 446.26,
+    "triangles": 1758,
     "watertight": true,
     "components": 1,
-    "sha256": "80aa5f9b7f598981834fcdf4a307efab50ce94eec5cfa6bacd7e5817b9de52e5"
+    "sha256": "a3d4c5c3da892f4a5c92bde92db1616b96915203d545184d55318751a10c14ff"
   },
   "assembly_checks": {
     "new": {
@@ -77,7 +77,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -88,9 +88,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x64": {
@@ -100,7 +100,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -111,19 +111,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x70": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -134,9 +134,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x64": {
@@ -146,7 +146,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -157,19 +157,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x70": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -180,9 +180,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x64_right": {
@@ -192,7 +192,7 @@
             ],
             "shift_x_mm": 8.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -203,9 +203,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x64_left": {
@@ -215,7 +215,7 @@
             ],
             "shift_x_mm": -8.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -226,19 +226,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x70_right": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 8.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -249,19 +249,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_115x70_left": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": -8.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -272,9 +272,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x64_right": {
@@ -284,7 +284,7 @@
             ],
             "shift_x_mm": 2.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -295,9 +295,9 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x64_left": {
@@ -307,7 +307,7 @@
             ],
             "shift_x_mm": -2.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -318,19 +318,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x70_right": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 2.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -341,19 +341,19 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           },
           "foot_127x70_left": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": -2.0,
             "voxel_mm": 0.25,
-            "passed": 60,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -364,183 +364,366 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 7057.39 mm³, base 11713 mm³",
+              "hinge barrel Ø42 mm around z=[0.0, 0.0]: platter 16075 mm³, base 11713 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
-              "minimum running clearance 0.7959 mm against base at -176.0 deg (required ≥ 0.5 mm)"
+              "minimum running clearance 1 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
           }
         }
       },
       "foot": {
-        "seat_slope_deg": 45.0,
+        "seat_slope_deg": 50.0,
         "friction": 0.3,
+        "rear_slope_kept_in_plug_opening_mm": 7.065,
         "land_radius_mm": [
           15.8,
           20.0
         ],
         "land_effective_radius_mm": 17.98,
-        "friction_torque_Nm": 0.0456,
+        "friction_torque_Nm": 0.0627,
         "required_ratio": 2.0,
-        "worst_variant": "foot_115x70",
-        "min_torque_over_friction": 2.47,
-        "variants": {
+        "seated": {
           "foot_121x67": {
-            "rest_height_above_deck_mm": 3.0,
-            "side_play_mm": 5.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.907,
-              "-1": 0.437,
-              "+1": 0.445,
-              "+2": 0.916
-            },
-            "turn_torque_Nm": 0.137,
-            "torque_over_friction": 3.01
+            "rest_height_above_deck_mm": 3.575,
+            "side_play_mm": 5.0
           },
           "foot_115x64": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 8.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.855,
-              "-1": 0.411,
-              "+1": 0.419,
-              "+2": 0.863
-            },
-            "turn_torque_Nm": 0.129,
-            "torque_over_friction": 2.83
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 8.0
           },
           "foot_115x70": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 8.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.751,
-              "-1": 0.359,
-              "+1": 0.367,
-              "+2": 0.759
-            },
-            "turn_torque_Nm": 0.113,
-            "torque_over_friction": 2.47
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 8.0
           },
           "foot_127x64": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 2.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.064,
-              "-1": 0.516,
-              "+1": 0.524,
-              "+2": 1.073
-            },
-            "turn_torque_Nm": 0.162,
-            "torque_over_friction": 3.55
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 2.0
           },
           "foot_127x70": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 2.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.96,
-              "-1": 0.464,
-              "+1": 0.472,
-              "+2": 0.968
-            },
-            "turn_torque_Nm": 0.146,
-            "torque_over_friction": 3.19
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 2.0
           },
           "foot_115x64_right": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.855,
-              "-1": 0.411,
-              "+1": 0.419,
-              "+2": 0.863
-            },
-            "turn_torque_Nm": 0.129,
-            "torque_over_friction": 2.83
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 0.0
           },
           "foot_115x64_left": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.855,
-              "-1": 0.411,
-              "+1": 0.419,
-              "+2": 0.863
-            },
-            "turn_torque_Nm": 0.129,
-            "torque_over_friction": 2.83
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 0.0
           },
           "foot_115x70_right": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.751,
-              "-1": 0.359,
-              "+1": 0.367,
-              "+2": 0.759
-            },
-            "turn_torque_Nm": 0.113,
-            "torque_over_friction": 2.47
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 0.0
           },
           "foot_115x70_left": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.751,
-              "-1": 0.359,
-              "+1": 0.367,
-              "+2": 0.759
-            },
-            "turn_torque_Nm": 0.113,
-            "torque_over_friction": 2.47
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 0.0
           },
           "foot_127x64_right": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.064,
-              "-1": 0.516,
-              "+1": 0.524,
-              "+2": 1.073
-            },
-            "turn_torque_Nm": 0.162,
-            "torque_over_friction": 3.55
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 0.0
           },
           "foot_127x64_left": {
-            "rest_height_above_deck_mm": 1.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.064,
-              "-1": 0.516,
-              "+1": 0.524,
-              "+2": 1.073
-            },
-            "turn_torque_Nm": 0.162,
-            "torque_over_friction": 3.55
+            "rest_height_above_deck_mm": 1.788,
+            "side_play_mm": 0.0
           },
           "foot_127x70_right": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.96,
-              "-1": 0.464,
-              "+1": 0.472,
-              "+2": 0.968
-            },
-            "turn_torque_Nm": 0.146,
-            "torque_over_friction": 3.19
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 0.0
           },
           "foot_127x70_left": {
-            "rest_height_above_deck_mm": 4.5,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 0.96,
-              "-1": 0.464,
-              "+1": 0.472,
-              "+2": 0.968
-            },
-            "turn_torque_Nm": 0.146,
-            "torque_over_friction": 3.19
+            "rest_height_above_deck_mm": 5.065,
+            "side_play_mm": 0.0
           }
-        }
+        },
+        "hold": {
+          "method": "底面の左右・前後のずれを自由にし、受け皿の上面の高さの格子 (0.1 mm) で最も低く置ける高さを探す",
+          "angles_deg": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ],
+          "friction_torque_Nm": 0.06270655229698326,
+          "worst_variant": "foot_115x70",
+          "min_torque_over_friction": 2.37,
+          "variants": {
+            "foot_121x67": {
+              "rest_z_mm": 40.575,
+              "rest_shift_mm": [
+                -4.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 1.684,
+                  "shift_mm": [
+                    -4.79,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.123,
+                  "shift_mm": [
+                    -2.27,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.562,
+                  "shift_mm": [
+                    -4.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.562,
+                  "shift_mm": [
+                    -4.5,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.123,
+                  "shift_mm": [
+                    -4.77,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 1.684,
+                  "shift_mm": [
+                    -4.79,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.561,
+              "turn_torque_Nm": 0.1761,
+              "torque_over_friction": 2.81
+            },
+            "foot_115x64": {
+              "rest_z_mm": 38.788,
+              "rest_shift_mm": [
+                -7.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 1.59,
+                  "shift_mm": [
+                    -7.78,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.061,
+                  "shift_mm": [
+                    -7.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.53,
+                  "shift_mm": [
+                    -7.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.53,
+                  "shift_mm": [
+                    -7.0,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.061,
+                  "shift_mm": [
+                    -7.27,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 1.59,
+                  "shift_mm": [
+                    -3.03,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.53,
+              "turn_torque_Nm": 0.1662,
+              "torque_over_friction": 2.65
+            },
+            "foot_115x70": {
+              "rest_z_mm": 42.065,
+              "rest_shift_mm": [
+                -6.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 1.419,
+                  "shift_mm": [
+                    -7.78,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 0.946,
+                  "shift_mm": [
+                    -7.26,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.473,
+                  "shift_mm": [
+                    -7.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.473,
+                  "shift_mm": [
+                    -7.75,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 0.946,
+                  "shift_mm": [
+                    -7.76,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 1.419,
+                  "shift_mm": [
+                    -7.53,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.473,
+              "turn_torque_Nm": 0.1483,
+              "torque_over_friction": 2.37
+            },
+            "foot_127x64": {
+              "rest_z_mm": 38.788,
+              "rest_shift_mm": [
+                -1.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 1.965,
+                  "shift_mm": [
+                    -1.79,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.31,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.655,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.655,
+                  "shift_mm": [
+                    -1.25,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.31,
+                  "shift_mm": [
+                    -0.77,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 1.965,
+                  "shift_mm": [
+                    -1.54,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.655,
+              "turn_torque_Nm": 0.2054,
+              "torque_over_friction": 3.28
+            },
+            "foot_127x70": {
+              "rest_z_mm": 42.065,
+              "rest_shift_mm": [
+                -1.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 1.793,
+                  "shift_mm": [
+                    -1.79,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.196,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.598,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.598,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.196,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 1.793,
+                  "shift_mm": [
+                    -1.79,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.598,
+              "turn_torque_Nm": 0.1874,
+              "torque_over_friction": 2.99
+            }
+          }
+        },
+        "worst_variant": "foot_115x70",
+        "min_torque_over_friction": 2.37
       },
       "turn_sweep": {
         "range_deg": [
@@ -549,8 +732,8 @@
         ],
         "step_deg": 1.0,
         "required_clearance_mm": 0.5,
-        "min_clearance_mm": 0.796,
-        "at_deg": -176.0,
+        "min_clearance_mm": 0.8,
+        "at_deg": -47.0,
         "clearance_by_22deg_mm": {
           "-176": 0.8,
           "-154": 0.8,
@@ -572,15 +755,569 @@
         }
       },
       "stop_deg": {
-        "plus_deg": 176.553,
-        "minus_deg": -176.553
+        "plus_deg": 176.855,
+        "minus_deg": -176.855
       },
-      "max_platter_tilt_deg": 0.95,
+      "cable": {
+        "bend_radius_required_mm": 16.0,
+        "bend_radius_basis": "HD 516 S2 / DIN VDE 0298-300、外径 8 mm 以下の可とうケーブルを動かす用途で 4D",
+        "min_bend_radius_mm": 16.0,
+        "overlap_with_own_part_mm3": {
+          "upper_in_platter_mm3": 7e-06,
+          "lower_in_base_mm3": 0.0,
+          "loop_jack20_foot_115x64_left_plug15_high_in_platter_mm3": 0.0,
+          "loop_jack20_foot_115x64_left_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack20_foot_115x70_plug15_high_in_platter_mm3": 0.0,
+          "loop_jack20_foot_121x67_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack40_foot_115x64_right_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack40_foot_115x70_right_plug25_high_in_platter_mm3": 0.0
+        },
+        "min_clearance_while_turning_mm": {
+          "platter_cable_to_base_mm": 9.124,
+          "base_cable_to_platter_mm": 5.998
+        },
+        "joint_on_axis_moves_mm": 0.0,
+        "loop": {
+          "plug_cases": 156,
+          "min_margin_to_tray_edge_mm": 1.0,
+          "worst_case": "jack20_foot_121x67_plug15_low",
+          "words": [
+            "LSR",
+            "RSL",
+            "RSR"
+          ],
+          "min_bend_radius_mm": 16.03,
+          "plug_tip_z_mm": [
+            52.1,
+            65.1
+          ],
+          "checked_as_tubes": [
+            "jack20_foot_115x64_left_plug15_high",
+            "jack20_foot_115x64_left_plug15_low",
+            "jack20_foot_115x70_plug15_high",
+            "jack20_foot_121x67_plug15_low",
+            "jack40_foot_115x64_right_plug15_low",
+            "jack40_foot_115x70_right_plug25_high"
+          ]
+        },
+        "preview_path": {
+          "case": "jack30_foot_121x67_plug25_low",
+          "moving": [
+            [
+              30.0,
+              -58.5,
+              52.06
+            ],
+            [
+              30.0,
+              -60.5,
+              52.04
+            ],
+            [
+              30.0,
+              -62.5,
+              51.95
+            ],
+            [
+              29.89,
+              -64.45,
+              51.82
+            ],
+            [
+              29.57,
+              -66.37,
+              51.63
+            ],
+            [
+              29.03,
+              -68.25,
+              51.39
+            ],
+            [
+              28.29,
+              -70.06,
+              51.1
+            ],
+            [
+              27.36,
+              -71.77,
+              50.76
+            ],
+            [
+              26.24,
+              -73.37,
+              50.38
+            ],
+            [
+              24.95,
+              -74.84,
+              49.95
+            ],
+            [
+              23.51,
+              -76.15,
+              49.48
+            ],
+            [
+              21.93,
+              -77.3,
+              48.97
+            ],
+            [
+              20.23,
+              -78.26,
+              48.43
+            ],
+            [
+              18.44,
+              -79.03,
+              47.85
+            ],
+            [
+              16.57,
+              -79.6,
+              47.25
+            ],
+            [
+              14.65,
+              -79.96,
+              46.62
+            ],
+            [
+              12.7,
+              -80.1,
+              45.97
+            ],
+            [
+              10.75,
+              -80.02,
+              45.3
+            ],
+            [
+              8.82,
+              -79.73,
+              44.62
+            ],
+            [
+              6.93,
+              -79.23,
+              43.93
+            ],
+            [
+              5.11,
+              -78.52,
+              43.24
+            ],
+            [
+              3.38,
+              -77.62,
+              42.54
+            ],
+            [
+              1.77,
+              -76.52,
+              41.84
+            ],
+            [
+              0.28,
+              -75.26,
+              41.16
+            ],
+            [
+              -1.06,
+              -73.84,
+              40.48
+            ],
+            [
+              -2.23,
+              -72.28,
+              39.82
+            ],
+            [
+              -3.23,
+              -70.6,
+              39.18
+            ],
+            [
+              -4.03,
+              -68.82,
+              38.56
+            ],
+            [
+              -4.63,
+              -66.96,
+              37.97
+            ],
+            [
+              -5.01,
+              -65.05,
+              37.41
+            ],
+            [
+              -5.19,
+              -63.1,
+              36.88
+            ],
+            [
+              -5.15,
+              -61.15,
+              36.39
+            ],
+            [
+              -4.89,
+              -59.21,
+              35.93
+            ],
+            [
+              -4.42,
+              -57.32,
+              35.52
+            ],
+            [
+              -3.74,
+              -55.49,
+              35.16
+            ],
+            [
+              -2.98,
+              -53.73,
+              34.85
+            ],
+            [
+              -2.22,
+              -51.98,
+              34.58
+            ],
+            [
+              -1.46,
+              -50.22,
+              34.36
+            ],
+            [
+              -0.82,
+              -48.54,
+              34.21
+            ],
+            [
+              -0.37,
+              -46.79,
+              34.09
+            ],
+            [
+              -0.09,
+              -45.01,
+              34.02
+            ],
+            [
+              -0.0,
+              -43.21,
+              34.0
+            ],
+            [
+              0.0,
+              -39.81,
+              34.0
+            ],
+            [
+              0.0,
+              -36.41,
+              34.0
+            ],
+            [
+              0.0,
+              -33.01,
+              34.0
+            ],
+            [
+              0.0,
+              -29.61,
+              34.0
+            ],
+            [
+              0.0,
+              -26.2,
+              34.0
+            ],
+            [
+              0.0,
+              -22.8,
+              34.0
+            ],
+            [
+              0.0,
+              -19.4,
+              34.0
+            ],
+            [
+              0.0,
+              -16.0,
+              34.0
+            ],
+            [
+              0.0,
+              -12.88,
+              33.69
+            ],
+            [
+              0.0,
+              -9.88,
+              32.78
+            ],
+            [
+              0.0,
+              -7.11,
+              31.3
+            ],
+            [
+              0.0,
+              -4.69,
+              29.31
+            ],
+            [
+              0.0,
+              -2.7,
+              26.89
+            ],
+            [
+              0.0,
+              -1.22,
+              24.12
+            ],
+            [
+              0.0,
+              -0.31,
+              21.12
+            ],
+            [
+              0.0,
+              0.0,
+              18.0
+            ]
+          ],
+          "fixed": [
+            [
+              0.0,
+              -0.0,
+              18.0
+            ],
+            [
+              0.0,
+              -0.31,
+              14.88
+            ],
+            [
+              0.0,
+              -1.22,
+              11.88
+            ],
+            [
+              0.0,
+              -2.7,
+              9.11
+            ],
+            [
+              0.0,
+              -4.69,
+              6.69
+            ],
+            [
+              0.0,
+              -7.11,
+              4.7
+            ],
+            [
+              0.0,
+              -9.88,
+              3.22
+            ],
+            [
+              0.0,
+              -12.88,
+              2.31
+            ],
+            [
+              0.0,
+              -16.0,
+              2.0
+            ],
+            [
+              0.0,
+              -16.0,
+              2.0
+            ],
+            [
+              0.0,
+              -26.75,
+              2.0
+            ],
+            [
+              0.0,
+              -37.5,
+              2.0
+            ],
+            [
+              0.0,
+              -48.25,
+              2.0
+            ],
+            [
+              0.0,
+              -59.0,
+              2.0
+            ],
+            [
+              0.0,
+              -69.75,
+              2.0
+            ],
+            [
+              0.0,
+              -80.5,
+              2.0
+            ],
+            [
+              0.0,
+              -91.25,
+              2.0
+            ],
+            [
+              0.0,
+              -102.0,
+              2.0
+            ]
+          ]
+        },
+        "length_plug_to_base_edge_mm": [
+          229.0,
+          390.7
+        ],
+        "twist": {
+          "travel_deg": 176.0,
+          "worst_free_length_mm": 50.3,
+          "worst_rate_deg_per_m": 3501.0,
+          "worst_surface_shear_strain": 0.1222,
+          "spread_over_inside_length_mm": 229.0,
+          "spread_rate_deg_per_m": 769.0,
+          "spread_surface_shear_strain": 0.0268,
+          "bending_strain_at_min_radius": 0.125
+        }
+      },
+      "loads": {
+        "desk_slip": {
+          "desk_friction": 0.3,
+          "contact_area_mm2": 30399.0,
+          "contact_effective_radius_mm": 67.6,
+          "base_slip_torque_Nm": 0.1681,
+          "over_land_friction_solid_mass": 2.68,
+          "note": "台座の下面の全体が机に接し、摩擦係数 0.3 (仮定) とした。回転板のすべり面の摩擦 (中実の質量) を上回れば、台座は机の上で止まったまま回転板が回る"
+        },
+        "assumptions": {
+          "hub_com": "底面の中心の真上、本体の高さの半分 (一次情報なし)",
+          "push": "本体の上端を水平に押したときの境目の力。画面を触る力との比べは touch",
+          "masses": "台座と回転板は印刷の質量の概算 (外壁 1.2 mm、充填 15 %)、重心は中実の形の重心"
+        },
+        "plate_bending_upper_bound": {
+          "load_N": 11.63,
+          "support_radius_mm": 20.0,
+          "edge_radius_mm": 88.0,
+          "thickness_mm": 12.0,
+          "bending_stress_MPa": 0.262,
+          "limit_MPa": 7.0,
+          "deflection_mm": 0.0293,
+          "deflection_limit_mm": 0.1,
+          "passed": true
+        },
+        "fea_hub_weight": {
+          "stress": {
+            "status": "pass",
+            "message": "von Mises stress 0.0252 MPa (grid 0.5–2 mm), 0.0209 MPa (grid 1–4 mm), 0.0288 MPa (grid 2–8 mm); change 15.0%; extrapolated 0.0305 MPa; limit 15.0000 MPa; part platter; safety factor 2; 46 CG iterations; stresses at element corners, excluding cells within 4–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 7989 of 89933 elements"
+          },
+          "interlayer": {
+            "status": "pass",
+            "message": "tension across layers 0.0073 MPa (grid 0.5–2 mm), 0.0057 MPa (grid 1–4 mm), 0.0114 MPa (grid 2–8 mm); change 14.2%; extrapolated 0.0089 MPa; limit 7.0000 MPa; part platter; safety factor 2; 46 CG iterations; stresses at element corners, excluding cells within 4–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 7989 of 89933 elements"
+          },
+          "deflection": {
+            "status": "not_evaluated",
+            "message": "not evaluated: deflection changes by more than 20% between grids h and 2h; deflection 0.0014 mm (grid 0.5–2 mm), 0.0010 mm (grid 1–4 mm), 0.0011 mm (grid 2–8 mm); change 30.4%; extrapolated 0.0019 mm; limit 0.1000 mm; part platter; safety factor 2; 46 CG iterations; stresses at element corners, excluding cells within 4–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 7989 of 89933 elements"
+          },
+          "boundary_stress": {
+            "status": "not_evaluated",
+            "message": "not evaluated: stresses within 4–16 mm (8 cells of the local finest grid) of supports and loads depend on how the boundary conditions idealize contact; maximum von Mises stress there 0.2016 MPa at grid 0.5–2 mm"
+          }
+        },
+        "stability_on_desk": [
+          {
+            "target": "on_desk/tipping",
+            "status": "not_evaluated",
+            "message": "not evaluated: tip angle the change between grids h and 2h is not below 0.7 times the change between 2h and 4h; tip angle 64.85 deg (grid 2 mm), 63.93 deg (grid 4 mm), 63.16 deg (grid 8 mm); change 1.4%; extrapolated 64.85 deg; minimum 0.00 deg; mass 1576.13 g (1018.13 g parts + 558.00 g payloads); center of mass [-0.01, -2.34, 45.86] mm; base margin 97.66 mm; down minus_z"
+          }
+        ],
+        "com_mm": {
+          "platter_and_hub": [
+            -0.0,
+            -1.4,
+            83.0
+          ],
+          "whole": [
+            -0.0,
+            -1.1,
+            71.5
+          ]
+        },
+        "push_at_hub_top_N": {
+          "platter_lifts_off_land": 0.87,
+          "whole_turntable_tips_over": 5.09,
+          "bare_hub_on_desk_tips_over": 1.45
+        },
+        "tangential_push_at_hub_side_to_turn_N": 0.71,
+        "hub_top_height_mm": 161.0,
+        "touch": {
+          "source": "https://www.pubmed.gov/28314216/ (Elsevier 2017、指先の力の計測、13 人)",
+          "screen_half_width_mm": 76.7,
+          "lever_arm_mm": 84.7,
+          "friction_torque_Nm": {
+            "printed_mass": 0.0382,
+            "solid_mass": 0.0627
+          },
+          "forces": {
+            "tap_mean": {
+              "force_N": 0.5,
+              "torque_at_screen_edge_Nm": 0.0424,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": false,
+              "rocks_platter_if_at_hub_top": false
+            },
+            "tap_mean_plus_2sd": {
+              "force_N": 0.68,
+              "torque_at_screen_edge_Nm": 0.0576,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": false,
+              "rocks_platter_if_at_hub_top": false
+            },
+            "slide_mean": {
+              "force_N": 1.18,
+              "torque_at_screen_edge_Nm": 0.0999,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": true,
+              "rocks_platter_if_at_hub_top": true
+            },
+            "slide_mean_plus_2sd": {
+              "force_N": 2.12,
+              "torque_at_screen_edge_Nm": 0.1796,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": true,
+              "rocks_platter_if_at_hub_top": true
+            }
+          },
+          "note": "力を全部画面に垂直とし、本体が受け皿の中で横に最も寄ったときの画面の端で受ける (回転軸から最も遠い)。画面の端で回ることは許容 (利用者の判断)"
+        }
+      },
+      "max_platter_tilt_deg": 0.84,
       "mass_g": {
-        "base_print_estimate": 105.1,
-        "platter_print_estimate": 96.8,
-        "base_solid": 293.2,
-        "platter_solid": 303.2,
+        "base_print_estimate": 123.7,
+        "platter_print_estimate": 163.2,
+        "base_solid": 346.7,
+        "platter_solid": 626.9,
         "hub": 558.0
       }
     },
@@ -599,7 +1336,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -610,7 +1347,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -622,7 +1359,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -633,7 +1370,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -641,11 +1378,11 @@
           "foot_115x70": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -656,7 +1393,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -668,7 +1405,7 @@
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -679,7 +1416,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -687,11 +1424,11 @@
           "foot_127x70": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 0.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -702,7 +1439,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -714,7 +1451,7 @@
             ],
             "shift_x_mm": 8.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -725,7 +1462,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -737,7 +1474,7 @@
             ],
             "shift_x_mm": -8.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -748,7 +1485,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -756,11 +1493,11 @@
           "foot_115x70_right": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 8.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -771,7 +1508,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -779,11 +1516,11 @@
           "foot_115x70_left": {
             "foot_mm": [
               115.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": -8.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -794,7 +1531,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -806,7 +1543,7 @@
             ],
             "shift_x_mm": 2.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -817,7 +1554,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -829,7 +1566,7 @@
             ],
             "shift_x_mm": -2.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -840,7 +1577,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -848,11 +1585,11 @@
           "foot_127x70_right": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": 2.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -863,7 +1600,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -871,11 +1608,11 @@
           "foot_127x70_left": {
             "foot_mm": [
               127.0,
-              70.0
+              69.5
             ],
             "shift_x_mm": -2.0,
             "voxel_mm": 0.25,
-            "passed": 62,
+            "passed": 57,
             "failed": 0,
             "not_evaluated": [
               "mesh_manifold",
@@ -886,7 +1623,7 @@
               "thermal"
             ],
             "mechanism_motion": [
-              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 52791 mm³, base 31352.4 mm³",
+              "hinge barrel Ø62 mm around z=[0.0, 0.0]: platter 88368.1 mm³, base 31352.4 mm³",
               "revolute -176..176 deg (73 poses) around z=[0.0, 0.0] is collision-free",
               "minimum running clearance 0.6914 mm against base at -176.0 deg (required ≥ 0.5 mm)"
             ]
@@ -894,175 +1631,358 @@
         }
       },
       "foot": {
-        "seat_slope_deg": 55.0,
+        "seat_slope_deg": 60.0,
         "friction": 0.3,
+        "rear_slope_kept_in_plug_opening_mm": 9.361,
         "land_radius_mm": [
           26.0,
           30.0
         ],
         "land_effective_radius_mm": 28.05,
-        "friction_torque_Nm": 0.0722,
+        "friction_torque_Nm": 0.0917,
         "required_ratio": 2.0,
-        "worst_variant": "foot_115x70",
-        "min_torque_over_friction": 2.26,
-        "variants": {
+        "seated": {
           "foot_121x67": {
-            "rest_height_above_deck_mm": 4.284,
-            "side_play_mm": 5.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.302,
-              "-1": 0.631,
-              "+1": 0.641,
-              "+2": 1.313
-            },
-            "turn_torque_Nm": 0.198,
-            "torque_over_friction": 2.74
+            "rest_height_above_deck_mm": 5.196,
+            "side_play_mm": 5.0
           },
           "foot_115x64": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 8.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.227,
-              "-1": 0.593,
-              "+1": 0.603,
-              "+2": 1.238
-            },
-            "turn_torque_Nm": 0.186,
-            "torque_over_friction": 2.58
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 8.0
           },
           "foot_115x70": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 8.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.078,
-              "-1": 0.519,
-              "+1": 0.529,
-              "+2": 1.089
-            },
-            "turn_torque_Nm": 0.163,
-            "torque_over_friction": 2.26
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 8.0
           },
           "foot_127x64": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 2.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.526,
-              "-1": 0.742,
-              "+1": 0.752,
-              "+2": 1.537
-            },
-            "turn_torque_Nm": 0.233,
-            "torque_over_friction": 3.22
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 2.0
           },
           "foot_127x70": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 2.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.378,
-              "-1": 0.668,
-              "+1": 0.678,
-              "+2": 1.388
-            },
-            "turn_torque_Nm": 0.21,
-            "torque_over_friction": 2.9
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 2.0
           },
           "foot_115x64_right": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.227,
-              "-1": 0.593,
-              "+1": 0.603,
-              "+2": 1.238
-            },
-            "turn_torque_Nm": 0.186,
-            "torque_over_friction": 2.58
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 0.0
           },
           "foot_115x64_left": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.227,
-              "-1": 0.593,
-              "+1": 0.603,
-              "+2": 1.238
-            },
-            "turn_torque_Nm": 0.186,
-            "torque_over_friction": 2.58
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 0.0
           },
           "foot_115x70_right": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.078,
-              "-1": 0.519,
-              "+1": 0.529,
-              "+2": 1.089
-            },
-            "turn_torque_Nm": 0.163,
-            "torque_over_friction": 2.26
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 0.0
           },
           "foot_115x70_left": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.078,
-              "-1": 0.519,
-              "+1": 0.529,
-              "+2": 1.089
-            },
-            "turn_torque_Nm": 0.163,
-            "torque_over_friction": 2.26
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 0.0
           },
           "foot_127x64_right": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.526,
-              "-1": 0.742,
-              "+1": 0.752,
-              "+2": 1.537
-            },
-            "turn_torque_Nm": 0.233,
-            "torque_over_friction": 3.22
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 0.0
           },
           "foot_127x64_left": {
-            "rest_height_above_deck_mm": 2.142,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.526,
-              "-1": 0.742,
-              "+1": 0.752,
-              "+2": 1.537
-            },
-            "turn_torque_Nm": 0.233,
-            "torque_over_friction": 3.22
+            "rest_height_above_deck_mm": 2.598,
+            "side_play_mm": 0.0
           },
           "foot_127x70_right": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.378,
-              "-1": 0.668,
-              "+1": 0.678,
-              "+2": 1.388
-            },
-            "turn_torque_Nm": 0.21,
-            "torque_over_friction": 2.9
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 0.0
           },
           "foot_127x70_left": {
-            "rest_height_above_deck_mm": 6.427,
-            "side_play_mm": 0.0,
-            "lift_by_turn_deg_mm": {
-              "-2": 1.378,
-              "-1": 0.668,
-              "+1": 0.678,
-              "+2": 1.388
-            },
-            "turn_torque_Nm": 0.21,
-            "torque_over_friction": 2.9
+            "rest_height_above_deck_mm": 7.361,
+            "side_play_mm": 0.0
           }
-        }
+        },
+        "hold": {
+          "method": "底面の左右・前後のずれを自由にし、受け皿の上面の高さの格子 (0.1 mm) で最も低く置ける高さを探す",
+          "angles_deg": [
+            -3,
+            -2,
+            -1,
+            1,
+            2,
+            3
+          ],
+          "friction_torque_Nm": 0.09173956037142857,
+          "worst_variant": "foot_115x70",
+          "min_torque_over_friction": 2.28,
+          "variants": {
+            "foot_121x67": {
+              "rest_z_mm": 56.696,
+              "rest_shift_mm": [
+                -4.5,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 2.448,
+                  "shift_mm": [
+                    -4.79,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.632,
+                  "shift_mm": [
+                    -4.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.816,
+                  "shift_mm": [
+                    -4.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.816,
+                  "shift_mm": [
+                    -4.75,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.632,
+                  "shift_mm": [
+                    -4.77,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 2.448,
+                  "shift_mm": [
+                    -4.54,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.816,
+              "turn_torque_Nm": 0.2559,
+              "torque_over_friction": 2.79
+            },
+            "foot_115x64": {
+              "rest_z_mm": 54.098,
+              "rest_shift_mm": [
+                -7.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 2.312,
+                  "shift_mm": [
+                    -7.03,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.541,
+                  "shift_mm": [
+                    -7.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.771,
+                  "shift_mm": [
+                    -7.25,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.771,
+                  "shift_mm": [
+                    -7.75,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.541,
+                  "shift_mm": [
+                    -7.02,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 2.312,
+                  "shift_mm": [
+                    2.47,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.77,
+              "turn_torque_Nm": 0.2417,
+              "torque_over_friction": 2.63
+            },
+            "foot_115x70": {
+              "rest_z_mm": 58.861,
+              "rest_shift_mm": [
+                0.25,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 2.0,
+                  "shift_mm": [
+                    -3.03,
+                    -0.05
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.375,
+                  "shift_mm": [
+                    -7.51,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.688,
+                  "shift_mm": [
+                    -7.5,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.688,
+                  "shift_mm": [
+                    -7.5,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.375,
+                  "shift_mm": [
+                    -7.51,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 2.062,
+                  "shift_mm": [
+                    1.47,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.667,
+              "turn_torque_Nm": 0.2091,
+              "torque_over_friction": 2.28
+            },
+            "foot_127x64": {
+              "rest_z_mm": 54.098,
+              "rest_shift_mm": [
+                -1.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 2.855,
+                  "shift_mm": [
+                    -1.79,
+                    0.0
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.904,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.952,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.952,
+                  "shift_mm": [
+                    -1.25,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.904,
+                  "shift_mm": [
+                    -0.27,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 2.855,
+                  "shift_mm": [
+                    -1.54,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.952,
+              "turn_torque_Nm": 0.2985,
+              "torque_over_friction": 3.25
+            },
+            "foot_127x70": {
+              "rest_z_mm": 58.861,
+              "rest_shift_mm": [
+                -1.75,
+                0.0
+              ],
+              "by_angle": {
+                "-3": {
+                  "lift_mm": 2.0,
+                  "shift_mm": [
+                    -1.79,
+                    -0.85
+                  ]
+                },
+                "-2": {
+                  "lift_mm": 1.738,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "-1": {
+                  "lift_mm": 0.869,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+1": {
+                  "lift_mm": 0.869,
+                  "shift_mm": [
+                    -1.75,
+                    0.0
+                  ]
+                },
+                "+2": {
+                  "lift_mm": 1.738,
+                  "shift_mm": [
+                    -1.77,
+                    0.0
+                  ]
+                },
+                "+3": {
+                  "lift_mm": 2.606,
+                  "shift_mm": [
+                    -1.04,
+                    0.0
+                  ]
+                }
+              },
+              "min_lift_per_deg_mm": 0.667,
+              "turn_torque_Nm": 0.2091,
+              "torque_over_friction": 2.28
+            }
+          }
+        },
+        "worst_variant": "foot_115x70",
+        "min_torque_over_friction": 2.28
       },
       "turn_sweep": {
         "range_deg": [
@@ -1097,12 +2017,610 @@
         "plus_deg": 176.631,
         "minus_deg": -176.631
       },
+      "cable": {
+        "bend_radius_required_mm": 16.0,
+        "bend_radius_basis": "HD 516 S2 / DIN VDE 0298-300、外径 8 mm 以下の可とうケーブルを動かす用途で 4D",
+        "min_bend_radius_mm": 16.0,
+        "overlap_with_own_part_mm3": {
+          "upper_in_platter_mm3": 7e-06,
+          "lower_in_base_mm3": 0.0,
+          "loop_jack20_foot_115x64_left_plug15_high_in_platter_mm3": 0.0,
+          "loop_jack20_foot_115x64_left_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack20_foot_115x70_plug15_high_in_platter_mm3": 0.0,
+          "loop_jack20_foot_121x67_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack40_foot_115x64_right_plug15_low_in_platter_mm3": 0.0,
+          "loop_jack40_foot_127x70_right_plug15_high_in_platter_mm3": 0.0
+        },
+        "min_clearance_while_turning_mm": {
+          "platter_cable_to_base_mm": 17.755,
+          "base_cable_to_platter_mm": 7.497
+        },
+        "joint_on_axis_moves_mm": 0.0,
+        "loop": {
+          "plug_cases": 156,
+          "min_margin_to_tray_edge_mm": 1.0,
+          "worst_case": "jack20_foot_121x67_plug15_low",
+          "words": [
+            "RSL",
+            "RSR"
+          ],
+          "min_bend_radius_mm": 16.03,
+          "plug_tip_z_mm": [
+            68.9,
+            81.9
+          ],
+          "checked_as_tubes": [
+            "jack20_foot_115x64_left_plug15_high",
+            "jack20_foot_115x64_left_plug15_low",
+            "jack20_foot_115x70_plug15_high",
+            "jack20_foot_121x67_plug15_low",
+            "jack40_foot_115x64_right_plug15_low",
+            "jack40_foot_127x70_right_plug15_high"
+          ]
+        },
+        "preview_path": {
+          "case": "jack30_foot_121x67_plug25_low",
+          "moving": [
+            [
+              30.0,
+              -58.5,
+              68.86
+            ],
+            [
+              30.0,
+              -60.5,
+              68.83
+            ],
+            [
+              30.0,
+              -62.5,
+              68.74
+            ],
+            [
+              29.89,
+              -64.49,
+              68.58
+            ],
+            [
+              29.55,
+              -66.46,
+              68.36
+            ],
+            [
+              28.99,
+              -68.37,
+              68.09
+            ],
+            [
+              28.22,
+              -70.21,
+              67.76
+            ],
+            [
+              27.25,
+              -71.95,
+              67.37
+            ],
+            [
+              26.08,
+              -73.57,
+              66.93
+            ],
+            [
+              24.74,
+              -75.05,
+              66.43
+            ],
+            [
+              23.24,
+              -76.36,
+              65.89
+            ],
+            [
+              21.61,
+              -77.5,
+              65.31
+            ],
+            [
+              19.85,
+              -78.44,
+              64.69
+            ],
+            [
+              18.0,
+              -79.19,
+              64.02
+            ],
+            [
+              16.08,
+              -79.71,
+              63.33
+            ],
+            [
+              14.11,
+              -80.02,
+              62.61
+            ],
+            [
+              12.11,
+              -80.1,
+              61.86
+            ],
+            [
+              10.12,
+              -79.95,
+              61.09
+            ],
+            [
+              8.17,
+              -79.58,
+              60.31
+            ],
+            [
+              6.26,
+              -78.99,
+              59.52
+            ],
+            [
+              4.43,
+              -78.19,
+              58.73
+            ],
+            [
+              2.71,
+              -77.19,
+              57.93
+            ],
+            [
+              1.11,
+              -76.0,
+              57.14
+            ],
+            [
+              -0.35,
+              -74.64,
+              56.36
+            ],
+            [
+              -1.64,
+              -73.12,
+              55.59
+            ],
+            [
+              -2.75,
+              -71.46,
+              54.84
+            ],
+            [
+              -3.66,
+              -69.69,
+              54.11
+            ],
+            [
+              -4.37,
+              -67.83,
+              53.42
+            ],
+            [
+              -4.87,
+              -65.9,
+              52.75
+            ],
+            [
+              -5.14,
+              -63.92,
+              52.12
+            ],
+            [
+              -5.19,
+              -61.93,
+              51.53
+            ],
+            [
+              -5.01,
+              -59.94,
+              50.99
+            ],
+            [
+              -4.61,
+              -57.99,
+              50.49
+            ],
+            [
+              -3.99,
+              -56.09,
+              50.04
+            ],
+            [
+              -3.3,
+              -54.31,
+              49.66
+            ],
+            [
+              -2.6,
+              -52.53,
+              49.33
+            ],
+            [
+              -1.9,
+              -50.75,
+              49.06
+            ],
+            [
+              -1.21,
+              -48.97,
+              48.84
+            ],
+            [
+              -0.68,
+              -47.42,
+              48.69
+            ],
+            [
+              -0.3,
+              -45.82,
+              48.58
+            ],
+            [
+              -0.08,
+              -44.2,
+              48.52
+            ],
+            [
+              -0.0,
+              -42.56,
+              48.5
+            ],
+            [
+              0.0,
+              -39.24,
+              48.5
+            ],
+            [
+              0.0,
+              -35.92,
+              48.5
+            ],
+            [
+              0.0,
+              -32.6,
+              48.5
+            ],
+            [
+              0.0,
+              -29.28,
+              48.5
+            ],
+            [
+              0.0,
+              -25.96,
+              48.5
+            ],
+            [
+              0.0,
+              -22.64,
+              48.5
+            ],
+            [
+              0.0,
+              -19.32,
+              48.5
+            ],
+            [
+              0.0,
+              -16.0,
+              48.5
+            ],
+            [
+              0.0,
+              -12.88,
+              48.19
+            ],
+            [
+              0.0,
+              -9.88,
+              47.28
+            ],
+            [
+              0.0,
+              -7.11,
+              45.8
+            ],
+            [
+              0.0,
+              -4.69,
+              43.81
+            ],
+            [
+              0.0,
+              -2.7,
+              41.39
+            ],
+            [
+              0.0,
+              -1.22,
+              38.62
+            ],
+            [
+              0.0,
+              -0.31,
+              35.62
+            ],
+            [
+              0.0,
+              -0.0,
+              32.5
+            ]
+          ],
+          "fixed": [
+            [
+              0.0,
+              0.0,
+              32.5
+            ],
+            [
+              0.0,
+              0.0,
+              30.69
+            ],
+            [
+              0.0,
+              0.0,
+              28.88
+            ],
+            [
+              0.0,
+              0.0,
+              27.06
+            ],
+            [
+              0.0,
+              0.0,
+              25.25
+            ],
+            [
+              0.0,
+              0.0,
+              23.44
+            ],
+            [
+              0.0,
+              0.0,
+              21.62
+            ],
+            [
+              0.0,
+              0.0,
+              19.81
+            ],
+            [
+              0.0,
+              0.0,
+              18.0
+            ],
+            [
+              0.0,
+              -0.0,
+              18.0
+            ],
+            [
+              0.0,
+              -0.31,
+              14.88
+            ],
+            [
+              0.0,
+              -1.22,
+              11.88
+            ],
+            [
+              0.0,
+              -2.7,
+              9.11
+            ],
+            [
+              0.0,
+              -4.69,
+              6.69
+            ],
+            [
+              0.0,
+              -7.11,
+              4.7
+            ],
+            [
+              0.0,
+              -9.88,
+              3.22
+            ],
+            [
+              0.0,
+              -12.88,
+              2.31
+            ],
+            [
+              0.0,
+              -16.0,
+              2.0
+            ],
+            [
+              0.0,
+              -16.0,
+              2.0
+            ],
+            [
+              0.0,
+              -24.25,
+              2.0
+            ],
+            [
+              0.0,
+              -32.5,
+              2.0
+            ],
+            [
+              0.0,
+              -40.75,
+              2.0
+            ],
+            [
+              0.0,
+              -49.0,
+              2.0
+            ],
+            [
+              0.0,
+              -57.25,
+              2.0
+            ],
+            [
+              0.0,
+              -65.5,
+              2.0
+            ],
+            [
+              0.0,
+              -73.75,
+              2.0
+            ],
+            [
+              0.0,
+              -82.0,
+              2.0
+            ]
+          ]
+        },
+        "length_plug_to_base_edge_mm": [
+          224.2,
+          384.6
+        ],
+        "twist": {
+          "travel_deg": 176.0,
+          "worst_free_length_mm": 64.8,
+          "worst_rate_deg_per_m": 2717.0,
+          "worst_surface_shear_strain": 0.0949,
+          "spread_over_inside_length_mm": 224.2,
+          "spread_rate_deg_per_m": 785.0,
+          "spread_surface_shear_strain": 0.0274,
+          "bending_strain_at_min_radius": 0.125
+        }
+      },
+      "loads": {
+        "desk_slip": {
+          "desk_friction": 0.3,
+          "contact_area_mm2": 19234.0,
+          "contact_effective_radius_mm": 54.4,
+          "base_slip_torque_Nm": 0.1263,
+          "over_land_friction_solid_mass": 1.38,
+          "note": "台座の下面の全体が机に接し、摩擦係数 0.3 (仮定) とした。回転板のすべり面の摩擦 (中実の質量) を上回れば、台座は机の上で止まったまま回転板が回る"
+        },
+        "assumptions": {
+          "hub_com": "底面の中心の真上、本体の高さの半分 (一次情報なし)",
+          "push": "本体の上端を水平に押したときの境目の力。画面を触る力との比べは touch",
+          "masses": "台座と回転板は印刷の質量の概算 (外壁 1.2 mm、充填 15 %)、重心は中実の形の重心"
+        },
+        "plate_bending_upper_bound": {
+          "load_N": 10.9,
+          "support_radius_mm": 30.0,
+          "edge_radius_mm": 62.0,
+          "thickness_mm": 4.9,
+          "bending_stress_MPa": 0.463,
+          "limit_MPa": 7.0,
+          "deflection_mm": 0.028,
+          "deflection_limit_mm": 0.1,
+          "passed": true
+        },
+        "fea_hub_weight": {
+          "stress": {
+            "status": "not_evaluated",
+            "message": "not evaluated: von Mises stress changes by more than 20% between grids h and 2h; von Mises stress 0.0353 MPa (grid 0.25–2 mm), 0.0140 MPa (grid 0.5–4 mm), 0.0169 MPa (grid 1–8 mm); change 60.4%; extrapolated 0.0567 MPa; limit 15.0000 MPa; part platter; safety factor 2; 30 CG iterations; stresses at element corners, excluding cells within 2–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 6809 of 161921 elements"
+          },
+          "interlayer": {
+            "status": "not_evaluated",
+            "message": "not evaluated: tension across layers changes by more than 20% between grids h and 2h; tension across layers 0.0180 MPa (grid 0.25–2 mm), 0.0067 MPa (grid 0.5–4 mm), 0.0072 MPa (grid 1–8 mm); change 62.6%; extrapolated 0.0293 MPa; limit 7.0000 MPa; part platter; safety factor 2; 30 CG iterations; stresses at element corners, excluding cells within 2–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 6809 of 161921 elements"
+          },
+          "deflection": {
+            "status": "not_evaluated",
+            "message": "not evaluated: deflection the change between grids h and 2h is not below 0.7 times the change between 2h and 4h; deflection 0.0005 mm (grid 0.25–2 mm), 0.0004 mm (grid 0.5–4 mm), 0.0004 mm (grid 1–8 mm); change 16.7%; extrapolated 0.0005 mm; limit 0.1000 mm; part platter; safety factor 2; 30 CG iterations; stresses at element corners, excluding cells within 2–16 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 6809 of 161921 elements"
+          },
+          "boundary_stress": {
+            "status": "not_evaluated",
+            "message": "not evaluated: stresses within 2–16 mm (8 cells of the local finest grid) of supports and loads depend on how the boundary conditions idealize contact; maximum von Mises stress there 0.0479 MPa at grid 0.25–2 mm"
+          }
+        },
+        "stability_on_desk": [
+          {
+            "target": "on_desk/tipping",
+            "status": "pass",
+            "message": "tip angle 50.84 deg (grid 2 mm), 51.62 deg (grid 4 mm), 50.35 deg (grid 8 mm); change 1.5%; extrapolated 49.61 deg; minimum 0.00 deg; mass 1361.59 g (803.59 g parts + 558.00 g payloads); center of mass [0.75, -3.08, 62.64] mm; base margin 76.92 mm; down minus_z"
+          }
+        ],
+        "com_mm": {
+          "platter_and_hub": [
+            0.3,
+            -1.5,
+            99.7
+          ],
+          "whole": [
+            0.3,
+            -1.3,
+            89.5
+          ]
+        },
+        "push_at_hub_top_N": {
+          "platter_lifts_off_land": 1.19,
+          "whole_turntable_tips_over": 3.44,
+          "bare_hub_on_desk_tips_over": 1.45
+        },
+        "tangential_push_at_hub_side_to_turn_N": 1.03,
+        "hub_top_height_mm": 177.1,
+        "touch": {
+          "source": "https://www.pubmed.gov/28314216/ (Elsevier 2017、指先の力の計測、13 人)",
+          "screen_half_width_mm": 76.7,
+          "lever_arm_mm": 84.7,
+          "friction_torque_Nm": {
+            "printed_mass": 0.0581,
+            "solid_mass": 0.0917
+          },
+          "forces": {
+            "tap_mean": {
+              "force_N": 0.5,
+              "torque_at_screen_edge_Nm": 0.0424,
+              "turns_with_printed_mass": false,
+              "turns_with_solid_mass": false,
+              "rocks_platter_if_at_hub_top": false
+            },
+            "tap_mean_plus_2sd": {
+              "force_N": 0.68,
+              "torque_at_screen_edge_Nm": 0.0576,
+              "turns_with_printed_mass": false,
+              "turns_with_solid_mass": false,
+              "rocks_platter_if_at_hub_top": false
+            },
+            "slide_mean": {
+              "force_N": 1.18,
+              "torque_at_screen_edge_Nm": 0.0999,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": true,
+              "rocks_platter_if_at_hub_top": false
+            },
+            "slide_mean_plus_2sd": {
+              "force_N": 2.12,
+              "torque_at_screen_edge_Nm": 0.1796,
+              "turns_with_printed_mass": true,
+              "turns_with_solid_mass": true,
+              "rocks_platter_if_at_hub_top": true
+            }
+          },
+          "note": "力を全部画面に垂直とし、本体が受け皿の中で横に最も寄ったときの画面の端で受ける (回転軸から最も遠い)。画面の端で回ることは許容 (利用者の判断)"
+        }
+      },
       "max_platter_tilt_deg": 2.68,
       "mass_g": {
         "base_print_estimate": 85.5,
-        "platter_print_estimate": 96.1,
+        "platter_print_estimate": 145.3,
         "base_solid": 250.8,
-        "platter_solid": 316.4,
+        "platter_solid": 553.4,
         "hub": 558.0
       }
     }

@@ -10,6 +10,11 @@
   持ち上がる量を OCCT で求める。持ち上げに要するトルクを、すべり面の摩擦トルクと比べる。
 - 回転板を 1° 刻みで回し、軸受 (すべり面) を除いた台座との最小距離を OCCT の厳密な距離で求める。
   ストッパに当たる角度を二分法で求める。組 B の台座は実形状 (old_base.py) で見る。
+- ケーブル (cable.py): 軸の中と回転板・台座の溝の経路、プラグの先から受け皿の後ろの床への回り込み (ジャックの
+  位置・底面・プラグの長さと高さの 156 通り) が曲げ半径 4D 以上で部品と重ならず、回転中に相手の部品と
+  RUN_CLEARANCE 以上離れること。ねじれの量を報告する。
+- 荷重 (loads.py): 本体の重さでの回転板の応力とたわみ (typedsolid の線形弾性解析)、転倒角、押したときと画面を
+  触ったときの浮き・回り出しの力。
 - 組 B の台座の実形状が、収めた old-base.stl と一致すること。
 - 質量の概算。
 """
@@ -28,11 +33,15 @@ from common import OUT, PARTS, WORK, inspect, triangles, volume
 import params as P
 import model
 from old_base import old_base
+import cable
+import hold
+import loads
 
 TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 STL_TOLERANCE = (0.01, 0.1)   # 印刷用 STL の弦の誤差 (mm) と角度の誤差 (rad)
 VOXEL = 0.25                  # mm, typedsolid の造形検査の格子
 SWEEP_STEP = 1.0              # deg
+CABLE_STEP = 4.0              # deg, ケーブルの管と相手の部品の距離を見る回転の刻み
 GRAVITY = 9.81
 OVERLAP = 1e-3                # mm3, 重なりとみなさない体積
 HOLD_RATIO = 2.0              # 本体を受け皿の中で回すのに要するトルクを、回転板の摩擦トルクの何倍以上にするか
@@ -109,23 +118,11 @@ def run_checks(kit):
 
 
 # ---- 本体の底面 ----
-def lift_for(seat, platter, width, depth, shift, deg):
-    """底面を deg 回したとき、受け皿と重ならない最も低い高さの、回す前の高さからの上がり (二分法)。"""
-    rest = seat.deck_z + seat.rest_height(depth)
-    low, high = -0.05, 12.0
-    clear = lambda dz: overlap(foot_solid(width, depth, rest + dz, shift, deg), platter) < OVERLAP
-    assert clear(high), (width, depth, deg)
-    for _ in range(30):
-        mid = (low + high) / 2
-        if clear(mid):
-            high = mid
-        else:
-            low = mid
-    return high
-
-
 def foot_report(kit, platter, platter_mass_g):
-    """底面が前後の斜面に載ること、受け皿の中で回すと持ち上がる量と、それに要するトルク。"""
+    """底面が前後の斜面に載ること、受け皿の中で回すと持ち上がる量と、それに要するトルク。
+
+    持ち上がりは hold.py で、底面の左右・前後のずれを自由にして (回転の中心を決めずに) 求める。
+    """
     seat = kit.seat
     weight = P.HUB_MASS_G / 1000 * GRAVITY
     r_in, r_out = kit.land
@@ -133,7 +130,7 @@ def foot_report(kit, platter, platter_mass_g):
     friction = P.FRICTION * (weight + platter_mass_g / 1000 * GRAVITY) * r_eff / 1000
     front = cq.Solid.makeBox(400, 200, 100, pnt=cq.Vector(-200, 0, 0))
     rear = cq.Solid.makeBox(400, 200, 100, pnt=cq.Vector(-200, -200, 0))
-    items = {}
+    seated_items = {}
     for name, width, depth, shift in model.variants():
         rest = seat.deck_z + seat.rest_height(depth)
         seated = foot_solid(width, depth, rest + 0.02, shift)
@@ -141,22 +138,17 @@ def foot_report(kit, platter, platter_mass_g):
         lowered = foot_solid(width, depth, rest - 0.2, shift).intersect(platter)
         touch = {"front": overlap(lowered, front) > OVERLAP, "rear": overlap(lowered, rear) > OVERLAP}
         assert all(touch.values()), (name, "底面が前後の斜面の両方に載らない", touch)
-        lifts = {f"{deg:+.0f}": round(lift_for(seat, platter, width, depth, shift, deg), 3) for deg in (-2, -1, 1, 2)}
-        # 1° 回すのに底面を持ち上げる仕事から求めた、回すのに要するトルク (弱い向き)
-        torque = weight * min(lifts["+1"], lifts["-1"]) / 1000 / np.radians(1.0)
-        ratio = torque / friction
-        assert ratio >= HOLD_RATIO, (kit.name, name, ratio)
-        items[name] = {"rest_height_above_deck_mm": round(seat.rest_height(depth), 3),
-                       "side_play_mm": round(P.side_play(width) - abs(shift), 3),
-                       "lift_by_turn_deg_mm": lifts, "turn_torque_Nm": round(torque, 3),
-                       "torque_over_friction": round(ratio, 2)}
-        print(f"Foot {kit.name} {name}: lift {lifts}, torque/friction {ratio:.2f}", flush=True)
-    worst = min(items, key=lambda k: items[k]["torque_over_friction"])
+        seated_items[name] = {"rest_height_above_deck_mm": round(seat.rest_height(depth), 3),
+                              "side_play_mm": round(P.side_play(width) - abs(shift), 3)}
+    held = hold.hold_report(kit, platter, friction, weight)
+    for name, item in held["variants"].items():
+        assert item["torque_over_friction"] >= HOLD_RATIO, (kit.name, name, item)
     return {"seat_slope_deg": round(seat.slope_deg, 3), "friction": P.FRICTION,
+            "rear_slope_kept_in_plug_opening_mm": round(seat.keep_height, 3),
             "land_radius_mm": [r_in, r_out], "land_effective_radius_mm": round(r_eff, 2),
             "friction_torque_Nm": round(friction, 4), "required_ratio": HOLD_RATIO,
-            "worst_variant": worst, "min_torque_over_friction": items[worst]["torque_over_friction"],
-            "variants": items}
+            "seated": seated_items, "hold": held,
+            "worst_variant": held["worst_variant"], "min_torque_over_friction": float(held["min_torque_over_friction"])}
 
 
 # ---- 回転 ----
@@ -284,6 +276,12 @@ def kit_checks(kit, report):
     assert sweep["min_clearance_mm"] >= P.RUN_CLEARANCE, sweep
     stops = {"plus_deg": stop_angle(platter, base, 1), "minus_deg": -stop_angle(platter, base, -1)}
     assert min(stops["plus_deg"], -stops["minus_deg"]) >= P.MIN_TRAVEL_DEG, stops
+    angles = np.arange(P.TRAVEL_RANGE[0], P.TRAVEL_RANGE[1] + 1e-9, CABLE_STEP)
+    cables = cable.cable_report(kit, platter, base, distance, overlap, turned, angles)
+    print(f"Cable {kit.name}: {json.dumps(cables, ensure_ascii=False)}", flush=True)
+    load = loads.load_report(kit, platter, base, mass[platter_file], mass[base_file], feet["friction_torque_Nm"],
+                             WORK / "typedsolid-cache")
+    print(f"Loads {kit.name}: {json.dumps(load, ensure_ascii=False)}", flush=True)
     # 本体を押して回転板がすべり面の外縁を支点に傾いたとき、下面の外周が台座の上面に当たるまでの角度の上限
     tilt = np.degrees(np.arctan(kit.gap / (kit.edge_radius - kit.land[1])))
     return {
@@ -292,6 +290,8 @@ def kit_checks(kit, report):
         "foot": feet,
         "turn_sweep": sweep,
         "stop_deg": stops,
+        "cable": cables,
+        "loads": load,
         "max_platter_tilt_deg": round(float(tilt), 2),
         "mass_g": {"base_print_estimate": mass[base_file], "platter_print_estimate": mass[platter_file],
                    "base_solid": solid_mass[base_file], "platter_solid": solid_mass[platter_file],
@@ -311,7 +311,7 @@ def main():
     (OUT / "validation.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     for name, checks in kits.items():
         summary = {k: v for k, v in checks.items() if k not in ("typedsolid",)}
-        summary["foot"] = {k: v for k, v in checks["foot"].items() if k != "variants"}
+        summary["foot"] = {k: v for k, v in checks["foot"].items() if k not in ("seated", "hold")}
         print(name, json.dumps(summary, indent=2, ensure_ascii=False))
 
 

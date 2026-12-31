@@ -107,7 +107,8 @@ def old_base_features():
 # ---- 受け皿 (両方の回転板に共通) ----
 # 上面の受け皿に本体の底面が載る。前後の壁の内側は斜面で、底面は前後の斜面に載って中心に寄り、
 # 受け皿の中で回ろうとすると斜面を登る。左右の壁は垂直で、底面の幅の範囲で左右の遊びを限る。
-# ケーブルはジャックから後ろへ出したプラグの先で上面の溝に下り、x = 0 の溝で中心の穴へ入る。
+# ケーブルはジャックから後ろへ出したプラグの先で、受け皿の後ろの床 (上面の溝の底と同じ高さ) に下りて回り込み、
+# x = 0 の溝で中心の穴へ入る。穴の中では半径 CABLE_BEND_RADIUS で下へ曲がり、軸の中を下りる。
 def seat_features(seat, platter_z0, bore_radius, corner_z0):
     z_wall = (seat.deck_z - EPS, seat.top_z)
     z_seat = (seat.deck_z, seat.top_z + 1.0)
@@ -123,12 +124,10 @@ def seat_features(seat, platter_z0, bore_radius, corner_z0):
         inner_chamfer("slope_rear", "x", (-seat.in_y, seat.deck_z), slope, (-SEAT_END_X, SEAT_END_X),
                       ("plus_y", "plus_z"), "wall"),
         cut("bore", disc(bore_radius, (platter_z0 - 1.0, seat.top_z + 1.0))),
-        cut("groove_centre", box((-g, g), (GROOVE_BACK_Y - g, 0.0), (seat.groove_floor, seat.top_z + 1.0))),
-        cut("groove_back", box((-g, GROOVE_END_X), (GROOVE_BACK_Y - g, GROOVE_BACK_Y + g),
-                               (seat.groove_floor, seat.deck_z + 1.0))),
-        bevel_edge("groove_relief", "z", (g, GROOVE_BACK_Y + g), GROOVE_RELIEF,
-                   (seat.groove_floor, seat.deck_z + 1.0), ("plus_x", "plus_y")),
-        cut("plug_opening", box(OPENING_X, (-seat.out_y - 1.0, -SEAT_FLOOR_DEPTH / 2 + 0.5), z_seat)),
+        cut("groove_centre", box((-g, g), (-seat.out_y - 1.0, 0.0), (seat.groove_floor, seat.top_z + 1.0))),
+        # プラグの開口は、後ろの斜面を keep_height まで残してその上だけを開ける
+        cut("plug_opening", box(OPENING_X, (-seat.out_y - 1.0, -SEAT_FLOOR_DEPTH / 2 + 0.5),
+                                (seat.deck_z + seat.keep_height, z_seat[1]))),
     ]
     for sx in (1, -1):
         for sy in (1, -1):
@@ -140,12 +139,20 @@ def seat_features(seat, platter_z0, bore_radius, corner_z0):
 
 
 # ---- 組 A の回転板 ----
-# 平らな円板の上に受け皿がある。前側の外周のタブが台座の柱に当たって回転を止める。
+# 下段の円板の上に、受け皿の台と後ろのケーブルの床 (円板の後ろ半分、上面は上面の溝の底の高さ) が載る。
+# 前側の外周のタブが台座の柱に当たって回転を止める。
 def platter_features():
     seat = SEAT_A
+    r = PLATTER_RADIUS + 1.0
     features = [
-        add("slab", disc(PLATTER_RADIUS, (PLATTER_Z0, seat.deck_z)), "base"),
+        add("slab", disc(PLATTER_RADIUS, (PLATTER_Z0, SLAB_TOP)), "base"),
         add("tab", box((-TAB_WIDTH / 2, TAB_WIDTH / 2), TAB_R, (PLATTER_Z0, PLATTER_Z0 + TAB_HEIGHT)), "rib"),
+        add("tray", disc(PLATTER_RADIUS, (SLAB_TOP - EPS, seat.groove_floor)), "base"),
+        # 床は円板の後ろ半分に残す。切る範囲は受け皿の台の外だけにする (台の下の床は台と重なる)
+        cut("tray_front", box((-r, r), (seat.out_y, r), (SLAB_TOP, seat.groove_floor + 1.0))),
+        cut("tray_right", box((SEAT_OUT_X, r), (-seat.out_y + EPS, seat.out_y + 1.0), (SLAB_TOP, seat.groove_floor + 1.0))),
+        cut("tray_left", box((-r, -SEAT_OUT_X), (-seat.out_y + EPS, seat.out_y + 1.0), (SLAB_TOP, seat.groove_floor + 1.0))),
+        add("body", box((-SEAT_OUT_X, SEAT_OUT_X), (-seat.out_y, seat.out_y), (SLAB_TOP - EPS, seat.deck_z)), "base"),
         *seat_features(seat, PLATTER_Z0, BORE_RADIUS, seat.deck_z),
     ]
     return tuple(features)
@@ -153,31 +160,27 @@ def platter_features():
 
 # ---- 組 B の回転板 ----
 # 台座の突起は回転板に対して全周を通るので、半径 OLD_BLOCK_R の範囲は突起の頂より上に空ける。
-# 下段の円板 (半径 B_DISC_RADIUS) だけがすべり面の環に載る。その上の受け皿の台と後側のケーブル溝の台は、
+# 下段の円板 (半径 B_DISC_RADIUS) だけがすべり面の環に載る。その上の受け皿の台と後ろのケーブルの床は、
 # 下側の辺を 45° で面取りして、下段の上面では円板の内に収める。後側 (-y) の歯が突起に当たって回転を止める。
 def platter_b_features():
     seat = SEAT_B
     low = (B_DISC_TOP, seat.deck_z)
     w = B_TOOTH_WIDTH / 2
-    rear_bevel_x, rear_bevel_y = B_REAR_BEVEL
     across_x = (-SEAT_OUT_X - 1.0, SEAT_OUT_X + 1.0)
     across_y = (-seat.out_y - 1.0, seat.out_y + 1.0)
-    rear_y = (B_REAR_Y - 1.0, -seat.out_y)
+    tray_y = (B_TRAY_Y - 1.0, -seat.out_y)
     features = [
         add("disc", disc(B_DISC_RADIUS, (B_PLATTER_Z0, B_DISC_TOP)), "base"),
         add("tooth", box((-w, w), (-B_TOOTH_R[1], -B_TOOTH_R[0]), (B_PLATTER_Z0, B_DISC_TOP)), "rib"),
         add("body", box((-SEAT_OUT_X, SEAT_OUT_X), (-seat.out_y, seat.out_y), low), "base"),
-        add("rear", box(B_REAR_X, (B_REAR_Y, -seat.out_y + EPS), low), "base"),
+        add("tray", box(B_TRAY_X, (B_TRAY_Y, -seat.out_y + EPS), (B_DISC_TOP, B_TRAY_TOP)), "base"),
         bevel_edge("body_bevel_px", "y", (SEAT_OUT_X, B_DISC_TOP), B_BEVEL, across_y, ("minus_x", "plus_z")),
         bevel_edge("body_bevel_nx", "y", (-SEAT_OUT_X, B_DISC_TOP), B_BEVEL, across_y, ("plus_x", "plus_z")),
         bevel_edge("body_bevel_py", "x", (seat.out_y, B_DISC_TOP), B_BEVEL, across_x, ("minus_y", "plus_z")),
-        # 後側の面取りは後側の台の幅を除く (台が下段まで支える)
-        bevel_edge("body_bevel_ny_l", "x", (-seat.out_y, B_DISC_TOP), B_BEVEL, (across_x[0], B_REAR_X[0]),
-                   ("plus_y", "plus_z")),
-        bevel_edge("body_bevel_ny_r", "x", (-seat.out_y, B_DISC_TOP), B_BEVEL, (B_REAR_X[1], across_x[1]),
-                   ("plus_y", "plus_z")),
-        bevel_edge("rear_bevel_px", "y", (B_REAR_X[1], B_DISC_TOP), rear_bevel_x, rear_y, ("minus_x", "plus_z")),
-        bevel_edge("rear_bevel_ny", "x", (B_REAR_Y, B_DISC_TOP), rear_bevel_y, (B_REAR_X[0] - 1.0, B_REAR_X[1] + 1.0),
+        bevel_edge("body_bevel_ny", "x", (-seat.out_y, B_DISC_TOP), B_BEVEL, across_x, ("plus_y", "plus_z")),
+        bevel_edge("tray_bevel_px", "y", (B_TRAY_X[1], B_DISC_TOP), B_TRAY_BEVEL, tray_y, ("minus_x", "plus_z")),
+        bevel_edge("tray_bevel_nx", "y", (B_TRAY_X[0], B_DISC_TOP), B_TRAY_BEVEL, tray_y, ("plus_x", "plus_z")),
+        bevel_edge("tray_bevel_ny", "x", (B_TRAY_Y, B_DISC_TOP), B_TRAY_BEVEL, (B_TRAY_X[0] - 1.0, B_TRAY_X[1] + 1.0),
                    ("plus_y", "plus_z")),
         cut("mark", box((-B_MARK[0] / 2, B_MARK[0] / 2), (seat.in_y + MIN_FEATURE, seat.out_y + 1.0),
                         (seat.top_z - B_MARK[1], seat.top_z + 1.0))),
@@ -235,19 +238,18 @@ def hub_shapes(seat, width, depth, shift_x=0.0):
         "hub_foot": box((shift_x - width / 2, shift_x + width / 2), (-depth / 2, depth / 2), (z, z + SCREEN_LIFT)),
         "hub_body": box((shift_x - HUB_WIDTH / 2, shift_x + HUB_WIDTH / 2), (-HUB_DEPTH / 2, HUB_DEPTH / 2),
                         (z + SCREEN_LIFT, z + HUB_HEIGHT)),
-        "plug": box((jack[0] - p, jack[1] + p), (-depth / 2 - PLUG_LENGTH, -depth / 2), (z, z + PLUG_HEIGHT)),
-        "deck_cable": box((-c, c), (GROOVE_BACK_Y - c, -c), (floor, floor + CABLE_DIAMETER)),
-        "deck_cable_back": box((-c, GROOVE_END_X - 2.0), (GROOVE_BACK_Y - c, GROOVE_BACK_Y + c),
-                               (floor, floor + CABLE_DIAMETER)),
+        "plug": box((jack[0] - p, jack[1] + p), (-depth / 2 - PLUG_LENGTH, -depth / 2),
+                    (z + seat.plug_floor(depth), z + PLUG_HEIGHT)),
+        # 上面の溝のまっすぐな区間 (後ろの床との境から、中心の穴で下へ曲がり始める位置まで)
+        "deck_cable": box((-c, c), (-seat.out_y - 2.0, -CABLE_BEND_RADIUS), (floor, floor + CABLE_DIAMETER)),
     }
 
 
 def fixed_shapes(kit):
-    """台座側に固定のもの: 軸の中を下りるケーブルと、台座の下面の溝のケーブル。"""
+    """台座側に固定のもの: 台座の下面の溝のまっすぐな区間のケーブル。軸の中の曲げは build.py が管で検査する。"""
     c = CABLE_DIAMETER / 2
     return {
-        "shaft_cable": box((-c, c), (-c, c), (0.0, kit.seat.groove_floor - 0.1)),
-        "base_cable": box((-c, c), (-kit.base_radius, c), (0.0, CABLE_DIAMETER)),
+        "base_cable": box((-c, c), (-kit.base_radius - 1.0, -CABLE_BEND_RADIUS), (0.0, CABLE_DIAMETER)),
     }
 
 
