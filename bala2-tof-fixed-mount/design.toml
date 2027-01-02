@@ -1,0 +1,39 @@
+title = "BALA2 Fire dual ToF fixed mount"
+summary = "Holds one M5Stack Unit Mini ToF-90° (VL53L0X) level on each of the front and rear LEGO arms of an M5Stack BALA2 Fire, with no servo; one printed part per side, fastened with printed Technic-compatible pins, support-free."
+prototype = true
+added = 2027-01-02
+lang = "ja"
+source = "typedsolid"
+cover = "output/preview.png"
+
+[[fits]]
+part = "M5Stack BALA2 Fire (LEGO arms, body, wheels)"
+sources = ["M5Stack BALA2 Fire documentation (54 x 54 x 65 mm, 161 g)",
+           "M5Stack product photos, scaled to the 54 mm Fire core"]
+estimates = ["Arm face position, Technic hole positions, wheel radius, axle height and body outline read from photos (±1–2 mm)"]
+
+[[fits]]
+part = "M5Stack Unit Mini ToF-90° (U196, VL53L0X)"
+sources = ["M5Stack Unit Mini ToF-90° documentation and dimension drawing",
+           "M5Stack official STL (m5stack/M5_Hardware, U196_Unit_Mini_ToF-90°)"]
+estimates = ["Grove plug protrudes 6 mm behind the case"]
+
+[[fits]]
+part = "Grove cable"
+sources = ["Grove plug cut-out in the U196 dimension drawing (10 x 5.2 mm)"]
+estimates = ["Cable outer diameter 3.2 mm", "Minimum bend radius 5 x diameter, taken from igus fixed-routing guidance"]
+
+[[parts]]
+file = "output/holder.stl"
+quantity = 2
+description = "Plate on the LEGO arm with a level sensor shelf, printed arm face down"
+
+[[parts]]
+file = "output/pin.stl"
+quantity = 12
+description = "Split friction pin for the 4.85 mm LEGO-compatible holes, printed lying on its flat"
+
+[[parts]]
+file = "output/coupon.stl"
+quantity = 0
+description = "Optional pin hole coupon, 4.8 to 5.1 mm"
