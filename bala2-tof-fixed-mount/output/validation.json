@@ -104,6 +104,12 @@
       "rear": 0
     },
     "floor_in_view_from_window_mm": 144.8,
+    "floor_in_view_by_body_tilt_mm": {
+      "0": 144.8,
+      "5": 78.7,
+      "10": 42.3,
+      "15": 19.7
+    },
     "body_tilt_to_ground_deg": {
       "forward": 18.2,
       "backward": 18.2,

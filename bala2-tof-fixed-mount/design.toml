@@ -10,13 +10,14 @@ cover = "output/preview.png"
 part = "M5Stack BALA2 Fire (LEGO arms, body, wheels)"
 sources = ["M5Stack BALA2 Fire documentation (54 x 54 x 65 mm, 161 g)",
            "M5Stack product photos, scaled to the 54 mm Fire core"]
-estimates = ["Arm face position, Technic hole positions, wheel radius, axle height and body outline read from photos (±1–2 mm)"]
+estimates = ["Arm face position, Technic hole positions, wheel radius, axle height and body outline read from photos (±1–2 mm)",
+             "Body and arms modelled as boxes; wheels as their bounding boxes in the typedsolid checks"]
 
 [[fits]]
 part = "M5Stack Unit Mini ToF-90° (U196, VL53L0X)"
 sources = ["M5Stack Unit Mini ToF-90° documentation and dimension drawing",
            "M5Stack official STL (m5stack/M5_Hardware, U196_Unit_Mini_ToF-90°)"]
-estimates = ["Grove plug protrudes 6 mm behind the case"]
+estimates = ["Grove plug protrudes 6 mm behind the case", "Sensor and plug modelled as boxes enclosing the official shape"]
 
 [[fits]]
 part = "Grove cable"

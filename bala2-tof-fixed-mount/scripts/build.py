@@ -191,6 +191,16 @@ def shelf_root_stress(unit_mass_g, cm_y):
 
 
 # ---- 視野と床 ----
+def floor_in_view_tilted(tilt_deg):
+    """本体が車軸まわりに tilt_deg 前へ傾いたとき、前側の視野の下縁が床に届く、窓からの水平距離。
+    後ろへ傾いたときの後側も対称で同じ値になる。"""
+    t = math.radians(tilt_deg)
+    dy, dz = P.SENSOR_FRONT_Y, P.WINDOW_Z - P.WHEEL_R
+    y = dy * math.cos(t) + dz * math.sin(t)
+    z = P.WHEEL_R - dy * math.sin(t) + dz * math.cos(t) - P.WINDOW_RADIUS * math.cos(t)
+    edge = math.radians(P.BEAM_HALF_ANGLE) + t
+    return round(z / math.tan(edge), 1)
+
 def in_cone(points, center, normal, radius=P.WINDOW_RADIUS):
     tan = math.tan(math.radians(P.BEAM_HALF_ANGLE))
     rel = points - (center - normal * (radius / tan))
@@ -285,6 +295,7 @@ def main():
         "grove_cable": cable_report,
         "view_obstruction_points": views,
         "floor_in_view_from_window_mm": round(floor, 1),
+        "floor_in_view_by_body_tilt_mm": {str(t): floor_in_view_tilted(t) for t in (0, 5, 10, 15)},
         "body_tilt_to_ground_deg": {"forward": first_contact_tilt(unit, 1), "backward": first_contact_tilt(unit, -1),
                                     "robot_without_units": first_contact_tilt(body, 1)},
         "mass_g": {"holder_100_percent_infill": round(holder_g, 2), "pin": round(pin_g, 2), "sensor": SENSOR_MASS,
