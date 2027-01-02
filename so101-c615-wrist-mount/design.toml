@@ -1,5 +1,5 @@
 title = "SO-101 wrist holder for Logitech C615"
-summary = "Wrist-view holder for the SO-101 follower arm with no hardware: a band slides onto the gripper body, two diamond pegs drop into its M3 holes and a back spring puts a post into its 10 mm bore; the holder, tilted toward the fingertips, takes the C615 with its clip folded from the side and two printed snap pins lock it in; leaf springs take up the size tolerance; built and checked with typedsolid (fit, snap springs, support-free print) and against the SO-101 meshes (wrist roll, wrist flex and jaw ranges, install path, field of view), plus camera play in every direction, folded-clip hinge opening, spring force against gravity, and section stresses under the arm's peak acceleration; camera shape read from Logitech design patent drawings scaled to the published size; cable routing to the wrist not yet designed; image is upside down; not yet checked on a print"
+summary = "Wrist-view holder for the SO-101 follower arm: a band slides onto the gripper and locks with two pegs in its M3 holes and a spring post, and a holder aimed at the fingertips takes the C615 with its clip folded, locked by two printed snap pins; no hardware; prototype"
 prototype = true
 added = 2026-12-26
 lang = "ja"
