@@ -57,7 +57,8 @@ def main():
         for name in ("generate.py", "render.py"):
             subprocess.run([sys.executable, str(ROOT / model / name)], cwd=ROOT, check=True)
 
-    for check in ("slipper-stand/scripts/check.py", "bala2-tof-mount/scripts/check.py"):
+    for check in ("slipper-stand/scripts/check.py", "bala2-tof-mount/scripts/check.py",
+                  "bala2-tof-fixed-mount/scripts/check.py"):
         subprocess.run([sys.executable, str(ROOT / check)], cwd=ROOT, check=True)
     current = outputs()
     if args.check and set(current) != set(previous):

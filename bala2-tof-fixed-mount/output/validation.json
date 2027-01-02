@@ -1,0 +1,156 @@
+{
+  "holder": {
+    "quantity": 2,
+    "print_z_shift_mm": -28.5,
+    "size_mm": [
+      41.7,
+      17.7,
+      54.5
+    ],
+    "solid_volume_cm3": 10.619,
+    "triangles": 5676,
+    "watertight": true,
+    "components": 1,
+    "sha256": "73915b7375815283f2616da37197eff7757b38290e4b5e840d28ad7f17b132ad"
+  },
+  "pin": {
+    "quantity": 12,
+    "size_mm": [
+      14.88,
+      6.0,
+      3.4
+    ],
+    "solid_volume_cm3": 0.189,
+    "triangles": 1236,
+    "watertight": true,
+    "components": 1,
+    "sha256": "d6f7ac4ef8db00dba9be2179812904ad6d4d5bebfb45fb5f7f23648381ae8aee"
+  },
+  "coupon": {
+    "quantity": 0,
+    "size_mm": [
+      39.0,
+      12.0,
+      8.0
+    ],
+    "solid_volume_cm3": 3.08,
+    "triangles": 2236,
+    "watertight": true,
+    "components": 1,
+    "sha256": "d36dbbc158a1fa03ec801d986def81b3aeead5fff67e36a7a7b8c21270b34204"
+  },
+  "assembly_checks": {
+    "typedsolid": {
+      "revision": "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8",
+      "voxel_mm": 0.2,
+      "passed": 31,
+      "not_evaluated": [
+        "mesh_manifold",
+        "mesh_volume",
+        "modal",
+        "stability",
+        "strength",
+        "thermal"
+      ]
+    },
+    "layout_mm": {
+      "window_z": 36.6,
+      "sensor_back_y": 59.0,
+      "sensor_front_y": 83.0,
+      "plate_z": [
+        23.75,
+        41.45
+      ],
+      "arm_pins": [
+        [
+          -16,
+          28.6
+        ],
+        [
+          -16,
+          36.6
+        ],
+        [
+          16,
+          28.6
+        ],
+        [
+          16,
+          36.6
+        ]
+      ]
+    },
+    "grove_cable": {
+      "diameter_mm": 3.2,
+      "bend_radius_mm": 16.0,
+      "bend_radius_to_diameter": 5.0,
+      "riser_y": 35.0,
+      "top_z": 64.0,
+      "length_from_plug_mm": 37.9,
+      "min_clearance_mm": 1.06,
+      "nearest": "holder",
+      "clearance_mm": {
+        "holder": 1.06,
+        "sensor_case": 6.0,
+        "robot_body": 6.4,
+        "robot_arm_front": 5.49,
+        "robot_arm_rear": 60.57,
+        "robot_wheel_right": 32.95,
+        "robot_wheel_left": 32.95
+      }
+    },
+    "view_obstruction_points": {
+      "front": 0,
+      "rear": 0
+    },
+    "floor_in_view_from_window_mm": 144.8,
+    "floor_in_view_by_body_tilt_mm": {
+      "0": 144.8,
+      "5": 78.7,
+      "10": 42.3,
+      "15": 19.7
+    },
+    "body_tilt_to_ground_deg": {
+      "forward": 18.2,
+      "backward": 18.2,
+      "robot_without_units": 34.4
+    },
+    "mass_g": {
+      "holder_100_percent_infill": 13.17,
+      "pin": 0.23,
+      "sensor": 1.7,
+      "per_unit": 16.3,
+      "robot": 161.0
+    },
+    "loads_3g": {
+      "arm_face_moment_nmm": 9.26,
+      "arm_pin_pull_n_by_row": [
+        0.119,
+        0.315
+      ],
+      "shelf_root_hand_calc": {
+        "moment_nmm": 5.43,
+        "stress_mpa": 0.129,
+        "limit_mpa": 17.5
+      },
+      "holder_fea": {
+        "holder_3g/stress": {
+          "status": "not_evaluated",
+          "message": "not evaluated: von Mises stress changes by more than 20% between grids h and 2h; von Mises stress 0.1385 MPa (grid 0.1–0.4 mm), 0.2004 MPa (grid 0.2–0.8 mm), 0.1459 MPa (grid 0.4–1.6 mm); change 30.9%; extrapolated 0.1385 MPa; limit 17.5000 MPa; part holder; safety factor 2; 71 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 10714 of 284817 elements"
+        },
+        "holder_3g/interlayer": {
+          "status": "not_evaluated",
+          "message": "not evaluated: tension across layers the change between grids h and 2h is not below 0.7 times the change between 2h and 4h; tension across layers 0.1402 MPa (grid 0.1–0.4 mm), 0.1565 MPa (grid 0.2–0.8 mm), 0.1405 MPa (grid 0.4–1.6 mm); change 10.4%; extrapolated 0.1402 MPa; limit 17.5000 MPa; part holder; safety factor 2; 71 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 10714 of 284817 elements"
+        },
+        "holder_3g/deflection": {
+          "status": "pass",
+          "message": "deflection 0.0202 mm (grid 0.1–0.4 mm), 0.0199 mm (grid 0.2–0.8 mm), 0.0203 mm (grid 0.4–1.6 mm); change 1.1%; extrapolated 0.0206 mm; limit 0.5000 mm; part holder; safety factor 2; 71 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 10714 of 284817 elements"
+        },
+        "holder_3g/boundary_stress": {
+          "status": "not_evaluated",
+          "message": "not evaluated: stresses within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads depend on how the boundary conditions idealize contact; maximum von Mises stress there 0.0616 MPa at grid 0.1–0.4 mm"
+        }
+      }
+    }
+  }
+}
