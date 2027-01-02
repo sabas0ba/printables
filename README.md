@@ -83,6 +83,8 @@ nix develop --command .venv/bin/python -m unittest discover -s tests
 nix develop --command .venv/bin/python scripts/build_site.py --check
 ```
 
+A design can also have an assembly guide page. Set `assembly = "assembly.toml"` in its `design.toml`; the file places meshes and cable tubes in assembled coordinates (mm, Z up), defines joints that the visitor can turn with a slider and mirrored copies of the parts, and lists the steps with their Markdown text, camera, and the parts each step adds or moves. `scripts/assembly_guide.py` documents and validates the format, and the build fails on unknown parts or kinds, missing meshes, part patterns that match nothing, and parts that no step adds or that are not back in their assembled position at the end. A link to `assembly.toml` from the design notes points to the generated page. [bala2-tof-mount/assembly.toml](bala2-tof-mount/assembly.toml) is an example.
+
 After adding a design or changing a `design.toml`, run `scripts/build_site.py --write-readme` to update the table. The check fails when the table is out of date, when a relative link is broken, or when a vendored file differs from its recorded hash. To preview the site locally, serve `.work/site` with any static file server, for example `python -m http.server -d .work/site`.
 
 The 3D viewer uses three.js r186. The files in `site/vendor/three/` are taken from the pinned upstream Git commit listed in `site/vendor/three.toml`, not from the npm registry. `scripts/vendor_three.py` fetches them again and requires the recorded SHA-256 hashes; `--check` verifies the committed files offline. To update three.js, change the tag and commit in the manifest, review the upstream diff, then run the script with `--record`.
