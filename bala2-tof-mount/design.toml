@@ -3,7 +3,7 @@ summary = "Holds one M5Stack Unit Mini ToF-90° (VL53L0X) on each of the front a
 prototype = true
 added = 2026-12-19
 lang = "ja"
-source = "OpenSCAD"
+source = "typedsolid"
 cover = "output/preview.png"
 assembly = "assembly.toml"
 

@@ -7,8 +7,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-from build import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, layout, parameter, scene,
-                   servo_cable_route, tilt_points, triangles, window)
+from common import (BEAM_HALF_ANGLE, OUT, TILTS, WINDOW_RADIUS, grove_cable_path, scene, servo_cable_path,
+                    triangles, window)
 
 BG = "#f3f5f7"
 GROVE, SERVO_CABLE = "#c0392b", "#e67e22"
@@ -35,21 +35,6 @@ def shaded(tris, color, alpha=1.0):
     return np.column_stack([shade[:, None] * rgb, np.full(len(shade), alpha)])
 
 
-def cable_path(lay, tilt):
-    """前側の Grove ケーブルの中心線 (プラグから壁の後面を通り、アーム前面まで)。"""
-    x, axis_y, z = lay["fin_x"][1] + parameter("cable_r"), lay["axis_y"], lay["axis_z"]
-    plug_z = z - parameter("win_h") + parameter("s_thk") - parameter("plug_h") / 2
-    plug_end = lay["sensor_back_y"] - parameter("plug_out")
-    behind = axis_y + parameter("wall_y0") - parameter("cable_r")
-    moving = np.array([[0, plug_end, plug_z],
-                       [0, plug_end - 2.5, z],
-                       [parameter("wall_x0") - 3, behind, z],
-                       [x - 2, behind, z],
-                       [x, behind - 2, z]])
-    fixed = np.array([[x, axis_y, z], [x, parameter("arm_face_y"), z]])
-    return np.concatenate([tilt_points(moving, tilt, lay), fixed])
-
-
 def draw_3d(ax, items, elev, azim, title, zoom=1.0, lines=()):
     tris = [t for t, _ in items]
     colors = [c for _, c in items]
@@ -68,7 +53,7 @@ def draw_3d(ax, items, elev, azim, title, zoom=1.0, lines=()):
     ax.set_title(title, fontsize=12)
 
 
-def side_view(ax, tilt, lay):
+def side_view(ax, tilt):
     """右 (+x) から見た外形と、前後の視野 (25°) の範囲、前側の Grove ケーブル。床は z = 0。"""
     for name in SCENE:
         t = load(name, tilt)
@@ -78,7 +63,7 @@ def side_view(ax, tilt, lay):
                     alpha=.6 if name == "robot" else 1.0)
     tan = np.tan(np.radians(BEAM_HALF_ANGLE))
     for side in (1, -1):
-        center, normal = window(lay, tilt)
+        center, normal = window(tilt)
         center = center * [1, side, 1]
         normal = normal * [1, side, 1]
         perp = np.array([0, -normal[2], normal[1]])
@@ -90,9 +75,9 @@ def side_view(ax, tilt, lay):
                 far = min(far, -start[2] / direction[2])
             end = start + far * direction
             ax.plot([start[1], end[1]], [start[2], end[2]], color="#b5852f", lw=.8)
-    cable = cable_path(lay, tilt)
+    cable = grove_cable_path(tilt)
     ax.plot(cable[:, 1], cable[:, 2], color=GROVE, lw=1.6)
-    servo_cable = servo_cable_route(lay, 1)
+    servo_cable = servo_cable_path(1)
     ax.plot(servo_cable[:, 1], servo_cable[:, 2], color=SERVO_CABLE, lw=1.6)
     ax.axhline(0, color="#596673", lw=1)
     ax.set_xlim(-170, 170)
@@ -105,7 +90,6 @@ def side_view(ax, tilt, lay):
 
 
 def main():
-    lay = layout()
     fig = plt.figure(figsize=(15, 11), facecolor=BG)
     fig.suptitle("BALA2 FIRE / UNIT MINI TOF-90 (VL53L0X) x2 TILT MOUNT", fontsize=21, fontweight="bold",
                  y=.975)
@@ -117,17 +101,20 @@ def main():
     front = [(t, shaded(t, COLORS[n])) for (t, _), n in zip(front, SCENE[1:])]
     draw_3d(fig.add_subplot(grid[0, 1], projection="3d"), front, 25, -40,
             "FRONT UNIT FROM BEHIND-RIGHT (CABLES: RED GROVE, ORANGE SERVO)", 1.0,
-            [(cable_path(lay, 0), GROVE), (servo_cable_route(lay, 1), SERVO_CABLE)])
+            [(grove_cable_path(0), GROVE), (servo_cable_path(1), SERVO_CABLE)])
     for index, tilt in enumerate(sorted(TILTS, reverse=True)):
-        side_view(fig.add_subplot(grid[1 + index // 2, index % 2]), tilt, lay)
+        side_view(fig.add_subplot(grid[1 + index // 2, index % 2]), tilt)
     ax = fig.add_subplot(grid[2, 1])
     ax.set_axis_off()
     ax.set_facecolor(BG)
     report = json.loads((OUT / "validation.json").read_text())["assembly_checks"]
-    sweep = report["tilt_range"]
+    sweep = report["tilt_sweep"]
+    floor = report["floor_contact_tilt_deg"]["front"]
     lines = [
-        f"Tilt range with {sweep['margin_mm']} mm clearance: up {sweep['up_deg']} deg, "
-        f"down {sweep['down_deg']} deg",
+        f"Tilt {sweep['range_deg'][0]}..{sweep['range_deg'][1]} deg: min clearance {sweep['min_clearance_mm']} mm "
+        f"(required {sweep['required_clearance_mm']} mm, checked every {sweep['step_deg']:g} deg)",
+        f"Robot upright, the front unit reaches the floor at tilt {-floor['down_deg']} deg "
+        f"({'never when tilted up' if floor['up_deg'] is None else 'and +' + str(floor['up_deg']) + ' deg'})",
         f"Body tilt until a part touches the floor: forward {report['forward_tilt_to_ground_deg']} deg, "
         f"backward {report['backward_tilt_to_ground_deg']} deg",
         f"Sensor front at y = {report['layout_mm']['front_y']} mm (axle = 0)",
