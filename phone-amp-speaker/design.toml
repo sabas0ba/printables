@@ -1,5 +1,5 @@
 title = "Phone amp horn speaker"
-summary = "Passive guitar-amp-shaped speaker: the phone stands in the cradle on the top, screen to the front at 65 degrees, and a folded exponential horn (throat 84 x 7 mm, 409 mm path, 238 x 98 mm mouth, lower limit about 290 Hz in a one-dimensional model) carries the bottom-edge speaker to the front grille; bar phones up to 80 x 170 mm and 7-12 mm thick, with printed spacers for narrower ones; four parts and four spacers within the Bambu Lab A2L bed, 16 M3 screws all driven from the top, support-free"
+summary = "Passive guitar-amp-shaped speaker: the phone stands in the cradle on the top, screen to the front, and a folded exponential horn inside carries the bottom-edge speaker to the front grille; phones 70 to 80 mm wide and 7 to 12 mm thick, with printed spacers for narrower ones; four printed parts and 16 M3 screws driven from the top; prototype"
 prototype = true
 added = 2026-12-27
 lang = "ja"
