@@ -84,7 +84,7 @@
 
 [check_reference.py](check_reference.py) は、版を固定した公式 STL (RollerCAN Lite、Roller485、CoreS3 + Base DIN) を組立位置に置き、印刷部品に 0.1 mm を超えて入る点がないことを確かめます (結果は [reference.json](reference.json)、すべて 0 点)。取得に network が要るため、受けの形を変えたときに手元で実行します。
 
-[tests](tests) は、検査が干渉やトルク不足を検出できることを確かめます。印刷と実機での動作、追尾の精度、XT30 ケーブルと電線の曲がり方は確かめていません。制御ソフトウェアは含みません。
+[tests](tests) は、検査が干渉やトルク不足を検出できることを確かめます。制御ソフトウェアは含みません。
 
 ```sh
 nix develop --command .venv/bin/python phone-equatorial-mount/generate.py
