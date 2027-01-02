@@ -1,5 +1,5 @@
 title = "BALA2 Fire dual ToF tilt mount"
-summary = "Holds one M5Stack Unit Mini ToF-90° (VL53L0X) on each of the front and rear arms of an M5Stack BALA2 Fire, each tilted up and down by an M5Stack Servo Kit 180 servo held in a printed holder; fastened with Technic-compatible pins that can be printed, support-free. The Grove cable route is not designed yet."
+summary = "Holds one M5Stack Unit Mini ToF-90° (VL53L0X) on each of the front and rear LEGO arms of an M5Stack BALA2 Fire, each tilted up and down by a Servo Kit 180 servo; fastened with printable Technic-compatible pins, support-free; the Grove cable route is not designed yet; prototype"
 prototype = true
 added = 2026-12-19
 lang = "ja"
