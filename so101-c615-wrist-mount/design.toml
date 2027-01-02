@@ -1,0 +1,21 @@
+title = "SO-101 wrist holder for Logitech C615"
+summary = "Wrist-view holder for the SO-101 follower arm: a band clips onto the gripper with two pegs in its M3 holes, and a sleeve aimed at the fingertips holds the C615 with its clip folded; one printed part, no hardware"
+prototype = true
+added = 2026-12-26
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[fits]]
+part = "SO-101 Wrist Roll Follower (gripper body) and moving jaw"
+sources = ["TheRobotStudio/SO-ARM100 141aea7: Wrist_Roll_Follower_SO101.step and the so101_new_calib.xml MuJoCo meshes"]
+
+[[fits]]
+part = "Logitech C615 (head and folded clip)"
+sources = ["Logitech product photos, front and side, scaled to the published 68.5 mm width", "Logitech fact sheet: 40.4 x 68.5 x 34.4 mm including the clip"]
+estimates = ["Folded clip shape and back edge position, from the front photo below the head and the published outer size", "Camera model is the visual hull of the front and side outlines", "Lens 17.5 mm below the head top at the centre of the width, axis normal to the front face"]
+
+[[parts]]
+file = "mount.stl"
+quantity = 1
+description = "Band and holder, one piece, in print orientation"

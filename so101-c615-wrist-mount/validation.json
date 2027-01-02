@@ -1,0 +1,146 @@
+{
+  "upstream": {
+    "repository": "TheRobotStudio/SO-ARM100",
+    "commit": "141aea7bcac2744d92998e30268c413202a56f96",
+    "license": "Apache-2.0"
+  },
+  "step": {
+    "holes_gripper_frame": [
+      [
+        -5.0,
+        -23.4
+      ],
+      [
+        3.1,
+        -23.4
+      ]
+    ],
+    "outer_face_y": 24.0,
+    "matches_generate": true
+  },
+  "body_points_outside_outline": 0,
+  "wrist_roll_part_points_inside": {
+    "mount_without_crush_ribs": 0
+  },
+  "crush_rib_interference_mm": 0.1,
+  "gripper_motor_min_gap": {
+    "mount": 5.88,
+    "camera": 12.98
+  },
+  "holder_to_plus_y_band_arm": 2.57,
+  "plus_y_arm_strain_sliding_on": 0.0072,
+  "tab_strain_while_the_stand_passes": 0.0104,
+  "moving_jaw_min_gap": {
+    "mount": 3.65,
+    "camera": 7.87
+  },
+  "min_gap_to_arm": {
+    "joint_range_deg": {
+      "wrist_roll": [
+        -157.2,
+        162.8
+      ],
+      "wrist_flex": [
+        -95.0,
+        95.0
+      ]
+    },
+    "lower_arm/motor_holder_so101_wrist_v1": 10.0,
+    "lower_arm/sts3215_03a_v1": 10.0,
+    "lower_arm/under_arm_so101_v1": 10.0,
+    "wrist/sts3215_03a_no_horn_v1": 10.0,
+    "wrist/wrist_roll_pitch_so101_v2": 7.27
+  },
+  "slide_on": {
+    "travel_mm": 42.0,
+    "holder_and_camera_min_gap_to_gripper": 4.25,
+    "band_and_strut_points_inside_gripper": 0,
+    "band_and_strut_min_gap_to_moving_jaw": 5.36,
+    "note": "band without pegs and crush ribs, which bend the +y arm out while sliding on",
+    "best_wrist_roll_deg": -157.2,
+    "min_gap_to_wrist_at_that_roll": 10.0
+  },
+  "camera_in_holder": {
+    "camera_model": "visual hull of the front and side photo silhouettes (generate.camera); the folded stand is estimated",
+    "points_inside_mount": 0,
+    "min_gap_to_mount": 0.3,
+    "fit_clearance_mm": 0.3,
+    "slides_in_from_back_mm": 55.5,
+    "slide_positions_tested_mm": [
+      0.0,
+      8.1,
+      16.1,
+      24.2,
+      32.3,
+      40.3,
+      48.4,
+      56.5
+    ],
+    "points_inside_mount_while_sliding_in_without_catch": 0,
+    "catch_in_the_way_of_the_stand_2mm_back": true,
+    "catch_height_mm": 2.0,
+    "catch_top_below_head_mm": 9.3,
+    "catch_gap_behind_stand_mm": 0.3,
+    "floor_gap_under_stand_mm": 0.3
+  },
+  "view": {
+    "lens": "centre of the width, 17.5 mm below the head top on the front face (front photo), axis along the camera frame y axis",
+    "lens_position": [
+      -2.0,
+      44.4,
+      -44.5
+    ],
+    "fov_deg": {
+      "diagonal": 74.0,
+      "horizontal": 66.6,
+      "vertical": 40.6
+    },
+    "window": "head outline inset by 3.0 mm",
+    "fov_edge_rays_meeting_the_mount": 0,
+    "fov_edge_rays_deg": 78.0,
+    "fingertip_distance": 70.0,
+    "fingertip": {
+      "image_deg": [
+        4.9,
+        4.8
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "fixed_jaw_tip": {
+      "image_deg": [
+        8.1,
+        0.7
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip": {
+      "image_deg": [
+        -11.3,
+        0.2
+      ],
+      "in_frame": true,
+      "visible": true
+    },
+    "moving_jaw_tip_in_frame_up_to_deg": 20.0
+  },
+  "targets": {
+    "fingertip": [
+      -7.9,
+      -0.2,
+      -98.1
+    ],
+    "fixed_jaw_tip": [
+      -11.9,
+      3.5,
+      -101.4
+    ],
+    "moving_jaw_tip": [
+      12.2,
+      3.6,
+      -102.4
+    ]
+  },
+  "failures": []
+}
