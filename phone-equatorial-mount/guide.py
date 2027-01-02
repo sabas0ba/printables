@@ -1,7 +1,7 @@
 """Assembly instructions from one list of steps.
 
-Writes steps.png, the parts list and the instructions in README.md, and the data
-of the 3D assembly page: assembly.toml with the meshes in assembly/. Positions
+Writes steps.png and the data of the 3D assembly page: assembly.toml with the
+meshes in assembly/. README.md lists the same steps in short. Positions
 are the assembled ones at latitude 35 degrees, hour angle 0, declination 30.
 """
 
@@ -254,71 +254,12 @@ def steps():
           "arm", "arm-bolts"] + drives("head", "carrier", "worm", "motor", "coupler", "clamp", "spindle", "cap"),
          (-1.0, -0.6, 0.35),
          ["XT30 ケーブルを PwrCAN の左側の端子と RollerCAN Lite につなぎます。緯度 40° までは上の端子、それより北では下の端子を使います。張りや余りは、`core-stand` を南北に ±4 mm、`core-rail` を上下に ±4 mm 動かして調整します。",
-          "Roller485 の電線は「Roller485 の電線の経路」の順に通し、結束バンドで 3 か所を留めます。",
+          "Roller485 の電線は端子を付ける前に、支柱の留め具、極軸の軸の下、腕の上の順に通し、腕に 1 か所、赤緯の台に 2 か所、結束バンドで留めます。留め具と軸の下端の間は、ねじれるため引っ張らずに残します。",
           "AC アダプタのプラグを PwrCAN の下側の DC ジャックに差します。CoreS3 の充電や書き込みには左側の USB-C を使えます。"]),
     ]
 
 
-HARDWARE = [
-    ("RollerCAN Lite", "M3 × 5 皿ねじ", 4, "継手とモータ", 1), ("Roller485", "M3 × 14 皿ねじ", 4, "継手とモータ", 1),
-    ("RollerCAN Lite", "M3 × 14 皿ねじ", 4, "`motor-clamp`", 2),
-    ("両方 (2 本ずつ)", "M3 × 14 六角穴付きボルト", 4, "極軸の軸と腕", 7),
-    ("RollerCAN Lite", "M3 × 10 六角穴付きボルト", 4, "赤緯の軸とスマホの受け", 9),
-    ("RollerCAN Lite", "M3 × 12 皿ねじ", 2, "`core-rail` と Base DIN", 11),
-    ("両方 (合わせて 12 個)", "M3 ナット", 12, "`motor-clamp` 4、腕 4、スマホの受け 4", "2、7、9"),
-]
-PURPOSE = {
-    "base": ("台座。緯度を合わせる支柱と、方位の突起付き", "10"),
-    "azimuth-plate": ("台座の下に敷く回転板。方位の微動ねじの受け付き", "10"),
-    "adjuster": ("手回しの微動ねじ。緯度 1、方位 2", "10、12"),
-    "core-stand": ("レールの脚。南北に動かして留める", "10"),
-    "core-rail": ("CoreS3 を背面で留める DIN レール。上下に動かして留める", "10、11"),
-    "polar-head": ("極軸の V 溝の軸受。緯度の支点とてこ付き", "3"),
-    "dec-head": ("赤緯軸の V 溝の軸受", "3"),
-    "bearing-cap-polar": ("極軸の押さえ。時角の指針付き", "4"),
-    "bearing-cap-dec": ("赤緯軸の押さえ。赤緯の指標付き", "4"),
-    "spindle-polar": ("極軸の軸と歯数 60 の歯車。長い方", "4"),
-    "spindle-dec": ("赤緯軸の軸と歯数 60 の歯車。短い方", "4"),
-    "carrier-rollercan-lite": ("ウォームと RollerCAN Lite の台", "2"),
-    "carrier-roller485": ("ウォームと Roller485 の台。結束バンドの溝付き", "2"),
-    "motor-clamp": ("モータの押さえ板", "2"),
-    "coupler-rollercan-lite": ("RollerCAN Lite の継手", "1"),
-    "coupler-roller485": ("Roller485 の継手。縁に切り欠き 1 つ", "1"),
-    "worm": ("ウォーム。右ねじ。両軸で共通", "2"),
-    "bushing": ("軸間を決める偏心ブッシュ", "3"),
-    "arm": ("極軸と赤緯軸をつなぐ腕。時角の目盛りと結束バンドの溝付き", "6"),
-    "cradle": ("スマホの受け", "8"),
-    "ledge": ("スマホの両端の受け", "8"),
-    "jaw-right": ("右側の爪。右ねじ", "8"), "jaw-left": ("左側の爪。左ねじ", "8"),
-    "screw": ("爪を動かすねじ。右ねじと左ねじ", "8"), "knob": ("ねじのつまみ", "8"),
-    "bolt": ("印刷ボルト。軸の押さえ 8、台 4、腕 4、支柱 4、両端の受け 2、CoreS3 の受け 4", "3、4、6、8、10、12"),
-}
-
-
 # Output -------------------------------------------------------------------------------
-
-def replace_section(text, start, end, content):
-    """Replace what stands between two lines of the README that both stay."""
-    if text.count(f"\n{start}\n") != 1 or text.count(f"\n{end}\n") != 1:
-        raise ValueError(f"README.md needs the lines {start!r} and {end!r} once")
-    head, rest = text.split(f"\n{start}\n")
-    _, tail = rest.split(f"\n{end}\n")
-    return f"{head}\n{start}\n\n{content}\n\n{end}\n{tail}"
-
-
-def readme(plan):
-    total = sum(count for count, _, _ in g.PARTS.values())
-    rows = [f"印刷部品は {len(g.PARTS)} 種類、{total} 個です。", "", "| 部品 | 個数 | 用途 | 使う手順 |", "| --- | ---: | --- | --- |"]
-    rows += [f"| [{n}]({n}.stl) | {count} | {PURPOSE[n][0]} | {PURPOSE[n][1]} |" for n, (count, _, _) in g.PARTS.items()]
-    rows += ["", "モータの付属品のうち、次のねじとナットを使います。", "", "| 付属元 | 品 | 個数 | 使う場所 | 使う手順 |", "| --- | --- | ---: | --- | --- |"]
-    rows += [f"| {source} | {item} | {count} | {place} | {step} |" for source, item, count, place, step in HARDWARE]
-    text = []
-    for number, (title, _, _, _, body) in enumerate(plan, 1):
-        text += [f"#### {number}. {title}", "", *(f"- {line}" for line in body), ""]
-    path = DIRECTORY / "README.md"
-    content = replace_section(path.read_text(encoding="utf-8"), "### 部品一覧", "### 工具と消耗品", "\n".join(rows))
-    path.write_text(replace_section(content, "### 手順", "## 使い方", "\n".join(text).strip()), encoding="utf-8")
-
 
 def picture(plan, shapes):
     """One panel per step: new parts in colour, half way along their path."""
@@ -410,7 +351,6 @@ def main():
     unknown = {n for step in plan for n in (*step[1], *step[2])} - set(shapes)
     if unknown:
         raise ValueError(f"unknown parts in the steps: {sorted(unknown)}")
-    readme(plan)
     picture(plan, shapes)
     page(plan, shapes)
 
