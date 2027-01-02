@@ -1,0 +1,92 @@
+title = "Equatorial phone mount for M5Stack"
+summary = "Two-axis equatorial mount that aims a phone's rear camera at the sky: RollerCAN Lite turns the polar axis and Roller485 the declination axis through printed 60:1 worm drives, run from CoreS3 with PwrCAN and Base DIN; latitude 24 to 46 degrees, phones 58 to 86 mm wide; the mechanism is printed apart from the motors' screws"
+prototype = true
+added = 2026-12-27
+lang = "ja"
+source = "CadQuery"
+cover = "preview.png"
+
+[[parts]]
+file = "base.stl"
+quantity = 1
+description = "Base with the towers for the latitude hinge and the holder for CoreS3"
+
+[[parts]]
+file = "azimuth-plate.stl"
+quantity = 1
+description = "Plate under the base: pivot and posts for the azimuth screws"
+
+[[parts]]
+file = "adjuster.stl"
+quantity = 3
+description = "Hand screw: 1 for latitude, 2 for azimuth"
+
+[[parts]]
+file = "polar-head.stl"
+quantity = 1
+description = "Polar drive: journal, block for RollerCAN Lite, worm bearing, hinge cheeks"
+
+[[parts]]
+file = "dec-head.stl"
+quantity = 1
+description = "Declination drive: journal, block for Roller485, worm bearing"
+
+[[parts]]
+file = "arm.stl"
+quantity = 1
+description = "Arm from the polar shaft to the declination drive"
+
+[[parts]]
+file = "spindle.stl"
+quantity = 2
+description = "Output shaft with the 60-tooth worm wheel, one per axis"
+
+[[parts]]
+file = "worm-rollercan-lite.stl"
+quantity = 1
+description = "Worm with the flange for RollerCAN Lite"
+
+[[parts]]
+file = "worm-roller485.stl"
+quantity = 1
+description = "Worm with the flange for Roller485"
+
+[[parts]]
+file = "motor-clamp.stl"
+quantity = 2
+description = "Rear plate that holds a motor in its block"
+
+[[parts]]
+file = "cradle.stl"
+quantity = 1
+description = "Cradle with the jaw rails and the spine for the end stops"
+
+[[parts]]
+file = "ledge.stl"
+quantity = 2
+description = "End stop for the phone"
+
+[[parts]]
+file = "jaw-right.stl"
+quantity = 1
+description = "Jaw with right-hand thread"
+
+[[parts]]
+file = "jaw-left.stl"
+quantity = 1
+description = "Jaw with left-hand thread"
+
+[[parts]]
+file = "screw.stl"
+quantity = 1
+description = "Clamp screw with right-hand and left-hand halves"
+
+[[parts]]
+file = "knob.stl"
+quantity = 1
+description = "Knob on the hexagon of the clamp screw"
+
+[[parts]]
+file = "bolt.stl"
+quantity = 10
+description = "Printed bolt: 4 for the declination drive, 4 for the latitude hinge, 2 for the end stops"
