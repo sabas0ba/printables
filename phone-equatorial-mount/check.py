@@ -38,6 +38,7 @@ HOUR_ANGLES = 60.0             # degrees each way that must be free at every lat
 GROUND_CLEARANCE = 3.0
 MIN_CLEARANCE = 1.0
 MIN_TIP_ANGLE = 12.0
+XT30_CABLE = 100.0             # mm, the cable that comes with the motor
 LATITUDES = (g.LATITUDES[0], 35.0, g.LATITUDES[1])
 
 
@@ -161,7 +162,8 @@ def scene(**size):
     """Parts by group, polar frame, hour angle and declination 0."""
     lite, ring = "rollercan-lite", "roller485"
     fixed = {"polar-head": g.polar_head(), "polar worm": drive_worm(lite), "polar motor": motor(lite),
-             "polar clamp": drive_clamp(lite), "polar plug": plug(lite)}
+             "polar clamp": drive_clamp(lite), "hour pointer": g.hour_pointer(),
+             "polar plug": plug(lite)}
     turning = {"polar spindle": g.spindle(), "arm": g.arm(), "arm bolts": arm_bolts(),
                "dec-head": g.dec_place(g.dec_head()), "dec worm": g.dec_place(drive_worm(ring)),
                "dec motor": g.dec_place(motor(ring)), "dec clamp": g.dec_place(drive_clamp(ring)),
@@ -508,7 +510,7 @@ def adjustment(parts):
     for latitude in LATITUDES:
         tilt = math.radians(latitude - 90)
         for flip in (-1, 1):       # hour angle 0 and 12 h, worst offsets in y
-            moment = sum(m * ((flip * c[1] if index >= len(parts["fixed"]) - 1 else c[1]) - g.HINGE[0])
+            moment = sum(m * ((flip * c[1] if index >= sum(not n.endswith("plug") for n in parts["fixed"]) else c[1]) - g.HINGE[0])
                          * math.cos(tilt) - m * (c[2] - g.HINGE[1]) * math.sin(tilt)
                          for index, (m, c) in enumerate(items))
             push.append(moment * GRAVITY / 1000 / g.LEVER)
@@ -518,6 +520,34 @@ def adjustment(parts):
     result["azimuth_deg_per_turn"] = round(math.degrees(g.THREAD_PITCH / (g.AZIMUTH_PIVOT[0]
                                                                          - g.AZIMUTH_SCREW[0])), 1)
     return result
+
+
+def cables(parts):
+    """Cable lengths and the wires' way through the polar shaft."""
+    # XT30 sockets: on the upper side of the PwrCAN module and at the motor's plug side.
+    socket = np.array(g.shape_of(g.stack_frame(
+        g.box((-9.1, -8.9), (22.0, 22.2), (54.0, 54.2)))).Center().toTuple())
+    bottom = g.corner_plane("rollercan-lite") - g.MOTOR_CORNER
+    motor_socket = g.box((bottom + 6.4, bottom + 6.6), (-g.CENTRE - 0.1, -g.CENTRE + 0.1),
+                         (g.WHEEL_Z - 20.1, g.WHEEL_Z - 19.9))
+    straight = {}
+    for latitude in LATITUDES:
+        end = np.array(g.shape_of(g.world(motor_socket, latitude)).Center().toTuple())
+        straight[f"latitude {latitude:.0f}"] = round(float(np.linalg.norm(end - socket)))
+    wire = g.cylinder("z", (0, 0, -80), g.WIRES, 80 + g.ARM_THICKNESS)
+    blocked = {name: overlap(wire, part) for name, part in
+               (("polar-head", parts["fixed"]["polar-head"]), ("arm", parts["turning"]["arm"]),
+                ("polar spindle", parts["turning"]["polar spindle"]))}
+    # Bottom of the shaft to the eye on the tower: with the bore, the length that takes the twist.
+    eye = np.array([-g.TOWER[0] + g.LOOP[0] / 2, 6, g.HINGE_Z - 68 + g.LOOP[0] + g.LOOP[3]])
+    twist = []
+    for latitude in LATITUDES:
+        end = np.array(g.shape_of(g.world(g.box((-0.1, 0.1), (-0.1, 0.1), (-57.1, -56.9)), latitude))
+                       .Center().toTuple())
+        twist.append(float(np.linalg.norm(end - eye)) + 57 + g.ARM_THICKNESS)
+    return {"xt30_straight_mm": straight, "shaft_overlap_mm3": blocked,
+            "twisting_length_mm": round(min(twist)),
+            "twist_at_6h_deg_per_mm": round(90 / min(twist), 1)}
 
 
 def camera_view(parts, phone_length=163.0, phone_width=78.0):
@@ -565,6 +595,7 @@ def interference(parts):
     pairs = [("polar-head", "polar worm"), ("polar-head", "polar motor"), ("polar-head", "polar clamp"),
              ("polar-head", "polar plug"), ("polar clamp", "polar motor"), ("polar-head", "polar spindle"),
              ("polar motor", "polar spindle"), ("polar worm", "polar motor"), ("polar-head", "arm"),
+             ("hour pointer", "polar-head"), ("hour pointer", "arm"), ("hour pointer", "polar spindle"),
              ("polar spindle", "arm"), ("arm", "arm bolts"), ("arm", "dec-head"), ("arm", "dec spindle"),
              ("arm", "dec clamp"), ("dec-head", "dec worm"), ("dec-head", "dec motor"),
              ("dec-head", "dec clamp"), ("dec-head", "dec plug"), ("dec-head", "dec spindle"),
@@ -593,11 +624,11 @@ def assembly_report():
     drive, teeth = drive_numbers(), mesh_report()
     load = loads(parts, drive["output_torque_Nm"])
     bend, stand = structure(parts), tipping(parts)
-    fine = adjustment(parts)
+    fine, wiring = adjustment(parts), cables(parts)
     report = {"motors": {n: {"corner_plane_x_mm": g.corner_plane(n), **m} for n, m in g.MOTORS.items()},
               "overlap_mm3": overlaps, "gear_mesh": teeth, "drive": drive,
               "dec_clearance_any_angle_mm": dec, "polar_clearance_any_angle_mm": polar,
-              "free_hour_angle_deg": free, "lowest_free_declination_deg": camera_view(parts), "loads": load, "structure": bend, "stand": stand, "fine_adjustment": fine}
+              "free_hour_angle_deg": free, "lowest_free_declination_deg": camera_view(parts), "loads": load, "structure": bend, "stand": stand, "fine_adjustment": fine, "cables": wiring}
     problems = [k for k, v in overlaps.items() if v > 0.5]
     problems += [k for k, v in dec.items() if v < 0.15 or (v < MIN_CLEARANCE and k != "cradle / dec-head")]
     problems += [k for k, v in polar.items() if v < 0.15 or (v < MIN_CLEARANCE and "polar drive" not in k)]
@@ -611,6 +642,9 @@ def assembly_report():
         if item["phone_turns_deg"] > MAX_BEND or item["stress_MPa"] > ALLOWED_STRESS:
             problems.append(f"structure {name}")
     problems += [k for k, v in fine["overlap_mm3"].items() if v > 0.5]
+    problems += [f"wires in {k}" for k, v in wiring["shaft_overlap_mm3"].items() if v > 0]
+    if max(wiring["xt30_straight_mm"].values()) > XT30_CABLE - 10:
+        problems.append("XT30 cable")
     if fine["latitude_screw_force_N"][0] < 1.0:
         problems.append("the weight does not hold the polar head on the latitude screw")
     if stand["min_tip_angle_deg"] < MIN_TIP_ANGLE:

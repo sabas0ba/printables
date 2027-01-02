@@ -1,0 +1,15 @@
+# Official M5Stack shapes used by check_reference.py. MIT License, Copyright (c) 2021 M5Stack.
+repository = "https://github.com/m5stack/M5_Hardware"
+commit = "474c5e498428eec6858982a409cc14f008bc7fd8"
+
+[files.rollercan-lite]
+path = "Products/U188-Lite_Unit_RollerCAN-Lite/Structures/Unit_RollerCAN-Lite.stl"
+sha256 = "fcbfaa9800feed24908a74c915d4f3b8669ae00430231f7aace27be10f587185"
+
+[files.roller485]
+path = "Products/U182_Unit_Roller485/Structures/Unit_Roller485.stl"
+sha256 = "39ea7e2b356fea865bb33ca2a6c99486baac972f2a165611b1193d25c6a6d135"
+
+[files.cores3]
+path = "Products/K128_CoreS3/Structures/CoreS3.stl"
+sha256 = "e113f76db8d829b8737cfcc79c1835fa98274a9fc828ef5df5173b1c9c58e585"
