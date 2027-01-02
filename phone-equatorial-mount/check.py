@@ -6,7 +6,7 @@ the axis, position along the axis); the distance there is a lower bound for any
 angle, so no angle has to be sampled.
 """
 
-import json
+from functools import cache
 import math
 
 import cadquery as cq
@@ -21,12 +21,15 @@ PHONE_MASS = 300.0             # g, design value including a case
 STACK_MASS = 78.2 + 27.8       # g, CoreS3 with Base DIN, PwrCAN
 SOLID_SHARE = 0.55             # printed mass over solid mass for the moving parts
 
-# Drive. The motor torque at 12 V is not specified; the rating is for 16 V.
-MOTOR_TORQUE = 0.065           # N m
-SUPPLY_FACTOR = 0.75           # assumed for 12 V
+# Motor: 200 rpm/V and 0.5 A of phase current without a time limit, 1 A for a short time (datasheets
+# of both motors). At the slow speed of a mount the supply voltage does not limit the current. The
+# torque per ampere of a three-phase motor with field-oriented control is sqrt(3)/2 * 60 / (2 pi KV).
+MOTOR_KV, CONTINUOUS, SHORT = 200.0, 0.5, 1.0
+TORQUE_PER_AMPERE = math.sqrt(3) / 2 * 60 / (2 * math.pi * MOTOR_KV)
 GEAR_FRICTION = 0.25           # assumed, dry printed gears
-JOURNAL_FRICTION = 0.30        # assumed
-SAFETY = 2.0
+JOURNAL_FRICTION = 0.30        # assumed, dry
+PHONES = (130.0, 230.0, PHONE_MASS)
+SAFETY_CONTINUOUS, SAFETY_SHORT = 1.5, 2.5
 
 # Structure, assumptions on the low side for printed walls.
 MODULUS = 2000.0               # MPa
@@ -38,8 +41,7 @@ HOUR_ANGLES = 60.0             # degrees each way that must be free at every lat
 GROUND_CLEARANCE = 3.0
 MIN_CLEARANCE = 1.0
 MIN_TIP_ANGLE = 12.0
-XT30_CABLE = 100.0             # mm, the cable that comes with the motor
-LATITUDES = (g.LATITUDES[0], 35.0, g.LATITUDES[1])
+LATITUDES = (g.LATITUDES[0], 29.5, 35.0, 40.5, g.LATITUDES[1])
 
 
 # Helpers ---------------------------------------------------------------------------
@@ -95,8 +97,9 @@ def gap(first, second, cell=3.0):
 
 def motor(name):
     """Body and rotor in the drive frame."""
-    plane, face = g.corner_plane(name), g.FLANGE_X - g.FLANGE
-    y, z, half = -g.CENTRE, g.WHEEL_Z, g.MOTOR_BODY / 2
+    w = g.DRIVES[name]
+    plane, face = g.corner_plane(name), g.COUPLER_FACE
+    y, z, half = -g.CENTRE, w.WHEEL_Z, g.MOTOR_BODY / 2
     bottom = plane - g.MOTOR_CORNER
     body = g.box((bottom, plane), (y - half, y + half), (z - half, z + half)).edges("|X").fillet(5)
     body = body.union(g.cylinder("x", (plane, y, z), 40, 3.2))
@@ -109,26 +112,88 @@ def motor(name):
 def plug(name):
     """Power plug on the side away from the output; the size is an estimate."""
     bottom = g.corner_plane(name) - g.MOTOR_CORNER
-    y, z = -g.CENTRE, g.WHEEL_Z - g.MOTOR_BODY / 2
+    y, z = -g.CENTRE, g.DRIVES[name].WHEEL_Z - g.MOTOR_BODY / 2
     return g.box((bottom + 1.5, bottom + 11.5), (y - 8, y + 8), (z - 22, z + 1))
 
 
 def drive_worm(name):
-    return g.worm(name).translate((0, -g.CENTRE, g.WHEEL_Z))
+    return g.worm().translate((0, -g.CENTRE, g.DRIVES[name].WHEEL_Z))
 
 
-def drive_clamp(name):
+@cache
+def bolt():
+    """Envelope of the printed bolt: the thread's outer cylinder and the head's corners."""
+    head = 2 * g.BOLT_HEAD / math.sqrt(3)
+    return g.cylinder("z", (0, 0, -g.BOLT_LENGTH), g.BOLT_MAJOR, g.BOLT_LENGTH + 1).union(
+        g.cylinder("z", (0, 0, 0), head, g.BOLT_HEIGHT))
+
+
+def bolts(places):
+    """Printed bolts: (seat, direction from the head to the tip)."""
+    result = []
+    for seat, tip in places:
+        side = (1, 0, 0) if abs(tip[0]) < 0.5 else (0, 1, 0)
+        result.append(g.place(bolt(), seat, side, tuple(-t for t in tip)))
+    return compound(result)
+
+
+def drive_parts(name):
+    """Everything on one head except the shaft, drive frame, the carrier in the middle of its range."""
+    w = g.DRIVES[name]
+    axis = (0, -g.CENTRE, w.WHEEL_Z)
     rear = g.corner_plane(name) - g.MOTOR_CORNER
-    return g.motor_clamp().translate((rear, -g.CENTRE, g.WHEEL_Z))
+    # The bushing is turned so that its bore lies beside the cam's centre.
+    stop = (g.bushing().rotate((0, 0, 0), (0, 0, 1), -90)
+            .translate((w.BUSHING_AT[0] - g.BUSHING[1], w.BUSHING_AT[1], w.RAIL[1] + g.BUSHING[2])))   # its head clamps the carrier
+    seat = w.RAIL[1] - g.BUSHING_HEAD[1]
+    return {
+        "carrier": g.carrier(name), "cap": g.bearing_cap(name), "worm": drive_worm(name),
+        "coupler": g.coupler(name).translate((g.COUPLER_FACE, *axis[1:])),
+        "motor": motor(name), "plug": plug(name), "bushing": stop,
+        "clamp": g.motor_clamp().translate((rear, *axis[1:])),
+        "bolts": bolts([((x, g.CAP_EAR, z), (0, -1, 0)) for x, z in w.CAP_BOLTS]
+                       + [((x, y, w.RAIL[1]), (0, 0, 1)) for x, y in w.CARRIER_BOLTS]
+                       + [((*w.BUSHING_AT, seat), (0, 0, 1))]),
+    }
 
 
 def phone(width, thickness, length):
     return g.box((-width / 2, width / 2), (-thickness / 2, thickness / 2), (-length / 2, length / 2))
 
 
-def stack():
-    half = g.STACK_WIDTH / 2
-    return g.stack_frame(g.box((-half, half), (0, g.STACK_DEPTH), (0, g.STACK_WIDTH)))
+# Middle and corners of the travel of CoreS3: (north, up).
+TRAVEL = [(0, 0)] + [(y, z) for y in (-g.STAND_RANGE, g.STAND_RANGE) for z in (-g.HOLDER_RANGE, g.HOLDER_RANGE)]
+
+
+def stack_box(ranges, y=0.0, z=0.0):
+    """Box in the frame of ports.py, placed in the world."""
+    (x0, x1), depth, up = ranges
+    return g.stack_frame(g.box((x0 - 27, x1 - 27), depth, up), y, z)
+
+
+def stack(y=0.0, z=0.0):
+    """The three devices; the groove for the rail is cut out of Base DIN, with its lip and clip."""
+    p = g.ports
+    back, floor = g.STACK_DEPTH, g.STACK_DEPTH - p.GROOVE_DEPTH
+    low, high = p.GROOVE_LOW, p.GROOVE_LOW + p.GROOVE_WIDTH
+    body = stack_box(((0, 54), (0, back), (0, 54)), y, z).cut(stack_box(((-1, 55), (floor, back + 1), (low, high)), y, z))
+    lip = stack_box(((4, 50), (floor + p.LIP_GAP, back), (low - 1, low + p.LIP)), y, z)
+    clip = stack_box(((18, 36), (floor + p.LIP_GAP, back), (high - p.CLIP, high + 1)), y, z)
+    return body.union(lip).union(clip)
+
+
+def control(y=0.0, z=0.0):
+    """CoreS3 with its rail, the stand and their bolts at a position of the travel."""
+    wall = g.STAND_FACE + g.STAND_WALL + y
+    places = [((g.STACK_X + dx, wall, g.HOLDER_BOLT + z), (0, -1, 0)) for dx in g.STAND_BOLTS]
+    places += [((dx, g.STAND_FOOT_Y, g.STAND_TOP + g.STAND_FOOT_T), (0, 0, -1)) for dx in g.STAND_BOLTS]
+    return {"CoreS3": stack(y, z), "core-stand": g.core_stand().translate((0, y, 0)),
+            "core-rail": g.core_rail().translate((0, y, z)), "stand bolts": bolts(places)}
+
+
+def port_space(port, y=0.0, z=0.0):
+    """Room outside one port for its plug, the bend of its cable, or a finger."""
+    return stack_box(g.ports.corridor(port), y, z)
 
 
 def screw_angle(apex):
@@ -140,37 +205,35 @@ def cradle_parts(width=78.0, thickness=9.0, length=163.0):
     """Tilting parts in the cradle frame."""
     apex = (width + thickness) / 2
     end = g.ledge().translate((0, 0, length / 2))
-    bolt = g.place(g.bolt(), (0, g.SPINE[1], length / 2 - g.LEDGE_FOOT / 2), (1, 0, 0), (0, 1, 0))
+    pin = g.place(bolt(), (0, g.SPINE[1], length / 2 - g.LEDGE_FOOT / 2), (1, 0, 0), (0, 1, 0))
     return {
         "cradle": g.cradle(),
         "jaw-right": g.jaw(1, apex), "jaw-left": g.jaw(-1, apex),
         "screw": (g.screw().rotate((0, 0, 0), (1, 0, 0), screw_angle(apex))
                   .translate((0, g.SCREW_Y, 0))),
-        "knob": g.knob().translate((0, g.SCREW_Y, 0)),
+        "knob": g.knob().rotate((0, 0, 0), (1, 0, 0), screw_angle(apex)).translate((0, g.SCREW_Y, 0)),
         "ledges": compound([end, end.rotate((0, 0, 0), (0, 1, 0), 180)]),
-        "ledge bolts": compound([bolt, bolt.rotate((0, 0, 0), (0, 1, 0), 180)]),
+        "ledge bolts": compound([pin, pin.rotate((0, 0, 0), (0, 1, 0), 180)]),
         "phone": phone(width, thickness, length),
     }
 
 
 def arm_bolts():
-    return compound([g.place(g.bolt(), (g.DEC_X - z, -x, g.AXIAL_PLAY + g.ARM_RECESS), (1, 0, 0),
+    return compound([g.place(bolt(), (g.DEC_X - z, -x, g.AXIAL_PLAY + g.ARM_RECESS), (1, 0, 0),
                              (0, 0, -1)) for x, z in g.ARM_BOLTS])
 
 
 def scene(**size):
     """Parts by group, polar frame, hour angle and declination 0."""
-    lite, ring = "rollercan-lite", "roller485"
-    fixed = {"polar-head": g.polar_head(), "polar worm": drive_worm(lite), "polar motor": motor(lite),
-             "polar clamp": drive_clamp(lite), "hour pointer": g.hour_pointer(),
-             "polar plug": plug(lite)}
-    turning = {"polar spindle": g.spindle(), "arm": g.arm(), "arm bolts": arm_bolts(),
-               "dec-head": g.dec_place(g.dec_head()), "dec worm": g.dec_place(drive_worm(ring)),
-               "dec motor": g.dec_place(motor(ring)), "dec clamp": g.dec_place(drive_clamp(ring)),
-               "dec plug": g.dec_place(plug(ring))}
+    fixed = {"polar-head": g.polar_head()}
+    fixed.update({f"polar {n}": p for n, p in drive_parts("rollercan-lite").items()})
+    turning = {"polar spindle": g.spindle("rollercan-lite"), "arm": g.arm(), "arm bolts": arm_bolts(),
+               "dec-head": g.dec_place(g.dec_head())}
+    ring = "roller485"
+    turning.update({f"dec {n}": g.dec_place(p) for n, p in drive_parts("roller485").items()})
     pointing = {name: g.cradle_place(part) for name, part in cradle_parts(**size).items()}
     # The tenon's flats follow the cradle, a quarter turn from the drive frame.
-    pointing["dec spindle"] = g.dec_place(g.spindle().rotate((0, 0, 0), (0, 0, 1), 90))
+    pointing["dec spindle"] = g.dec_place(g.spindle(ring).rotate((0, 0, 0), (0, 0, 1), 90))
     return {"fixed": fixed, "turning": turning, "pointing": pointing}
 
 
@@ -180,7 +243,7 @@ TOOTH = (np.linspace(g.WHEEL_RADIUS - 2 * g.MODULE, g.WHEEL_RADIUS + 1.5 * g.MOD
 TOOTH += (np.array([g.tooth_half_angle(r) for r in TOOTH[0]]),)
 
 
-def mesh(worm_cloud, turn, wheel_turn):
+def mesh(worm_cloud, turn, wheel_turn, shift=0.0):
     """Smallest gap on both flanks between the worm and the wheel, mm.
 
     worm_cloud: vertices of the worm on its own axis. The distance to the tooth
@@ -188,7 +251,7 @@ def mesh(worm_cloud, turn, wheel_turn):
     """
     cos, sin = math.cos(math.radians(turn)), math.sin(math.radians(turn))
     x, y, z = worm_cloud.T
-    y, z = y * cos - z * sin - g.CENTRE, y * sin + z * cos
+    y, z = y * cos - z * sin - g.CENTRE - shift, y * sin + z * cos
     keep = (np.abs(z) < g.WHEEL_WIDTH / 2) & (y > -g.CENTRE)
     x, y, z = x[keep], y[keep], z[keep]
     radius = np.hypot(x, y)
@@ -205,16 +268,24 @@ def mesh(worm_cloud, turn, wheel_turn):
     return (float((radius * (free - angle)).min()), float((radius * (free + angle)).min()), bottom)
 
 
-def mesh_report():
-    """Mesh through one turn of the worm, the wheel following at 1:60."""
-    vertices = g.shape_of(g.worm("rollercan-lite")).tessellate(0.08, 0.25)[0]
+def mesh_report(shift=0.0):
+    """Mesh through one turn of the worm, the wheel following at 1:60; shift moves the worm away."""
+    vertices = g.shape_of(g.worm()).tessellate(0.08, 0.25)[0]
     cloud = np.array([v.toTuple() for v in vertices])
-    cloud = cloud[np.abs(cloud[:, 0]) < g.WORM_HALF - 0.2]
-    states = [mesh(cloud, turn, -turn / g.TEETH) for turn in range(0, 360, 30)]
+    # Only the thread: the shoulders at its ends stay outside the wheel.
+    cloud = cloud[(np.abs(cloud[:, 0]) < g.WORM_HALF - 2.0) & (np.hypot(cloud[:, 1], cloud[:, 2]) > g.WORM_PITCH_DIAMETER / 2 - g.DEDENDUM - 0.2)]
+    states = [mesh(cloud, turn, -turn / g.TEETH, shift) for turn in range(0, 360, 30)]
     left, right, bottom = (min(s[k] for s in states) for k in range(3))
     play = min(s[0] + s[1] for s in states)
     return {"flank_gap_mm": [round(left, 2), round(right, 2)], "tip_gap_mm": round(bottom, 2),
             "backlash_deg": round(math.degrees(play / g.WHEEL_RADIUS), 2)}
+
+
+def mesh_range():
+    """Nominal mesh and the ends of the adjustment, with the error that the closest position takes up."""
+    report = {"nominal": mesh_report(), "carrier 0.15 mm closer": mesh_report(-0.15),
+              "carrier 0.8 mm away": mesh_report(g.CENTRE_RANGE)}
+    return report
 
 
 def drive_numbers():
@@ -222,9 +293,9 @@ def drive_numbers():
     normal = math.cos(math.radians(g.PRESSURE_ANGLE))
     friction = math.atan(GEAR_FRICTION / normal)
     efficiency = math.tan(lead) / math.tan(lead + friction)
-    torque = MOTOR_TORQUE * SUPPLY_FACTOR * g.TEETH * efficiency
+    torque = TORQUE_PER_AMPERE * g.TEETH * efficiency
     return {"ratio": g.TEETH, "lead_angle_deg": round(g.LEAD_ANGLE, 2),
-            "efficiency": round(efficiency, 2), "output_torque_Nm": round(torque, 2),
+            "efficiency": round(efficiency, 2), "continuous_torque_Nm": round(torque * CONTINUOUS, 3), "short_torque_Nm": round(torque * SHORT, 3),
             "self_locking_above_friction": round(math.tan(lead) * normal, 2),
             "worm_rpm_at_sidereal_rate": round(g.TEETH * 360.9856 / 360 / 1440, 4),
             "command_step_deg": round(0.01 / g.TEETH, 5)}
@@ -262,34 +333,51 @@ def total(items):
     return mass, sum(m * c for m, c in items) / mass
 
 
-def loads(parts, torque):
-    """Worst torque on both axes over all pointings, with and without a phone."""
-    report = {}
-    turning = mass_items(parts["turning"])
-    for label in ("with_phone", "without_phone"):
-        group = {k: v for k, v in parts["pointing"].items() if k != "phone" or label == "with_phone"}
-        tilt_mass, tilt_center = total(mass_items(group))
-        arm_y, arm_z = tilt_center[1], tilt_center[2] - g.DEC_Z
-        dec = tilt_mass * math.hypot(arm_y, arm_z) * GRAVITY / 1e6
-        polar = 0.0
-        turn_mass, turn_center = total(turning)
-        for angle in range(-40, 91, 10):
-            a = math.radians(-angle)
-            y = arm_y * math.cos(a) - arm_z * math.sin(a)
-            x = (turn_mass * turn_center[0] + tilt_mass * tilt_center[0])
-            polar = max(polar, math.hypot(x, turn_mass * turn_center[1] + tilt_mass * y) * GRAVITY / 1e6)
-        # The polar shaft lies flattest at the lowest latitude.
-        polar *= math.cos(math.radians(g.LATITUDES[0]))
-        weight = (turn_mass + tilt_mass) * GRAVITY / 1000
-        journal = JOURNAL_FRICTION * g.SHAFT / 2 / 1000
-        # Overhung load: both ends of the journal react to the moment.
-        reach = abs((turn_mass * turn_center[2] + tilt_mass * tilt_center[2]) / (turn_mass + tilt_mass))
-        polar += journal * weight * (1 + 2 * reach / g.BEARING)
-        overhang = abs(tilt_center[0] - g.DEC_X)
-        dec += journal * tilt_mass * GRAVITY / 1000 * (1 + 2 * overhang / g.BEARING)
-        report[label] = {"polar_torque_Nm": round(polar, 2), "dec_torque_Nm": round(dec, 2),
-                         "polar_safety": round(torque / polar, 1), "dec_safety": round(torque / dec, 1),
-                         "turning_mass_g": round(turn_mass + tilt_mass)}
+def worm_strength(torque):
+    """Bending of the worm's core between its bearings under the tooth force of the largest torque."""
+    axial = torque / g.WHEEL_RADIUS * 1000
+    radial = axial * math.tan(math.radians(g.PRESSURE_ANGLE))
+    across = axial * math.tan(math.radians(g.LEAD_ANGLE) + math.atan(GEAR_FRICTION / math.cos(math.radians(g.PRESSURE_ANGLE))))
+    span, core = 2 * g.WORM_COLLAR[1], g.WORM_PITCH_DIAMETER - 2 * g.DEDENDUM - 0.6
+    moment = math.hypot(radial, across) * span / 4 + axial * g.WORM_PITCH_DIAMETER / 4
+    bend = math.hypot(radial, across) * span ** 3 / (48 * MODULUS * math.pi * core ** 4 / 64)
+    return {"stress_MPa": round(32 * moment / (math.pi * core ** 3), 1), "bend_mm": round(bend, 3)}
+
+
+def bearing_friction(force, reach, length, tooth):
+    """Friction torque of an overhung shaft, N m: the outer end presses into the cap, the inner end into the V.
+
+    In the V both faces carry 1 / sqrt(2) of the force each, so the friction is sqrt(2) times that on a flat.
+    """
+    lever = reach / length
+    return JOURNAL_FRICTION * g.SHAFT_R / 1000 * (force * (1 + lever) + force * lever * math.sqrt(2) + 1.4 * tooth)
+
+
+def loads(parts):
+    """Worst torque over all pointings at the lowest latitude, for light and heavy phones and without one."""
+    drive = drive_numbers()
+    report, cos = {}, math.cos(math.radians(g.LATITUDES[0]))
+    turn_mass, turn_center = total(mass_items(parts["turning"]))
+    cradle = total(mass_items({k: v for k, v in parts["pointing"].items() if k != "phone"}))
+    seat = np.array([g.PHONE_X, -g.CRADLE_AXIS, g.DEC_Z])
+    for phone in (0.0, *PHONES):
+        tilt_mass, tilt = total([cradle, (phone, seat)])
+        mass, polar, dec = turn_mass + tilt_mass, 0.0, 0.0
+        for declination in range(-60, 121, 5):
+            a = math.radians(-declination)
+            y, z = tilt[1], tilt[2] - g.DEC_Z
+            now = np.array([tilt[0], y * math.cos(a) - z * math.sin(a), y * math.sin(a) + z * math.cos(a) + g.DEC_Z])
+            center = (turn_mass * turn_center + tilt_mass * now) / mass
+            force = mass * GRAVITY / 1000 * cos
+            static = force * math.hypot(center[0], center[1]) / 1000
+            polar = max(polar, static + bearing_friction(force, center[2], g.POLAR.BEARING, static / g.WHEEL_RADIUS * 1000))
+        force = tilt_mass * GRAVITY / 1000
+        static = force * math.hypot(tilt[1], tilt[2] - g.DEC_Z) / 1000
+        dec = static + bearing_friction(force, abs(tilt[0] - g.DEC_X), g.DECLINATION.BEARING, static / g.WHEEL_RADIUS * 1000)
+        report[f"phone {phone:.0f} g"] = {
+            "polar_torque_Nm": round(polar, 3), "polar_continuous_margin": round(drive["continuous_torque_Nm"] / polar, 2),
+            "polar_short_margin": round(drive["short_torque_Nm"] / polar, 2), "dec_torque_Nm": round(dec, 3),
+            "dec_short_margin": round(drive["short_torque_Nm"] / dec, 2), "turning_mass_g": round(mass)}
     return report
 
 
@@ -300,6 +388,9 @@ def tipping(parts):
     base = g.shape_of(g.base())
     ground = [(base.Volume() / 1000 * PLA * 0.35, np.array(cq.Shape.centerOfMass(base).toTuple())),
               (STACK_MASS, np.array(cq.Shape.centerOfMass(g.shape_of(stack())).toTuple()))]
+    for part in (g.core_stand(), g.core_rail()):
+        shape = g.shape_of(part)
+        ground.append((shape.Volume() / 1000 * PLA * 0.35, np.array(cq.Shape.centerOfMass(shape).toTuple())))
     worst = 90.0
     for latitude in LATITUDES:
         tilt = math.radians(latitude - 90)
@@ -384,13 +475,14 @@ def structure(parts):
     """
     y, z = (0, 1, 0), (0, 0, 1)
     top = g.ARM_THICKNESS / 2
-    column = g.DEC_X + g.BEARING / 2
+    dec = g.DECLINATION
+    column = g.DEC_X - dec.FACE_Z / 2
     nodes = [(0, 0, -g.BEARING / 2), (0, 0, top), (column, 0, top), (column, 0, g.DEC_Z),
              (g.DEC_X, 0, g.DEC_Z), (g.PHONE_X, 0, g.DEC_Z)]
     square = g.SHAFT * (3 * math.pi / 16) ** 0.25      # same bending stiffness as the shaft
-    wall = ((2 * g.HALF) ** 3 - 34 ** 3) ** (1 / 3)      # hollow column, bending about its wide side
+    wall = ((2 * g.COLUMN_X) ** 3 - 34 ** 3) ** (1 / 3)  # column with its window
     beams = [(0, 1, square, square, y), (1, 2, 42, g.ARM_THICKNESS, y),
-             (2, 3, wall, g.BEARING, y), (3, 4, square, square, y),
+             (2, 3, wall, -dec.FACE_Z, y), (3, 4, square, square, y),
              (4, 5, 2 * g.SPINE_HALF - g.BOLT_HOLE, g.SPINE[1] - g.SPINE[0], y)]
     tilt_mass = total(mass_items(parts["pointing"]))[0] / 1000
     head = {k: v for k, v in parts["turning"].items() if k.startswith("dec")}
@@ -437,13 +529,16 @@ def clearances(parts):
     dec = {}
     for name in ("cradle", "phone", "jaw-left", "ledges", "ledge bolts"):
         moving = swept(clouds["pointing"][name] - shift, 0)
-        for other in ("arm", "dec-head", "dec motor", "dec clamp"):
+        for other in ("arm", "dec-head", "dec cap", "dec bolts", "dec carrier", "dec motor", "dec clamp"):
             dec[f"{name} / {other}"] = gap(moving, swept(clouds["turning"][other] - shift, 0))
 
     # Polar axis: arm group and the reach of the cradle against the fixed drive.
     reach = dec_envelope(np.concatenate(list(clouds["pointing"].values())))
     outside = {n: c for n, c in clouds["turning"].items() if n not in ("polar spindle", "dec plug")}
     arm_group = np.concatenate(list(outside.values()))
+    import cables
+    # The wires of Roller485 turn with the arm.
+    arm_group = np.concatenate([arm_group, *(chain for chain, _ in cables.arm_side().values())])
     head = np.concatenate([c for c in clouds["fixed"].values()])
     polar = {"arm group / polar drive": gap(swept(arm_group, 2), swept(head, 2)),
              "cradle at any declination / polar drive": gap(swept(reach, 2), swept(head, 2))}
@@ -451,22 +546,28 @@ def clearances(parts):
     # World: towers and CoreS3 against the turning parts, and the ground.
     everything = np.concatenate([arm_group, reach])
     base = points(g.base(), 3.0)
-    base = np.concatenate([base[base[:, 2] > g.FLOOR + 0.5], points(stack(), 3.0)])
+    base = np.concatenate([base[base[:, 2] > g.FLOOR + 0.5], *(points(p, 3.0) for at in TRAVEL for p in control(*at).values())])
     free = {}
     for latitude in LATITUDES:
         tilt = math.radians(90 - latitude)
         y, z = base[:, 1], base[:, 2] - g.HINGE_Z
         local = np.stack([base[:, 0], y * math.cos(tilt) - z * math.sin(tilt) + g.HINGE[0],
                           y * math.sin(tilt) + z * math.cos(tilt) + g.HINGE[1]], axis=1)
-        polar[f"turning parts / towers and CoreS3, latitude {latitude:.0f}"] = gap(
+        polar[f"turning parts / towers and CoreS3, latitude {latitude:g}"] = gap(
             swept(everything, 2), swept(local, 2))
+        # Cables that stand still: no moving part may come near them.
+        still = np.concatenate([cables.terminal_side()[0], cables.shaft_side(latitude)[0], cables.xt30(latitude)[0]])
+        y, z = still[:, 1], still[:, 2] - g.HINGE_Z
+        local = np.stack([still[:, 0], y * math.cos(tilt) - z * math.sin(tilt) + g.HINGE[0],
+                          y * math.sin(tilt) + z * math.cos(tilt) + g.HINGE[1]], axis=1)
+        polar[f"turning parts / cables, latitude {latitude:g}"] = round(gap(swept(everything, 2), swept(local, 2)) - g.WIRES / 2, 1)
         hours = {}
         for side in (-1, 1):
             angle = 0
             while angle < 180 and lowest(everything, latitude, side * (angle + 5)) > g.FLOOR + GROUND_CLEARANCE:
                 angle += 5
             hours[side] = side * angle
-        free[f"latitude {latitude:.0f}"] = [hours[-1], hours[1]]
+        free[f"latitude {latitude:g}"] = [hours[-1], hours[1]]
     return dec, polar, free
 
 
@@ -484,7 +585,8 @@ def adjuster_envelope(tip, direction):
 
 def adjustment(parts):
     """Fine adjustment: screws against their surroundings, travel and load."""
-    plate, base, cores = g.azimuth_plate(), g.base(), stack()
+    plate, base = g.azimuth_plate(), g.base()
+    cores = compound([p for at in TRAVEL for p in control(*at).values()])
     result, clear = {}, {}
     for latitude in LATITUDES:
         (y, z), direction = g.latitude_screw(latitude)
@@ -492,7 +594,7 @@ def adjustment(parts):
         block = g.box((g.LATITUDE_SCREW_X - 11, g.TOWER[0] - 0.01), (-60, 60), (0, 200))
         clear[f"latitude screw / towers, latitude {latitude:.0f}"] = overlap(screw, base.cut(block))
         clear[f"latitude screw / CoreS3, latitude {latitude:.0f}"] = overlap(screw, cores)
-        for name in ("polar-head", "polar motor", "polar spindle"):
+        for name in ("polar-head", "polar cap", "polar bolts", "polar motor", "polar spindle"):
             part = parts["fixed"].get(name) or parts["turning"][name]
             clear[f"latitude screw / {name}, latitude {latitude:.0f}"] = overlap(screw, g.world(part, latitude))
     pivot = (0, g.AZIMUTH_PIVOT[0], 0)
@@ -522,39 +624,97 @@ def adjustment(parts):
     return result
 
 
-def cables(parts):
-    """Cable lengths and the wires' way through the polar shaft."""
-    # XT30 sockets: on the upper side of the PwrCAN module and at the motor's plug side.
-    socket = np.array(g.shape_of(g.stack_frame(
-        g.box((-9.1, -8.9), (22.0, 22.2), (54.0, 54.2)))).Center().toTuple())
-    bottom = g.corner_plane("rollercan-lite") - g.MOTOR_CORNER
-    motor_socket = g.box((bottom + 6.4, bottom + 6.6), (-g.CENTRE - 0.1, -g.CENTRE + 0.1),
-                         (g.WHEEL_Z - 20.1, g.WHEEL_Z - 19.9))
-    straight = {}
-    for latitude in LATITUDES:
-        end = np.array(g.shape_of(g.world(motor_socket, latitude)).Center().toTuple())
-        straight[f"latitude {latitude:.0f}"] = round(float(np.linalg.norm(end - socket)))
-    wire = g.cylinder("z", (0, 0, -80), g.WIRES, 80 + g.ARM_THICKNESS)
-    blocked = {name: overlap(wire, part) for name, part in
-               (("polar-head", parts["fixed"]["polar-head"]), ("arm", parts["turning"]["arm"]),
-                ("polar spindle", parts["turning"]["polar spindle"]))}
-    # Bottom of the shaft to the eye on the tower: with the bore, the length that takes the twist.
-    eye = np.array([-g.TOWER[0] + g.LOOP[0] / 2, 6, g.HINGE_Z - 68 + g.LOOP[0] + g.LOOP[3]])
-    twist = []
-    for latitude in LATITUDES:
-        end = np.array(g.shape_of(g.world(g.box((-0.1, 0.1), (-0.1, 0.1), (-57.1, -56.9)), latitude))
-                       .Center().toTuple())
-        twist.append(float(np.linalg.norm(end - eye)) + 57 + g.ARM_THICKNESS)
-    return {"xt30_straight_mm": straight, "shaft_overlap_mm3": blocked,
-            "twisting_length_mm": round(min(twist)),
-            "twist_at_6h_deg_per_mm": round(90 / min(twist), 1)}
+def thinned(cloud, cell):
+    """One point per cell."""
+    return np.unique(np.round(cloud / cell), axis=0) * cell
 
 
-def camera_view(parts, phone_length=163.0, phone_width=78.0):
+def inside(clouds, solid_box):
+    """Number of surface points inside an axis-parallel box."""
+    b = g.shape_of(solid_box).BoundingBox()
+    low, high = np.array([b.xmin, b.ymin, b.zmin]) + 0.05, np.array([b.xmax, b.ymax, b.zmax]) - 0.05
+    return sum(int(((cloud > low) & (cloud < high)).all(axis=1).sum()) for cloud in clouds)
+
+
+def to_world(cloud, latitude):
+    tilt = math.radians(latitude - 90)
+    y, z = cloud[:, 1] - g.HINGE[0], cloud[:, 2] - g.HINGE[1]
+    return np.stack([cloud[:, 0], y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt) + g.HINGE_Z], axis=1)
+
+
+def wrenches(parts):
+    """A 13 mm wrench on the four bolts that are loosened to move CoreS3, with everything else in place."""
+    spaces = {f"wrench on the foot, {side}": g.box((dx - 11, dx + 11), (g.STAND_FOOT_Y - 11, g.STAND_FOOT_Y + 75),
+                                                   (g.STAND_TOP + g.STAND_FOOT_T + 0.1, g.STAND_TOP + g.STAND_FOOT_T + 6))
+              for side, dx in zip(("west", "east"), g.STAND_BOLTS)}
+    wall = g.STAND_FACE + g.STAND_WALL
+    spaces |= {f"wrench on the rail, {side}": g.box(sorted((g.STACK_X + dx - math.copysign(11, dx), math.copysign(95, dx))), (wall + 0.1, wall + 6),
+                                                    (g.HOLDER_BOLT - 11, g.HOLDER_BOLT + 11))
+               for side, dx in zip(("west", "east"), g.STAND_BOLTS)}
+    solids = [g.base(), g.core_stand(), g.core_rail(), stack()]
+    solids += [g.world(p, a) for a in LATITUDES for n, p in {**parts["fixed"], "s": parts["turning"]["polar spindle"]}.items()]
+    return {n: round(sum(overlap(space, s) for s in solids if near(space, s)), 1) for n, space in spaces.items()}
+
+
+def port_spaces(parts, travel):
+    """Obstructions in the space outside each port, over the travel of CoreS3, all latitudes and hour angles."""
+    polar = np.concatenate([points(p, 1.5) for n, p in {**parts["fixed"], "s": parts["turning"]["polar spindle"]}.items()
+                            if n != "polar plug"])
+    moving = np.concatenate([points(p, 3.0) for n, p in parts["turning"].items() if n != "polar spindle"]
+                            + [dec_envelope(np.concatenate([points(p, 3.0) for p in parts["pointing"].values()]))])
+    hinge = [points(hinge_bolts(a), 1.5) for a in LATITUDES]
+    pivot = (0, g.AZIMUTH_PIVOT[0], 0), (0, g.AZIMUTH_PIVOT[0], 1)
+    # The plate under the base turns against everything else.
+    plate = [points(g.azimuth_plate().rotate(*pivot, angle), 1.5) for angle in (-g.AZIMUTH_RANGE, 0, g.AZIMUTH_RANGE)]
+    knobs = [points(adjuster_envelope((side * g.AZIMUTH_TAB, *g.AZIMUTH_SCREW), (-side, 0, 0)), 1.5) for side in (-1, 1)]
+    lead = [points(adjuster_envelope((g.LATITUDE_SCREW_X, *g.latitude_screw(a)[0]), (0, *g.latitude_screw(a)[1])), 1.5) for a in LATITUDES]
+    polar, moving = thinned(polar, 1.0), thinned(moving, 3.0)
+    # Keep what comes near the stack: everything lower than its ports reach.
+    corner = g.SCREEN_Y + g.STACK_DEPTH + 30.0, g.STACK_Z + g.STACK_WIDTH + 50.0
+
+    def low_part(cloud):
+        return cloud[(cloud[:, 1] < corner[0]) & (cloud[:, 2] < corner[1])]
+
+    clouds = [low_part(c) for c in [*(to_world(polar, a) for a in range(24, 47, 2)), *hinge, *plate, *knobs, *lead]]
+    for hour in range(0, 360, 10):
+        h = math.radians(hour)
+        x, y = moving[:, 0], moving[:, 1]
+        turned = np.stack([x * math.cos(h) - y * math.sin(h), x * math.sin(h) + y * math.cos(h), moving[:, 2]], axis=1)
+        clouds += [low_part(to_world(turned, a)) for a in LATITUDES]
+    result = {}
+    for y, z in (travel,):
+        near_parts = {n: p for n, p in control(y, z).items() if n != "CoreS3"}
+        near_parts["base"] = g.base()
+        for port in g.ports.PORTS:
+            space = port_space(port, y, z)
+            result[f"{port.name}, north {y:+.0f}, up {z:+.0f}"] = round(
+                sum(overlap(space, p) for p in near_parts.values() if near(space, p)) + inside(clouds, space), 2)
+    # All plugs at the same time.
+    plugs = [p for p in g.ports.PORTS if p.use != "control"]
+    for i, a in enumerate(plugs):
+        for b in plugs[i + 1:]:
+            result[f"{a.name} / {b.name}"] = overlap(port_space(a), port_space(b)) if near(port_space(a), port_space(b)) else 0.0
+    return result
+
+
+def phones(parts):
+    """Cradle with the smallest, a middle and the largest phone: overlaps between its parts."""
+    result = {}
+    for size in ((58.0, 6.5, 120.0), (78.0, 9.0, 163.0), (86.0, 14.0, 170.0)):
+        group = cradle_parts(*size)
+        names = list(group)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                if not screwed(a, b) and near(group[a], group[b]):
+                    result[f"{a} / {b}, phone {size[0]:.0f} x {size[1]:g} x {size[2]:.0f}"] = overlap(group[a], group[b])
+    return result
+
+
+def camera_view(parts, phone_length=163.0, phone_width=78.0, end=-1):
     """Lowest declination at which nothing of the mount stands in the camera's view.
 
-    The camera is assumed near the phone's end away from the shaft, at the worst
-    corner. Views are cones with the given half angle, at any hour angle.
+    The camera is assumed at the worst corner of the phone's end away from the shaft (end = -1)
+    or next to it (end = 1). Views are cones with the given half angle, at any hour angle.
     """
     fixed = np.concatenate([points(p, 3.0) for n, p in {**parts["fixed"], **parts["turning"]}.items()
                             if n != "polar spindle"])
@@ -569,7 +729,7 @@ def camera_view(parts, phone_length=163.0, phone_width=78.0):
             across = np.array([0, math.sin(d), math.cos(d)])
             blocked = False
             for side in (-1, 1):
-                eye = (np.array([g.PHONE_X - phone_length / 2 + 15, 0, g.DEC_Z])
+                eye = (np.array([g.PHONE_X + end * (phone_length / 2 - 15), 0, g.DEC_Z])
                        + look * (g.CRADLE_AXIS + 6) + across * side * (phone_width / 2 - 14))
                 clouds = [fixed]
                 for hour in range(-180, 180, 30):
@@ -589,67 +749,129 @@ def camera_view(parts, phone_length=163.0, phone_width=78.0):
     return result
 
 
-def interference(parts):
-    """Overlap volumes in the assembled position."""
+# Pairs that are screwed together: their threads turn into each other.
+SCREWED = {("polar-head", "polar bolts"), ("dec-head", "dec bolts"), ("dec-head", "arm bolts"),
+           ("ledges", "ledge bolts"), ("jaw-left", "screw"), ("jaw-right", "screw"),
+           ("core-rail", "stand bolts"), ("base", "stand bolts"), ("polar-head", "hinge bolts"),
+           # The plug sits in the motor's socket.
+           ("polar motor", "polar plug"), ("dec motor", "dec plug")}
+
+
+def near(a, b):
+    p, q = (g.shape_of(x).BoundingBox() for x in (a, b))
+    return (p.xmin < q.xmax and q.xmin < p.xmax and p.ymin < q.ymax and q.ymin < p.ymax
+            and p.zmin < q.zmax and q.zmin < p.zmax)
+
+
+def screwed(a, b):
+    return (a, b) in SCREWED or (b, a) in SCREWED
+
+
+def hinge_bolts(latitude):
+    """The four bolts of the latitude hinge, world frame."""
+    a = math.radians(latitude)
+    lock = (g.LOCK_RADIUS * math.sin(a), g.HINGE_Z - g.LOCK_RADIUS * math.cos(a))
+    return bolts([((side * g.TOWER[1], y, z), (-side, 0, 0)) for side in (-1, 1) for y, z in ((0, g.HINGE_Z), lock)])
+
+
+def drive_interference(parts):
+    """Overlap volumes of every pair of parts on the polar head whose bounding boxes meet."""
     everything = {**parts["fixed"], **parts["turning"], **parts["pointing"]}
-    pairs = [("polar-head", "polar worm"), ("polar-head", "polar motor"), ("polar-head", "polar clamp"),
-             ("polar-head", "polar plug"), ("polar clamp", "polar motor"), ("polar-head", "polar spindle"),
-             ("polar motor", "polar spindle"), ("polar worm", "polar motor"), ("polar-head", "arm"),
-             ("hour pointer", "polar-head"), ("hour pointer", "arm"), ("hour pointer", "polar spindle"),
-             ("polar spindle", "arm"), ("arm", "arm bolts"), ("arm", "dec-head"), ("arm", "dec spindle"),
-             ("arm", "dec clamp"), ("dec-head", "dec worm"), ("dec-head", "dec motor"),
-             ("dec-head", "dec clamp"), ("dec-head", "dec plug"), ("dec-head", "dec spindle"),
-             ("dec motor", "dec spindle"), ("dec worm", "dec motor"), ("dec-head", "cradle"),
-             ("cradle", "dec spindle"), ("cradle", "jaw-left"), ("cradle", "jaw-right"),
-             ("cradle", "knob"), ("cradle", "screw"), ("cradle", "ledges"), ("cradle", "ledge bolts"),
-             ("cradle", "phone"), ("jaw-left", "phone"), ("jaw-right", "phone"), ("ledges", "phone"),
-             ("ledges", "jaw-left"), ("ledges", "jaw-right"), ("knob", "phone")]
-    result = {f"{a} / {b}": overlap(everything[a], everything[b]) for a, b in pairs}
-    base, cores = g.base(), stack()
-    result["base / CoreS3 stack"] = overlap(base, cores)
-    for latitude in LATITUDES:
-        for name, part in parts["fixed"].items():
-            if name == "polar worm":
-                continue
-            placed = g.world(part, latitude)
-            result[f"base / {name}, latitude {latitude:.0f}"] = overlap(base, placed)
-            result[f"CoreS3 / {name}, latitude {latitude:.0f}"] = overlap(cores, placed)
+    names = list(everything)
+    result = {f"{a} / {b}": overlap(everything[a], everything[b])
+              for i, a in enumerate(names) for b in names[i + 1:]
+              if not screwed(a, b) and near(everything[a], everything[b])}
     return result
 
 
-def assembly_report():
-    parts = scene()
-    overlaps = interference(parts)
-    dec, polar, free = clearances(parts)
-    drive, teeth = drive_numbers(), mesh_report()
-    load = loads(parts, drive["output_torque_Nm"])
-    bend, stand = structure(parts), tipping(parts)
-    fine, wiring = adjustment(parts), cables(parts)
-    report = {"motors": {n: {"corner_plane_x_mm": g.corner_plane(n), **m} for n, m in g.MOTORS.items()},
-              "overlap_mm3": overlaps, "gear_mesh": teeth, "drive": drive,
-              "dec_clearance_any_angle_mm": dec, "polar_clearance_any_angle_mm": polar,
-              "free_hour_angle_deg": free, "lowest_free_declination_deg": camera_view(parts), "loads": load, "structure": bend, "stand": stand, "fine_adjustment": fine, "cables": wiring}
-    problems = [k for k, v in overlaps.items() if v > 0.5]
-    problems += [k for k, v in dec.items() if v < 0.15 or (v < MIN_CLEARANCE and k != "cradle / dec-head")]
-    problems += [k for k, v in polar.items() if v < 0.15 or (v < MIN_CLEARANCE and "polar drive" not in k)]
-    problems += [f"hour angle at {k}" for k, v in free.items() if min(-v[0], v[1]) < HOUR_ANGLES]
-    if min(teeth["flank_gap_mm"]) < 0.02 or teeth["tip_gap_mm"] < 0.1:
-        problems.append("gear mesh")
-    for label, item in load.items():
-        if min(item["polar_safety"], item["dec_safety"]) < SAFETY:
-            problems.append(f"torque {label}")
-    for name, item in bend.items():
-        if item["phone_turns_deg"] > MAX_BEND or item["stress_MPa"] > ALLOWED_STRESS:
-            problems.append(f"structure {name}")
-    problems += [k for k, v in fine["overlap_mm3"].items() if v > 0.5]
-    problems += [f"wires in {k}" for k, v in wiring["shaft_overlap_mm3"].items() if v > 0]
-    if max(wiring["xt30_straight_mm"].values()) > XT30_CABLE - 10:
-        problems.append("XT30 cable")
-    if fine["latitude_screw_force_N"][0] < 1.0:
-        problems.append("the weight does not hold the polar head on the latitude screw")
-    if stand["min_tip_angle_deg"] < MIN_TIP_ANGLE:
-        problems.append("tipping")
+def ground_interference(parts, travel):
+    """The same between base, CoreS3 at the ends of its travel and the polar drive at three latitudes."""
+    result, base = {}, g.base()
+    for y, z in (travel,):
+        ground = {"base": base, **control(y, z)}
+        names = list(ground)
+        for i, a in enumerate(names):
+            for b in names[i + 1:]:
+                if not screwed(a, b) and near(ground[a], ground[b]):
+                    result[f"{a} / {b}, north {y:+.0f}, up {z:+.0f}"] = overlap(ground[a], ground[b])
+        for latitude in LATITUDES:
+            polar = {n: g.world(p, latitude) for n, p in parts["fixed"].items()}
+            polar["polar spindle"] = g.world(parts["turning"]["polar spindle"], latitude)
+            locks = hinge_bolts(latitude)
+            for name, placed in polar.items():
+                if (y, z) == (0, 0) and not screwed(name, "hinge bolts") and near(placed, locks):
+                    result[f"hinge bolts / {name}, latitude {latitude:.0f}"] = overlap(placed, locks)
+                for other, thing in ground.items():
+                    if (other != "base" or (y, z) == (0, 0)) and near(placed, thing):
+                        result[f"{other} / {name}, latitude {latitude:.0f}, north {y:+.0f}, up {z:+.0f}"] = overlap(thing, placed)
+    return result
+
+
+def fail(problems):
     if problems:
-        raise ValueError("Assembly checks failed: " + "; ".join(problems) + "\n"
-                         + json.dumps(report, indent=1))
-    return report
+        raise ValueError("Assembly checks failed: " + "; ".join(problems))
+
+
+def run(name):
+    """One group of checks; raises when a condition is not met."""
+    parts = scene()
+    if name == "drive" or name.startswith("ground-"):
+        overlaps = drive_interference(parts) if name == "drive" else ground_interference(parts, TRAVEL[int(name[-1])])
+        if name == "ground-0":
+            overlaps |= wrenches(parts)
+        fail([f"{k}: {v} mm3" for k, v in overlaps.items() if v > 0.5])
+        return {"pairs_without_overlap": {name: len(overlaps)}}
+    if name == "clearance":
+        dec, polar, free = clearances(parts)
+        sliding = ("cradle / dec-head", "cradle / dec cap")
+        fail([k for k, v in dec.items() if v < (0.15 if k in sliding else MIN_CLEARANCE)]
+             + [k for k, v in polar.items() if v < (0.15 if "polar drive" in k else MIN_CLEARANCE)]
+             + [f"hour angle at {k}" for k, v in free.items() if min(-v[0], v[1]) < HOUR_ANGLES])
+        return {"dec_clearance_any_angle_mm": dec, "polar_clearance_any_angle_mm": polar, "free_hour_angle_deg": free}
+    if name == "loads":
+        drive, teeth = drive_numbers(), mesh_range()
+        load, bend, stand = loads(parts), structure(parts), tipping(parts)
+        worm = worm_strength(max(v["polar_torque_Nm"] for v in load.values()))
+        problems = ["worm"] if worm["stress_MPa"] > ALLOWED_STRESS or worm["bend_mm"] > 0.1 else []
+        problems += [f"gear mesh, {k}" for k, v in teeth.items() if min(v["flank_gap_mm"]) < 0.02 or v["tip_gap_mm"] < 0.1]
+        problems += [f"continuous torque, {k}: {v['polar_continuous_margin']}" for k, v in load.items()
+                     if v["polar_continuous_margin"] < (1.0 if k == "phone 0 g" else SAFETY_CONTINUOUS)]
+        problems += [f"short torque, {k}" for k, v in load.items() if min(v["polar_short_margin"], v["dec_short_margin"]) < SAFETY_SHORT]
+        problems += [f"structure {k}" for k, v in bend.items()
+                     if v["phone_turns_deg"] > MAX_BEND or v["stress_MPa"] > ALLOWED_STRESS]
+        fail(problems + ([f"tipping {stand}"] if stand["min_tip_angle_deg"] < MIN_TIP_ANGLE else []))
+        return {"motors": g.MOTORS, "gear_mesh": teeth, "drive": drive, "worm": worm, "loads": load, "structure": bend, "stand": stand}
+    if name == "adjustment":
+        fine = adjustment(parts)
+        fail([k for k, v in fine["overlap_mm3"].items() if v > 0.5]
+             + (["the weight does not hold the polar head on the latitude screw"]
+                if fine["latitude_screw_force_N"][0] < 1.0 else []))
+        fine["pairs_without_overlap"] = len(fine.pop("overlap_mm3"))
+        return {"fine_adjustment": fine}
+    if name.startswith("ports-"):
+        spaces = port_spaces(parts, TRAVEL[int(name[-1])])
+        fail([f"{k}: {v}" for k, v in spaces.items() if v > 0.5])
+        return {"free_spaces_at_ports": {name: len(spaces)}}
+    if name == "phones":
+        overlaps = phones(parts)
+        fail([f"{k}: {v} mm3" for k, v in overlaps.items() if v > 0.5])
+        return {"phone_pairs_without_overlap": len(overlaps)}
+    if name.startswith("cable-"):
+        import cables
+        found = {}
+        kind = name.split("-")[1]
+        if kind == "wires":
+            found = {k: v for k, (_, v) in cables.arm_side().items()}
+            found["PwrCAN to tower"] = cables.terminal_side()[1]
+            for latitude in LATITUDES:
+                found[f"tower to shaft, latitude {latitude:g}"] = cables.shaft_side(latitude)[1]
+        else:
+            latitude = float(kind)
+            # "10 cm" may be measured with or without the two plugs: both must fit.
+            for plugs in (True, False):
+                found[f"XT30, latitude {latitude:g}, 10 cm {'over the plugs' if plugs else 'between the plugs'}"] = (
+                    cables.xt30(latitude, plugs_included=plugs)[1])
+        fail([f"{k}: {v}" for k, v in found.items() if not cables.good(v)])
+        return {f"cables_{kind}": found}
+    return {"lowest_free_declination_deg": {"camera at the outer end": camera_view(parts),
+                                            "camera next to the declination axis": camera_view(parts, end=1)}}

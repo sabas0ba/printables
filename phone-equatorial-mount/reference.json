@@ -6,10 +6,10 @@
       40.0,
       40.0
     ],
-    "inside_block": 0,
+    "inside_carrier": 0,
     "inside_clamp": 0,
-    "inside_worm": 0,
-    "control_shifted_1mm": 3338,
+    "inside_coupler": 0,
+    "control_shifted_1mm": 2140,
     "corner_faces_mm_from_wall": 0.0
   },
   "roller485": {
@@ -19,15 +19,41 @@
       40.0,
       40.0
     ],
-    "inside_block": 0,
+    "inside_carrier": 0,
     "inside_clamp": 0,
-    "inside_worm": 0,
-    "control_shifted_1mm": 3338,
+    "inside_coupler": 0,
+    "control_shifted_1mm": 2140,
     "corner_faces_mm_from_wall": 0.0
   },
   "cores3 and base din": {
-    "points": 250690,
-    "inside_base": 0,
-    "control_shifted_1mm": 21813
+    "points": 249806,
+    "inside_rail": 0,
+    "control_shifted_1mm": 12710
+  },
+  "openings": {
+    "USB-C": {
+      "points_in_opening": 0,
+      "points_beside": 292
+    },
+    "PORT.A": {
+      "points_in_opening": 0,
+      "points_beside": 1045
+    },
+    "microSD": {
+      "points_in_opening": 0,
+      "points_beside": 198
+    },
+    "Base DIN DC": {
+      "points_in_opening": 0,
+      "points_beside": 836
+    },
+    "PORT.B": {
+      "points_in_opening": 0,
+      "points_beside": 738
+    },
+    "PORT.C": {
+      "points_in_opening": 0,
+      "points_beside": 537
+    }
   }
 }

@@ -1,0 +1,554 @@
+# Written by guide.py. World coordinates: x east, y north, z up, in mm.
+
+title = "組み立て手順"
+intro = "手順を選ぶと、その手順で付ける部品が組み付け位置へ動きます。ドラッグで回転、スクロールかピンチで拡大できます。"
+notes = "部品の個数、ねじ、配線、使い方は [README](README.md) にあります。"
+
+[kinds.printed]
+label = "印刷部品"
+color = "#e07b1a"
+
+[kinds.bolt]
+label = "印刷ボルト"
+color = "#c2185b"
+
+[kinds.device]
+label = "モータと CoreS3"
+color = "#3b4046"
+dark = "#5b626b"
+
+[kinds.screw]
+label = "M3 のねじとナット"
+color = "#8a8f96"
+dark = "#c4c9cf"
+
+[kinds.phone]
+label = "スマホ"
+color = "#2563c9"
+
+[kinds.cable]
+label = "電線とケーブル"
+color = "#2e9e48"
+
+[meshes]
+polar-motor = "assembly/polar-motor.stl"
+polar-coupler = "assembly/polar-coupler.stl"
+polar-output-screws = "assembly/polar-output-screws.stl"
+polar-worm = "assembly/polar-worm.stl"
+polar-carrier = "assembly/polar-carrier.stl"
+polar-clamp = "assembly/polar-clamp.stl"
+polar-clamp-screws = "assembly/polar-clamp-screws.stl"
+polar-head = "assembly/polar-head.stl"
+polar-bushing = "assembly/polar-bushing.stl"
+polar-cap = "assembly/polar-cap.stl"
+polar-carrier-bolts = "assembly/polar-carrier-bolts.stl"
+polar-cap-bolts = "assembly/polar-cap-bolts.stl"
+dec-motor = "assembly/dec-motor.stl"
+dec-coupler = "assembly/dec-coupler.stl"
+dec-output-screws = "assembly/dec-output-screws.stl"
+dec-worm = "assembly/dec-worm.stl"
+dec-carrier = "assembly/dec-carrier.stl"
+dec-clamp = "assembly/dec-clamp.stl"
+dec-clamp-screws = "assembly/dec-clamp-screws.stl"
+dec-head = "assembly/dec-head.stl"
+dec-bushing = "assembly/dec-bushing.stl"
+dec-cap = "assembly/dec-cap.stl"
+dec-carrier-bolts = "assembly/dec-carrier-bolts.stl"
+dec-cap-bolts = "assembly/dec-cap-bolts.stl"
+polar-spindle = "assembly/polar-spindle.stl"
+dec-spindle = "assembly/dec-spindle.stl"
+arm = "assembly/arm.stl"
+arm-bolts = "assembly/arm-bolts.stl"
+polar-joint-screws = "assembly/polar-joint-screws.stl"
+dec-joint-screws = "assembly/dec-joint-screws.stl"
+cradle = "assembly/cradle.stl"
+jaw-right = "assembly/jaw-right.stl"
+jaw-left = "assembly/jaw-left.stl"
+screw = "assembly/screw.stl"
+knob = "assembly/knob.stl"
+ledges = "assembly/ledges.stl"
+ledge-bolts = "assembly/ledge-bolts.stl"
+phone = "assembly/phone.stl"
+azimuth-plate = "assembly/azimuth-plate.stl"
+base = "assembly/base.stl"
+azimuth-screws = "assembly/azimuth-screws.stl"
+core-stand = "assembly/core-stand.stl"
+core-rail = "assembly/core-rail.stl"
+stand-bolts = "assembly/stand-bolts.stl"
+rail-bolts = "assembly/rail-bolts.stl"
+hinge-bolts = "assembly/hinge-bolts.stl"
+latitude-screw = "assembly/latitude-screw.stl"
+cores3 = "assembly/cores3.stl"
+rail-screws = "assembly/rail-screws.stl"
+xt30-cable = "assembly/xt30-cable.stl"
+wires-base = "assembly/wires-base.stl"
+wires-arm = "assembly/wires-arm.stl"
+
+[[parts]]
+id = "polar-motor"
+label = "RollerCAN Lite"
+kind = "device"
+mesh = "polar-motor"
+
+[[parts]]
+id = "polar-coupler"
+label = "coupler-rollercan-lite"
+kind = "printed"
+mesh = "polar-coupler"
+
+[[parts]]
+id = "polar-output-screws"
+label = "M3 皿ねじ"
+kind = "screw"
+mesh = "polar-output-screws"
+
+[[parts]]
+id = "polar-worm"
+label = "worm"
+kind = "printed"
+mesh = "polar-worm"
+
+[[parts]]
+id = "polar-carrier"
+label = "carrier-rollercan-lite"
+kind = "printed"
+mesh = "polar-carrier"
+
+[[parts]]
+id = "polar-clamp"
+label = "motor-clamp"
+kind = "printed"
+mesh = "polar-clamp"
+
+[[parts]]
+id = "polar-clamp-screws"
+label = "M3 × 14 皿ねじとナット"
+kind = "screw"
+mesh = "polar-clamp-screws"
+
+[[parts]]
+id = "polar-head"
+label = "polar-head"
+kind = "printed"
+mesh = "polar-head"
+
+[[parts]]
+id = "polar-bushing"
+label = "bushing"
+kind = "printed"
+mesh = "polar-bushing"
+
+[[parts]]
+id = "polar-cap"
+label = "bearing-cap-polar"
+kind = "printed"
+mesh = "polar-cap"
+
+[[parts]]
+id = "polar-carrier-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "polar-carrier-bolts"
+
+[[parts]]
+id = "polar-cap-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "polar-cap-bolts"
+
+[[parts]]
+id = "dec-motor"
+label = "Roller485"
+kind = "device"
+mesh = "dec-motor"
+
+[[parts]]
+id = "dec-coupler"
+label = "coupler-roller485"
+kind = "printed"
+mesh = "dec-coupler"
+
+[[parts]]
+id = "dec-output-screws"
+label = "M3 皿ねじ"
+kind = "screw"
+mesh = "dec-output-screws"
+
+[[parts]]
+id = "dec-worm"
+label = "worm"
+kind = "printed"
+mesh = "dec-worm"
+
+[[parts]]
+id = "dec-carrier"
+label = "carrier-roller485"
+kind = "printed"
+mesh = "dec-carrier"
+
+[[parts]]
+id = "dec-clamp"
+label = "motor-clamp"
+kind = "printed"
+mesh = "dec-clamp"
+
+[[parts]]
+id = "dec-clamp-screws"
+label = "M3 × 14 皿ねじとナット"
+kind = "screw"
+mesh = "dec-clamp-screws"
+
+[[parts]]
+id = "dec-head"
+label = "dec-head"
+kind = "printed"
+mesh = "dec-head"
+
+[[parts]]
+id = "dec-bushing"
+label = "bushing"
+kind = "printed"
+mesh = "dec-bushing"
+
+[[parts]]
+id = "dec-cap"
+label = "bearing-cap-dec"
+kind = "printed"
+mesh = "dec-cap"
+
+[[parts]]
+id = "dec-carrier-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "dec-carrier-bolts"
+
+[[parts]]
+id = "dec-cap-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "dec-cap-bolts"
+
+[[parts]]
+id = "polar-spindle"
+label = "spindle-polar"
+kind = "printed"
+mesh = "polar-spindle"
+
+[[parts]]
+id = "dec-spindle"
+label = "spindle-dec"
+kind = "printed"
+mesh = "dec-spindle"
+
+[[parts]]
+id = "arm"
+label = "arm"
+kind = "printed"
+mesh = "arm"
+
+[[parts]]
+id = "arm-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "arm-bolts"
+
+[[parts]]
+id = "polar-joint-screws"
+label = "M3 × 14 六角穴付きボルトとナット"
+kind = "screw"
+mesh = "polar-joint-screws"
+
+[[parts]]
+id = "dec-joint-screws"
+label = "M3 × 10 六角穴付きボルトとナット"
+kind = "screw"
+mesh = "dec-joint-screws"
+
+[[parts]]
+id = "cradle"
+label = "cradle"
+kind = "printed"
+mesh = "cradle"
+
+[[parts]]
+id = "jaw-right"
+label = "jaw-right"
+kind = "printed"
+mesh = "jaw-right"
+
+[[parts]]
+id = "jaw-left"
+label = "jaw-left"
+kind = "printed"
+mesh = "jaw-left"
+
+[[parts]]
+id = "screw"
+label = "screw"
+kind = "printed"
+mesh = "screw"
+
+[[parts]]
+id = "knob"
+label = "knob"
+kind = "printed"
+mesh = "knob"
+
+[[parts]]
+id = "ledges"
+label = "ledge"
+kind = "printed"
+mesh = "ledges"
+
+[[parts]]
+id = "ledge-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "ledge-bolts"
+
+[[parts]]
+id = "phone"
+label = "スマホ"
+kind = "phone"
+mesh = "phone"
+
+[[parts]]
+id = "azimuth-plate"
+label = "azimuth-plate"
+kind = "printed"
+mesh = "azimuth-plate"
+
+[[parts]]
+id = "base"
+label = "base"
+kind = "printed"
+mesh = "base"
+
+[[parts]]
+id = "azimuth-screws"
+label = "adjuster"
+kind = "printed"
+mesh = "azimuth-screws"
+
+[[parts]]
+id = "core-stand"
+label = "core-stand"
+kind = "printed"
+mesh = "core-stand"
+
+[[parts]]
+id = "core-rail"
+label = "core-rail"
+kind = "printed"
+mesh = "core-rail"
+
+[[parts]]
+id = "stand-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "stand-bolts"
+
+[[parts]]
+id = "rail-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "rail-bolts"
+
+[[parts]]
+id = "hinge-bolts"
+label = "bolt"
+kind = "bolt"
+mesh = "hinge-bolts"
+
+[[parts]]
+id = "latitude-screw"
+label = "adjuster"
+kind = "printed"
+mesh = "latitude-screw"
+
+[[parts]]
+id = "cores3"
+label = "Base DIN、PwrCAN、CoreS3"
+kind = "device"
+mesh = "cores3"
+
+[[parts]]
+id = "rail-screws"
+label = "M3 × 12 皿ねじ"
+kind = "screw"
+mesh = "rail-screws"
+
+[[parts]]
+id = "xt30-cable"
+label = "XT30 ケーブル (付属)"
+kind = "cable"
+mesh = "xt30-cable"
+
+[[parts]]
+id = "wires-base"
+label = "Roller485 の電線"
+kind = "cable"
+mesh = "wires-base"
+
+[[parts]]
+id = "wires-arm"
+label = "Roller485 の電線"
+kind = "cable"
+mesh = "wires-arm"
+
+[[steps]]
+title = "完成形"
+show = "all"
+camera = { target = [0, 0, 110], position = [330, -330, 300] }
+body = "緯度 35°、時角 0 時、赤緯 +30° の状態です。"
+
+[[steps]]
+title = "継手をモータに留める"
+add = ["polar-motor", "polar-coupler", "polar-output-screws", "dec-motor", "dec-coupler", "dec-output-screws"]
+from = { polar-motor = [-45, 0, 0], polar-coupler = [-20, 0, 0], polar-output-screws = [10, 0, 0], dec-motor = [0, 25.81, -36.86], dec-coupler = [0, 11.47, -16.38], dec-output-screws = [0, -5.74, 8.19] }
+to = { polar-motor = [-45, 0, 0], polar-coupler = [-45, 0, 0], polar-output-screws = [-45, 0, 0], dec-motor = [0, 25.81, -36.86], dec-coupler = [0, 25.81, -36.86], dec-output-screws = [0, 25.81, -36.86] }
+camera = { target = [0, 0, 110], position = [269, -12, -81] }
+body = """
+- RollerCAN Lite: `coupler-rollercan-lite` を出力面に当て、付属の M3 × 5 皿ねじ 4 本で留めます。
+- Roller485: カバーのねじ 4 本を外し、カバーは付けたまま `coupler-roller485` (縁に切り欠きがある方) を当て、付属の M3 × 14 皿ねじ 4 本で留めます。
+- モータの回転部を手で回し、ねじの先が当たらず軽く回ることを確かめます。
+"""
+
+[[steps]]
+title = "ウォームとモータを台に入れる"
+add = ["polar-carrier", "polar-worm", "polar-clamp", "polar-clamp-screws", "dec-carrier", "dec-worm", "dec-clamp", "dec-clamp-screws"]
+move = ["polar-motor", "polar-coupler", "polar-output-screws", "dec-motor", "dec-coupler", "dec-output-screws"]
+from = { polar-carrier = [0, -36.86, -25.81], polar-worm = [0, -13.92, -58.58], polar-clamp = [-75, -36.86, -25.81], polar-clamp-screws = [-95, -36.86, -25.81], dec-carrier = [45, 0, 0], dec-worm = [45, 32.77, 22.94], dec-clamp = [45, 43.02, -61.44], dec-clamp-screws = [45, 54.49, -77.82] }
+to = { polar-carrier = [0, -36.86, -25.81], polar-worm = [0, -36.86, -25.81], polar-motor = [0, -36.86, -25.81], polar-coupler = [0, -36.86, -25.81], polar-output-screws = [0, -36.86, -25.81], polar-clamp = [0, -36.86, -25.81], polar-clamp-screws = [0, -36.86, -25.81], dec-carrier = [45, 0, 0], dec-worm = [45, 0, 0], dec-motor = [45, 0, 0], dec-coupler = [45, 0, 0], dec-output-screws = [45, 0, 0], dec-clamp = [45, 0, 0], dec-clamp-screws = [45, 0, 0] }
+camera = { target = [0, 0, 110], position = [-163, 68, -169] }
+body = """
+- `worm` の軸受と、台の軸受の溝に樹脂用のグリスを塗り、溝の開いた側から `worm` を置きます。
+- 台の側面の溝に M3 ナットを 2 個入れます。継手の突起とウォームの溝の向きを合わせ、モータを後ろから差し込みます。
+- `motor-clamp` のかぎを台の開いた側に掛け、M3 × 14 皿ねじ 2 本を軽く締めます。ウォームを手で回し、最も軽く回る位置でモータが落ち着いてから本締めします。
+"""
+
+[[steps]]
+title = "台を軸受に仮留めする"
+add = ["polar-head", "polar-bushing", "polar-carrier-bolts", "dec-head", "dec-bushing", "dec-carrier-bolts"]
+move = ["polar-carrier", "polar-worm", "polar-motor", "polar-coupler", "polar-output-screws", "polar-clamp", "polar-clamp-screws", "dec-carrier", "dec-worm", "dec-motor", "dec-coupler", "dec-output-screws", "dec-clamp", "dec-clamp-screws"]
+from = { polar-head = [0, 0, 0], polar-bushing = [0, -57.34, -40.15], polar-carrier-bolts = [0, -81.92, -57.36], dec-head = [0, 40.96, 28.68], dec-bushing = [70, 40.96, 28.68], dec-carrier-bolts = [100, 40.96, 28.68] }
+to = { dec-head = [0, 40.96, 28.68], dec-carrier = [0, 40.96, 28.68], dec-worm = [0, 40.96, 28.68], dec-motor = [0, 40.96, 28.68], dec-coupler = [0, 40.96, 28.68], dec-clamp = [0, 40.96, 28.68], dec-bushing = [0, 40.96, 28.68], dec-carrier-bolts = [0, 40.96, 28.68] }
+camera = { target = [0, 0, 110], position = [160, -30, -177] }
+body = """
+- `carrier-rollercan-lite` は `polar-head` に、`carrier-roller485` は `dec-head` に付けます。
+- 台の四角い穴に `bushing` を入れ、印刷ボルト 1 本を通します。隣の長穴にも印刷ボルトを 1 本通し、どちらも手で動く程度に留めます。
+"""
+
+[[steps]]
+title = "軸を載せて押さえる"
+add = ["polar-spindle", "polar-cap", "polar-cap-bolts", "dec-spindle", "dec-cap", "dec-cap-bolts"]
+from = { polar-spindle = [0, 25.81, -36.86], polar-cap = [0, 48.75, -69.63], polar-cap-bolts = [0, 65.96, -94.2], dec-spindle = [0, 77.82, 54.49], dec-cap = [0, 110.59, 77.43], dec-cap-bolts = [0, 135.16, 94.64] }
+to = { dec-spindle = [0, 40.96, 28.68], dec-cap = [0, 40.96, 28.68], dec-cap-bolts = [0, 40.96, 28.68] }
+camera = { target = [0, 0, 110], position = [163, 263, -5] }
+body = """
+- `spindle` の軸と V 溝にグリスを塗り、歯車をウォームに合わせながら軸を V 溝に載せます。歯が当たるときは、モータを手で少し回します。
+- `bearing-cap` を載せ、印刷ボルト 4 本を対角の順に少しずつ締めます。軸のがたが消え、手で軽く回る位置で止めます。
+"""
+
+[[steps]]
+title = "歯車のかみ合いを合わせる"
+camera = { target = [0, 0, 110], position = [160, -30, -177] }
+body = """
+- 厚さ 0.1 mm 程度の紙を歯車とウォームの間に挟み、`bushing` の六角を回して、台を歯車へ軽く押し付けます。動く範囲は ±1 mm です。
+- `bushing` を六角で押さえたまま、印刷ボルト 2 本を締めます。台は偏心で決まった位置に固定され、どちらの向きにも動きません。
+- 紙を抜き、モータを手で回して歯車を 1 周させます。重い所があれば、わずかに離して締め直します。
+"""
+
+[[steps]]
+title = "赤緯の駆動部を腕に留める"
+add = ["arm", "arm-bolts"]
+from = { arm = [0, 4.1, 2.87], arm-bolts = [0, -24.57, -17.21] }
+to = { arm = [0, 40.96, 28.68], arm-bolts = [0, 40.96, 28.68] }
+camera = { target = [0, 0, 110], position = [-194, -75, -146] }
+body = """
+- 腕の広い端を `dec-head` の底に当て、下から印刷ボルト 4 本で締めます。机の上で支えやすいように、腕を極軸に付ける前に行います。
+"""
+
+[[steps]]
+title = "腕を極軸の軸に留める"
+add = ["polar-joint-screws"]
+move = ["dec-head", "dec-carrier", "dec-worm", "dec-motor", "dec-coupler", "dec-clamp", "dec-bushing", "dec-carrier-bolts", "dec-spindle", "dec-cap", "dec-cap-bolts", "arm", "arm-bolts"]
+from = { polar-joint-screws = [0, -57.34, -40.15] }
+camera = { target = [0, 0, 110], position = [-223, 48, -129] }
+body = """
+- 腕の上面の六角の穴に M3 ナット 4 個を入れ、腕を軸の先端の平らな面に合わせて載せます。
+- 歯車の側の 4 つの穴から M3 × 14 六角穴付きボルトを入れ、軸の長さが 85 mm 以上で太さ 6 mm 以下の六角ドライバー (2.5 mm) で締めます。
+"""
+
+[[steps]]
+title = "スマホの受けを組む"
+add = ["cradle", "screw", "jaw-right", "jaw-left", "knob", "ledges", "ledge-bolts"]
+from = { cradle = [-45, 0, 0], screw = [-45, 0, 0], jaw-right = [-45, -20.08, 28.67], jaw-left = [-45, 20.08, -28.67], knob = [-45, 0, 0], ledges = [-45, 0, 0], ledge-bolts = [-45, 3.49, -39.85] }
+to = { cradle = [-45, 0, 0], screw = [-45, 0, 0], jaw-right = [-45, 0, 0], jaw-left = [-45, 0, 0], knob = [-45, 0, 0], ledges = [-45, 0, 0], ledge-bolts = [-45, 0, 0] }
+camera = { target = [0, 0, 110], position = [-133, 34, 410] }
+body = """
+- `knob` を `screw` の中央の六角にはめ、`jaw-right` と `jaw-left` を両端から同じ深さまでねじ込みます。
+- つまみを受けの中央の窓に合わせ、爪をレールの切り欠きから入れます。つまみを回すと、左右の爪が同じだけ外へ動きます。
+- `ledge` 2 個を背骨に載せ、裏から印刷ボルト 1 本ずつで留めます。
+"""
+
+[[steps]]
+title = "スマホの受けを赤緯の軸に留める"
+add = ["dec-joint-screws"]
+move = ["cradle", "screw", "jaw-right", "jaw-left", "knob", "ledges", "ledge-bolts"]
+from = { dec-joint-screws = [70, 0, 0] }
+camera = { target = [0, 0, 110], position = [206, 8, 368] }
+body = """
+- 受けの前後の溝に M3 ナットを 2 個ずつ入れ、受けを軸の先端の平らな面に合わせます。
+- 歯車の側から M3 × 10 六角穴付きボルト 4 本を、前と同じドライバーで締めます。
+"""
+
+[[steps]]
+title = "台座と CoreS3 の受けを組む"
+add = ["azimuth-plate", "base", "azimuth-screws", "core-stand", "stand-bolts", "core-rail", "rail-bolts"]
+from = { azimuth-plate = [0, 0, -35], base = [0, 0, 0], azimuth-screws = [0, 0, 0], core-stand = [0, 0, 60], stand-bolts = [0, 0, 100], core-rail = [0, -60, 0], rail-bolts = [0, 60, 0] }
+camera = { target = [0, 0, 110], position = [-161, -230, 283] }
+body = """
+- `core-stand` を台座の 2 つの台に載せ、長穴の中央で印刷ボルト 2 本を留めます。
+- `core-rail` を `core-stand` の南側に当て、裏から印刷ボルト 2 本で留めます。
+- 台座を `azimuth-plate` の丸い軸に載せ、`adjuster` 2 本を左右から突起に当てます。
+"""
+
+[[steps]]
+title = "CoreS3 をレールに付ける"
+add = ["cores3", "rail-screws"]
+from = { cores3 = [0, -60, 0], rail-screws = [0, 60, 0] }
+camera = { target = [0, 0, 110], position = [-245, 150, 273] }
+body = """
+- Base DIN に取付用の耳が付いていれば外します。DIN レールの留め具は残します。
+- 画面を正面にした普通の向きで、Base DIN の背面の溝を `core-rail` に掛けます。下側の爪をレールの下の縁に入れてから上側を押し、留め具を閉じます。
+- 裏から M3 × 12 皿ねじ 2 本を Base DIN のねじ穴に入れます。ねじ込みは 2.2 mm です。止まったら締めるのをやめます。左右と上下の面はすべて空きます。
+"""
+
+[[steps]]
+title = "極軸の駆動部を支柱に付ける"
+add = ["hinge-bolts", "latitude-screw"]
+from = { hinge-bolts = [0, 0, 0], latitude-screw = [0, -30, -20] }
+camera = { target = [0, 0, 110], position = [207, -230, 225] }
+body = """
+- `polar-head` を支柱の間に入れ、左右の外側から印刷ボルト 2 本ずつで軽く留めます。
+- `adjuster` を東の支柱の内側のねじ穴に入れ、受けのてこに当てます。目盛りを見て緯度を合わせます。
+"""
+
+[[steps]]
+title = "配線する"
+add = ["xt30-cable", "wires-base", "wires-arm"]
+from = { xt30-cable = [-40, 0, 0], wires-base = [-60, 0, 0], wires-arm = [0, 22.94, -32.77] }
+camera = { target = [0, 0, 110], position = [-271, -163, 205] }
+body = """
+- XT30 ケーブルを PwrCAN の左側の端子と RollerCAN Lite につなぎます。緯度 40° までは上の端子、それより北では下の端子を使います。張りや余りは、`core-stand` を南北に ±4 mm、`core-rail` を上下に ±4 mm 動かして調整します。
+- Roller485 の電線は端子を付ける前に、支柱の留め具、極軸の軸の下、腕の上の順に通し、腕に 1 か所、赤緯の台に 2 か所、結束バンドで留めます。留め具と軸の下端の間は、ねじれるため引っ張らずに残します。
+- AC アダプタのプラグを PwrCAN の下側の DC ジャックに差します。CoreS3 の充電や書き込みには左側の USB-C を使えます。
+"""
+
+[[steps]]
+title = "スマホを載せる"
+add = ["phone"]
+from = { phone = [0, -5.37, 59.97] }
+camera = { target = [0, 0, 110], position = [-250, -300, 300] }
+body = "両端の受けを長さの目盛りに合わせ、つまみを回して爪で挟みます。"
