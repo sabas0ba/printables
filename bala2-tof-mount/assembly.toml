@@ -11,11 +11,11 @@ notes = """
 | --- | --- | --- |
 | bracket（印刷） | 2 | アームとサーボ金具をつなぐ台座。ケーブルを留めるフィン付き |
 | servo_holder（印刷） | 2 | サーボ本体を抱える金具。耳の LEGO 穴 2 個で台座に留める |
-| sensor_arm（印刷） | 2 | サーボホイールとセンサをつなぐ腕。ケーブルを留めるリブ付き |
+| sensor_arm（印刷） | 2 | サーボホイールとセンサをつなぐ腕。センサを載せる棚と、ケーブルを留める壁付き |
 | pin（印刷） | 18 | 1 ユニット 9 本（アーム 3、金具 2、ホイール 2、センサ 2） |
 | M5Stack Servo Kit 180° | 1 セット | サーボ、Servo Axle、Servo Wheel 24mm を 2 個ずつ使う |
-| M5Stack Unit ToF | 2 | 距離センサ（VL53L0X） |
-| 結束バンド | 8 | 幅 2.5 mm 以下、厚さ 1.2 mm 以下。1 ユニットに金具 1、リブ 1、フィン先端 1、フィン根元 1 |
+| M5Stack Unit Mini ToF-90° | 2 | 距離センサ（VL53L0X） |
+| 結束バンド | 10 | 幅 2.5 mm 以下、厚さ 1.2 mm 以下。1 ユニットに金具 1、壁 2、フィン先端 1、フィン根元 1 |
 
 3D 表示の車体は公式写真から推定した外形の箱、サーボは公式外形の直方体、ケーブルと結束バンドは経路の目安で表している。寸法の出典と検査結果は [設計メモ](README.md) にある。
 """
@@ -39,7 +39,7 @@ color = "#e9ebee"
 dark = "#c9cdd2"
 
 [kinds.sensor]
-label = "Unit ToF"
+label = "Unit Mini ToF-90°"
 color = "#2563c9"
 
 [kinds.cable]
@@ -72,8 +72,8 @@ id = "tilt"
 label = "チルト"
 origin = [0, 44.98, 36.6]
 axis = [1, 0, 0]
-min = -33.5
-max = 33.5
+min = -36
+max = 36
 
 [[parts]]
 id = "robot"
@@ -175,19 +175,19 @@ joint = "tilt"
 
 [[parts]]
 id = "sensor"
-label = "Unit ToF"
+label = "Unit Mini ToF-90°"
 kind = "sensor"
 mesh = "sensor"
 joint = "tilt"
 
-# Unit ToF の LEGO 穴 (x 12、z 36.6 ± 8)。
+# Unit Mini ToF-90° の LEGO 穴 (x ±8、y 80.98、厚さ方向)。ピンのつばは棚の上面 (z 31.8) のざぐりに入る。
 [[parts]]
 id = "pin-sensor-1"
 label = "ピン"
 kind = "pin"
 mesh = "pin"
-position = [12, 71.98, 44.6]
-rotation = [0, 0, 90]
+position = [8, 80.98, 31.8]
+rotation = [0, 90, 0]
 joint = "tilt"
 
 [[parts]]
@@ -195,17 +195,18 @@ id = "pin-sensor-2"
 label = "ピン"
 kind = "pin"
 mesh = "pin"
-position = [12, 71.98, 28.6]
-rotation = [0, 0, 90]
+position = [-8, 80.98, 31.8]
+rotation = [0, 90, 0]
 joint = "tilt"
 
-# Grove ケーブル: プラグからリブの +x 面 (x 36) に沿ってチルト軸の上まで。
+# Grove ケーブル: センサ後端のプラグから後ろへ出して +x へ曲げ、壁の後面 (y 59.38) に沿わせ、
+# 壁の端で後ろへ曲げてチルト軸の上 (x 36) まで。
 [[parts]]
 id = "cable-sensor-arm"
 label = "Grove ケーブル"
 kind = "cable"
 joint = "tilt"
-tube = { radius = 1.6, points = [[34, 76.98, 36.6], [36.2, 75.5, 36.6], [36, 71, 36.6], [36, 58, 36.6], [36, 44.98, 36.6]] }
+tube = { radius = 1.6, points = [[0, 64.5, 37.2], [0, 62.4, 37.1], [0.8, 60.2, 36.6], [4, 59.38, 36.6], [20, 59.38, 36.6], [33.6, 59.38, 36.6], [36, 57.2, 36.6], [36, 51, 36.6], [36, 44.98, 36.6]] }
 
 [[parts]]
 id = "cable-sensor-fin"
@@ -219,13 +220,21 @@ label = "サーボケーブル"
 kind = "cable"
 tube = { radius = 1.6, points = [[13.7, 44.75, 21.98], [13.7, 44.75, 15], [17, 44.5, 12], [30, 44, 12.5], [39.2, 40, 18], [39.2, 33, 30], [39.2, 32.5, 36.6], [39.2, 27, 36.6]] }
 
-# 結束バンド: フィンとリブの溝 (z 36.6 ± 3.2) を通ってケーブルの +x 側を回る輪。
+# 結束バンド: 壁の溝 (x 22 / 30、z 36.6 ± 3.2) を通ってケーブルの後ろを回る輪と、
+# フィンの溝 (z 36.6 ± 3.2) を通ってケーブルの +x 側を回る輪。
 [[parts]]
-id = "tie-rib"
+id = "tie-wall-1"
 label = "結束バンド"
 kind = "tie"
 joint = "tilt"
-tube = { radius = 0.55, closed = true, smooth = false, points = [[30.9, 61.98, 33.4], [38.3, 61.98, 33.4], [38.3, 61.98, 39.8], [30.9, 61.98, 39.8]] }
+tube = { radius = 0.55, closed = true, smooth = false, points = [[22, 64.5, 33.4], [22, 57.2, 33.4], [22, 57.2, 39.8], [22, 64.5, 39.8]] }
+
+[[parts]]
+id = "tie-wall-2"
+label = "結束バンド"
+kind = "tie"
+joint = "tilt"
+tube = { radius = 0.55, closed = true, smooth = false, points = [[30, 64.5, 33.4], [30, 57.2, 33.4], [30, 57.2, 39.8], [30, 64.5, 39.8]] }
 
 [[parts]]
 id = "tie-fin-tip"
@@ -239,11 +248,20 @@ label = "結束バンド"
 kind = "tie"
 tube = { radius = 0.55, closed = true, smooth = false, points = [[30.9, 32.5, 33.4], [41.5, 32.5, 33.4], [41.5, 32.5, 39.8], [30.9, 32.5, 39.8]] }
 
-# 後側のユニット: 前側を前後に反転した配置。
+# 後側のユニット: 台座・金具・サーボは前側を前後に反転した配置。センサ腕とセンサは、前側を
+# チルト軸の高さを通る x 軸まわりに 180° 回した姿勢 (上下逆さ)。
 [[copies]]
 id = "rear"
 label = "後側"
 scale = [1, -1, 1]
+exclude = ["sensor-arm", "sensor", "pin-wheel-*", "pin-sensor-*", "cable-sensor-arm", "tie-wall-*"]
+
+[[copies]]
+id = "rear-arm"
+label = "後側"
+scale = [1, -1, -1]
+origin = [0, 0, 36.6]
+parts = ["sensor-arm", "sensor", "pin-wheel-*", "pin-sensor-*", "cable-sensor-arm", "tie-wall-*"]
 
 [[steps]]
 title = "完成形と部品"
@@ -251,7 +269,7 @@ show = "all"
 joints = ["tilt"]
 camera = { target = [0, 0, 34], position = [172, 164, 131] }
 body = """
-1 ユニットは印刷部品 3 点（bracket、servo_holder、sensor_arm）とピン 9 本、Servo Kit 180° のサーボ、Servo Axle、Servo Wheel 24mm 各 1、Unit ToF 1、結束バンド 4 本でできる。
+1 ユニットは印刷部品 3 点（bracket、servo_holder、sensor_arm）とピン 9 本、Servo Kit 180° のサーボ、Servo Axle、Servo Wheel 24mm 各 1、Unit Mini ToF-90° 1、結束バンド 5 本でできる。
 
 スライダでセンサの首振りを確かめられる。以降の手順は前側ユニットで示す。
 """
@@ -301,7 +319,7 @@ camera = { target = [-12, 50, 37], position = [-95, 150, 105] }
 body = """
 1. サーボを中立（90°）にしてから、キット付属の Servo Axle をサーボのスプライン軸に押し込む。
 2. Servo Axle の十字軸に、キット付属の Servo Wheel 24mm を差す。
-3. sensor_arm のハブの穴 4 個のうち、背板が水平前方を向く位置で向かい合う 2 個にピンを通し、ホイールの Ø5 穴に差す。
+3. sensor_arm のハブの穴 4 個のうち、棚が水平前方を向く位置で向かい合う 2 個にピンを通し、ホイールの Ø5 穴に差す。
 
 ハブ中央の穴は、ホイール中心のねじ頭の逃げ。
 """
@@ -309,42 +327,43 @@ body = """
 [[steps]]
 title = "センサを付ける"
 add = ["sensor", "pin-sensor-*"]
-from = { sensor = [0, 30, 0], "pin-sensor-*" = [0, 48, 0] }
-camera = { target = [12, 70, 37], position = [75, 175, 90] }
+from = { sensor = [0, 0, 44], "pin-sensor-*" = [0, 0, 26] }
+camera = { target = [0, 78, 36], position = [85, 165, 120] }
 body = """
-1. Unit ToF の LEGO 穴 2 個に、前面からピンを通す。
-2. ピンを sensor_arm のボスに差す。受光窓が前、Grove 端子がロボットの右（+x）を向く。
+1. ピン 2 本を、sensor_arm の棚の穴に上から差す。ピンのつばは棚の上面のざぐりに入る。
+2. Unit Mini ToF-90° を、受光窓を前、Grove 端子を後ろに向けて棚に載せ、厚さ方向の LEGO 穴 2 個をピンに押し込む。M5 の刻印の面が下になる。
 """
 
 [[steps]]
 title = "ケーブルを留める"
 add = ["cable-*", "tie-*"]
-camera = { target = [26, 50, 34], position = [150, 105, 95] }
+camera = { target = [20, 54, 36], position = [140, 0, 125] }
 body = """
-1. Grove ケーブルをプラグから後ろへ曲げ、sensor_arm のリブの +x 面に沿わせ、リブの溝 2 本に通した結束バンドで留める。
-2. 続けて bracket のフィンの +x 面に沿わせ、先端の溝（チルト軸の上）と根元の溝（台座の厚さの中央）で留める。
+1. Grove ケーブルをセンサ後端の端子に差し、プラグから後ろへ出してすぐロボットの右（+x）へ曲げ、sensor_arm の壁の後面に沿わせる。壁の溝 2 対に通した結束バンドで留める。
+2. 壁の端で後ろへ曲げ、bracket のフィンの +x 面に沿わせ、先端の溝（チルト軸の上）と根元の溝（台座の厚さの中央）で留める。
 3. サーボケーブルは出口から +x へ回してフィンの根元まで上げ、根元で Grove ケーブルと一緒に留める。
 
-フィン先端の留め位置はチルト軸の上にあるので、首を振ってもリブとの間の長さは変わらない。リブとフィン先端の間はたるませずに留める。
+フィン先端の留め位置はチルト軸の上にあるので、首を振っても壁との間の長さは変わらない。壁とフィン先端の間はたるませずに留める。
 """
 
 [[steps]]
 title = "首振りを確かめる"
-highlight = ["servo-wheel", "sensor-arm", "sensor", "pin-wheel-*", "pin-sensor-*", "cable-sensor-arm", "tie-rib"]
+highlight = ["servo-wheel", "sensor-arm", "sensor", "pin-wheel-*", "pin-sensor-*", "cable-sensor-arm", "tie-wall-*"]
 joints = ["tilt"]
-camera = { target = [6, 52, 38], position = [175, 62, 48] }
+camera = { target = [6, 64, 40], position = [190, 74, 56] }
 body = """
 1. スライダでチルト角を変えると、ホイール、sensor_arm、センサがチルト軸まわりに回る。
-2. 設計の可動範囲は ±33.5°。この範囲で車体、台座、金具、車輪と当たらないことを形状の重なり検査で確かめてある（最小の隙間 2.33 mm）。
+2. 設計の可動範囲は ±36°。この範囲で車体、台座、金具、車輪と当たらないことを形状の重なり検査で確かめてある。
 """
 
 [[steps]]
 title = "後側を付ける"
-add = ["rear/*"]
-from = { "rear/*" = [0, 40, 0] }
+add = ["rear/*", "rear-arm/*"]
+from = { "rear/*" = [0, 40, 0], "rear-arm/*" = [0, 40, 0] }
 joints = ["tilt"]
 camera = { target = [0, -8, 34], position = [164, -178, 131] }
 body = """
 1. 後側は前側を前後に反転した配置で、同じ部品を同じ手順で付ける。
 2. sensor_arm とセンサは上下逆さに付き、サーボは前側と反対側の bracket の穴を使う。
+3. 後側のサーボは前側をサーボ軸まわりに 180° 回した向きに付くため、同じ角度の指令で後側のセンサは前側と逆に上下する。
 """

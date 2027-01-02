@@ -24,18 +24,18 @@ PINS_PER_UNIT = 9            # アーム 3、金具 2、ホイール 2、セン�
 TILTS = (-30, 0, 30)          # deg, 検査と確認画像に使うチルト角 (上向きが正)
 SERVO_POSITIONS = (1, -1)     # サーボ金具の取り付け位置 (軸のずれの向き 2 通り)
 SCENES = [(name, tilt) for tilt in TILTS for name in ("printed", "sensors", "servos", "servo_model")]
-SCENES += [("robot", 0), ("moving", 0)]
+SCENES += [("robot", 0), ("moving", 0), ("moving_rear", 0)]
 CHECKS = [("check_bracket", 0, 1), ("check_sensor", 0, 1)]
 CHECKS += [("check_holder", 0, pos) for pos in SERVO_POSITIONS]
-CHECKS += [(name, tilt, pos) for name in ("check_robot", "check_moving")
+CHECKS += [(name, tilt, pos) for name in ("check_robot", "check_moving", "check_moving_rear")
            for tilt in TILTS for pos in SERVO_POSITIONS]
 
 PLA_DENSITY = 1.24      # g/cm3
-SENSOR_MASS = 4.1       # g, Unit ToF 1 個 (公式仕様)
+SENSOR_MASS = 1.7       # g, Unit Mini ToF-90° 1 個 (公式仕様)
 SERVO_MASS = 9.0        # g, サーボ 1 個 (公式仕様)
 ROBOT_MASS = 161.0      # g, BALA2 Fire (公式仕様)
 BEAM_HALF_ANGLE = 12.5  # deg, 公式仕様の視野角 25°
-WINDOW_RADIUS = 2.8     # mm, 受光窓 (2.9 x 4.9) を包む円の半径
+WINDOW_RADIUS = 4.5     # mm, 受光窓 (8 x 4) を包む円の半径
 ARM_TOP_Z = 48.0        # mm, mount.scad の arm_z の上端
 SWEEP_MARGIN = 1.0      # mm, 首振り範囲を決める最小隙間
 SWEEP_STEP = 0.5        # deg
@@ -254,13 +254,22 @@ def worst(points, lay):
     return items[name], name
 
 
-def sweep(moving, lay):
-    """隙間 SWEEP_MARGIN 以上を保てる上下のチルト角 (deg) と、その先で当たるもの。"""
+def unit_points(moving, rear, deg, lay):
+    """チルト角 deg の前側と後側の可動部の点 (前側の座標)。
+
+    rear は後側の可動部を前側の座標へ移した点 (前側を上下に反転した形)。この座標では、後側の上向きの
+    tilt も前側と同じ向きの回転になる。
+    """
+    return np.concatenate([tilt_points(moving, deg, lay), tilt_points(rear, deg, lay)])
+
+
+def sweep(moving, rear, lay):
+    """前後とも隙間 SWEEP_MARGIN 以上を保てる上下のチルト角 (deg) と、その先で当たるもの。"""
     result = {}
     for direction, key in ((1, "up"), (-1, "down")):
         angle = 0.0
         while angle < 90:
-            gap, name = worst(tilt_points(moving, direction * (angle + SWEEP_STEP), lay), lay)
+            gap, name = worst(unit_points(moving, rear, direction * (angle + SWEEP_STEP), lay), lay)
             if gap < SWEEP_MARGIN:
                 break
             angle += SWEEP_STEP
@@ -286,14 +295,14 @@ def servo_cable_route(lay, pos, step=0.5):
     return np.concatenate(points + [corners[-1:]])
 
 
-def servo_cable_report(moving, lay, limits):
+def servo_cable_report(moving, rear, lay, limits):
     """想定経路と、首振り範囲内の可動部・BALA2 の車輪との最小距離 (ケーブルの半厚を引いた値)。"""
     half = parameter("sv_cable_t") / 2
     angles = np.arange(-limits["down_deg"], limits["up_deg"] + 1e-9, 1.5)
     result = {}
     for pos in SERVO_POSITIONS:
         route = servo_cable_route(lay, pos)
-        gap = min(float(np.sqrt(((tilt_points(moving, a, lay)[:, None, :] - route[None]) ** 2)
+        gap = min(float(np.sqrt(((unit_points(moving, rear, a, lay)[:, None, :] - route[None]) ** 2)
                                 .sum(axis=2)).min()) for a in angles)
         on_wheel = (route[:, 0] > parameter("wheel_x_in")) & (route[:, 0] < parameter("wheel_x_out"))
         wheel = float(np.hypot(route[on_wheel, 1], route[on_wheel, 2] - parameter("wheel_r")).min()
@@ -305,8 +314,8 @@ def servo_cable_report(moving, lay, limits):
 
 
 def window(lay, deg):
-    """前側の受光窓の中心と向き (床基準の座標)。窓は x = 0、短辺方向の中央にある。"""
-    front = lay["sensor_back_y"] + parameter("s_thk")
+    """前側の受光窓の中心と向き (床基準の座標)。窓は x = 0、チルト軸の高さにある。"""
+    front = lay["sensor_front_y"]
     t = np.radians(deg)
     normal = np.array([0.0, np.cos(t), np.sin(t)])
     return tilt_points(np.array([[0.0, front, lay["axis_z"]]]), deg, lay)[0], normal
@@ -346,13 +355,14 @@ def first_contact_tilt(points, direction):
 def assembly_report():
     lay = layout()
     moving = surface_points(scene("moving"), 0.6)
+    rear = surface_points(scene("moving_rear"), 0.6)
     tilts = {}
     for tilt in TILTS:
         others = np.concatenate([surface_points(scene("printed", tilt)),
                                  surface_points(scene("servos", tilt)),
                                  surface_points(scene("robot"), 1.5)])
         sensors = surface_points(scene("sensors", tilt))
-        gap, name = worst(tilt_points(moving, tilt, lay), lay)
+        gap, name = worst(unit_points(moving, rear, tilt, lay), lay)
         unit = np.concatenate([surface_points(scene(n, tilt)) for n in ("printed", "sensors", "servos")])
         tilts[str(tilt)] = {
             "min_clearance_mm": round(gap, 2), "nearest": name,
@@ -363,7 +373,7 @@ def assembly_report():
         }
     upright = np.concatenate([surface_points(scene(n, 0)) for n in ("printed", "sensors", "servos")])
     sensor0 = scene("sensors", 0)
-    limits = sweep(moving, lay)
+    limits = sweep(moving, rear, lay)
     m_bracket = print_mass(triangles(OUT / "bracket.stl"))
     m_arm = print_mass(triangles(OUT / "sensor_arm.stl"))
     m_holder = print_mass(triangles(OUT / "servo_holder.stl"))
@@ -378,7 +388,7 @@ def assembly_report():
         "interference": {"bracket_servo": False, "sensor_arm_sensor": False, "holder_servo_bracket": False,
                          "parts_robot": False, "moving_parts": False},
         "tilt_range": {**limits, "margin_mm": SWEEP_MARGIN},
-        "servo_cable_route": servo_cable_report(moving, lay, limits),
+        "servo_cable_route": servo_cable_report(moving, rear, lay, limits),
         "tilts": tilts,
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),
