@@ -32,6 +32,10 @@ MODELS = {
     "so101-desk-clamp": ("rib.stl", "saddle.stl", "nut-bridge.stl", "screw.stl",
                          "pad.stl", "pin.stl", "views.png", "sections.png",
                          "preview.png", "usage.png"),
+    "phone-turntable-speaker": ("base.stl", "divider.stl", "deck.stl", "hood.stl",
+                                "platter.stl", "tonearm-base.stl", "tonearm-arm.stl",
+                                "verification.json", "preview.png", "usage.png",
+                                "views.png", "sections.png", "parts.png", "acoustics.png"),
 }
 
 
