@@ -1,7 +1,7 @@
 # Written by guide.py. World coordinates: x east, y north, z up, in mm.
 
 title = "組み立て手順"
-intro = "手順を選ぶと、その手順で付ける部品が組み付け位置へ動きます。ドラッグで回転、スクロールかピンチで拡大できます。電線は表示していません。"
+intro = "手順を選ぶと、その手順で付ける部品が組み付け位置へ動きます。ドラッグで回転、スクロールかピンチで拡大できます。"
 notes = "部品の個数、ねじ、配線、使い方は [README](README.md) にあります。"
 
 [kinds.printed]
@@ -25,6 +25,10 @@ dark = "#c4c9cf"
 [kinds.phone]
 label = "スマホ"
 color = "#2563c9"
+
+[kinds.cable]
+label = "電線とケーブル"
+color = "#2e9e48"
 
 [meshes]
 polar-motor = "assembly/polar-motor.stl"
@@ -69,12 +73,16 @@ azimuth-plate = "assembly/azimuth-plate.stl"
 base = "assembly/base.stl"
 azimuth-screws = "assembly/azimuth-screws.stl"
 core-stand = "assembly/core-stand.stl"
-core-holder = "assembly/core-holder.stl"
+core-rail = "assembly/core-rail.stl"
 stand-bolts = "assembly/stand-bolts.stl"
-holder-bolts = "assembly/holder-bolts.stl"
+rail-bolts = "assembly/rail-bolts.stl"
 hinge-bolts = "assembly/hinge-bolts.stl"
 latitude-screw = "assembly/latitude-screw.stl"
 cores3 = "assembly/cores3.stl"
+rail-screws = "assembly/rail-screws.stl"
+xt30-cable = "assembly/xt30-cable.stl"
+wires-base = "assembly/wires-base.stl"
+wires-arm = "assembly/wires-arm.stl"
 
 [[parts]]
 id = "polar-motor"
@@ -132,7 +140,7 @@ mesh = "polar-bushing"
 
 [[parts]]
 id = "polar-cap"
-label = "bearing-cap"
+label = "bearing-cap-polar"
 kind = "printed"
 mesh = "polar-cap"
 
@@ -204,7 +212,7 @@ mesh = "dec-bushing"
 
 [[parts]]
 id = "dec-cap"
-label = "bearing-cap"
+label = "bearing-cap-dec"
 kind = "printed"
 mesh = "dec-cap"
 
@@ -222,13 +230,13 @@ mesh = "dec-cap-bolts"
 
 [[parts]]
 id = "polar-spindle"
-label = "spindle"
+label = "spindle-polar"
 kind = "printed"
 mesh = "polar-spindle"
 
 [[parts]]
 id = "dec-spindle"
-label = "spindle"
+label = "spindle-dec"
 kind = "printed"
 mesh = "dec-spindle"
 
@@ -329,10 +337,10 @@ kind = "printed"
 mesh = "core-stand"
 
 [[parts]]
-id = "core-holder"
-label = "core-holder"
+id = "core-rail"
+label = "core-rail"
 kind = "printed"
-mesh = "core-holder"
+mesh = "core-rail"
 
 [[parts]]
 id = "stand-bolts"
@@ -341,10 +349,10 @@ kind = "bolt"
 mesh = "stand-bolts"
 
 [[parts]]
-id = "holder-bolts"
+id = "rail-bolts"
 label = "bolt"
 kind = "bolt"
-mesh = "holder-bolts"
+mesh = "rail-bolts"
 
 [[parts]]
 id = "hinge-bolts"
@@ -363,6 +371,30 @@ id = "cores3"
 label = "Base DIN、PwrCAN、CoreS3"
 kind = "device"
 mesh = "cores3"
+
+[[parts]]
+id = "rail-screws"
+label = "M3 × 12 皿ねじ"
+kind = "screw"
+mesh = "rail-screws"
+
+[[parts]]
+id = "xt30-cable"
+label = "XT30 ケーブル (付属)"
+kind = "cable"
+mesh = "xt30-cable"
+
+[[parts]]
+id = "wires-base"
+label = "Roller485 の電線"
+kind = "cable"
+mesh = "wires-base"
+
+[[parts]]
+id = "wires-arm"
+label = "Roller485 の電線"
+kind = "cable"
+mesh = "wires-arm"
 
 [[steps]]
 title = "完成形"
@@ -404,7 +436,7 @@ to = { dec-head = [0, 40.96, 28.68], dec-carrier = [0, 40.96, 28.68], dec-worm =
 camera = { target = [0, 0, 110], position = [160, -30, -177] }
 body = """
 - `carrier-rollercan-lite` は `polar-head` に、`carrier-roller485` は `dec-head` に付けます。
-- 台を印刷ボルト 2 本で、手で動く程度に留めます。`bushing` を台の後ろに置き、六角の側から印刷ボルト 1 本を通して軽く留めます。
+- 台の四角い穴に `bushing` を入れ、印刷ボルト 1 本を通します。隣の長穴にも印刷ボルトを 1 本通し、どちらも手で動く程度に留めます。
 """
 
 [[steps]]
@@ -422,8 +454,8 @@ body = """
 title = "歯車のかみ合いを合わせる"
 camera = { target = [0, 0, 110], position = [160, -30, -177] }
 body = """
-- 厚さ 0.1 mm 程度の紙を歯車とウォームの間に挟み、`bushing` の六角を回して、台を歯車へ軽く押し付けます。動く範囲は約 ±0.8 mm です。
-- 台の印刷ボルト 2 本と、`bushing` の印刷ボルトを締めます。`bushing` が台の後ろに当たったまま固定され、歯車から離れる向きの力を受けます。
+- 厚さ 0.1 mm 程度の紙を歯車とウォームの間に挟み、`bushing` の六角を回して、台を歯車へ軽く押し付けます。動く範囲は ±1 mm です。
+- `bushing` を六角で押さえたまま、印刷ボルト 2 本を締めます。台は偏心で決まった位置に固定され、どちらの向きにも動きません。
 - 紙を抜き、モータを手で回して歯車を 1 周させます。重い所があれば、わずかに離して締め直します。
 """
 
@@ -445,7 +477,7 @@ from = { polar-joint-screws = [0, -57.34, -40.15] }
 camera = { target = [0, 0, 110], position = [-223, 48, -129] }
 body = """
 - 腕の上面の六角の穴に M3 ナット 4 個を入れ、腕を軸の先端の平らな面に合わせて載せます。
-- 歯車の側の 4 つの穴から M3 × 14 六角穴付きボルトを入れ、軸の長さが 60 mm 以上で太さ 6 mm 以下の六角ドライバー (2.5 mm) で締めます。
+- 歯車の側の 4 つの穴から M3 × 14 六角穴付きボルトを入れ、軸の長さが 85 mm 以上で太さ 6 mm 以下の六角ドライバー (2.5 mm) で締めます。
 """
 
 [[steps]]
@@ -473,13 +505,24 @@ body = """
 
 [[steps]]
 title = "台座と CoreS3 の受けを組む"
-add = ["azimuth-plate", "base", "azimuth-screws", "core-stand", "stand-bolts", "core-holder", "holder-bolts"]
-from = { azimuth-plate = [0, 0, -35], base = [0, 0, 0], azimuth-screws = [0, 0, 0], core-stand = [0, 0, 60], stand-bolts = [0, 0, 100], core-holder = [0, -60, 40], holder-bolts = [0, 60, 40] }
+add = ["azimuth-plate", "base", "azimuth-screws", "core-stand", "stand-bolts", "core-rail", "rail-bolts"]
+from = { azimuth-plate = [0, 0, -35], base = [0, 0, 0], azimuth-screws = [0, 0, 0], core-stand = [0, 0, 60], stand-bolts = [0, 0, 100], core-rail = [0, -60, 0], rail-bolts = [0, 60, 0] }
 camera = { target = [0, 0, 110], position = [-161, -230, 283] }
 body = """
 - `core-stand` を台座の 2 つの台に載せ、長穴の中央で印刷ボルト 2 本を留めます。
-- `core-holder` を `core-stand` の南側に当て、裏から印刷ボルト 2 本で留めます。
+- `core-rail` を `core-stand` の南側に当て、裏から印刷ボルト 2 本で留めます。
 - 台座を `azimuth-plate` の丸い軸に載せ、`adjuster` 2 本を左右から突起に当てます。
+"""
+
+[[steps]]
+title = "CoreS3 をレールに付ける"
+add = ["cores3", "rail-screws"]
+from = { cores3 = [0, -60, 0], rail-screws = [0, 60, 0] }
+camera = { target = [0, 0, 110], position = [-245, 150, 273] }
+body = """
+- Base DIN に取付用の耳が付いていれば外します。DIN レールの留め具は残します。
+- 画面を正面にした普通の向きで、Base DIN の背面の溝を `core-rail` に掛けます。下側の爪をレールの下の縁に入れてから上側を押し、留め具を閉じます。
+- 裏から M3 × 12 皿ねじ 2 本を Base DIN のねじ穴に入れます。ねじ込みは 2.2 mm です。止まったら締めるのをやめます。左右と上下の面はすべて空きます。
 """
 
 [[steps]]
@@ -493,13 +536,14 @@ body = """
 """
 
 [[steps]]
-title = "CoreS3 を入れて配線する"
-add = ["cores3"]
-from = { cores3 = [0, -75, 12] }
-camera = { target = [0, 0, 110], position = [-248, -186, 222] }
+title = "配線する"
+add = ["xt30-cable", "wires-base", "wires-arm"]
+from = { xt30-cable = [-40, 0, 0], wires-base = [-60, 0, 0], wires-arm = [0, 22.94, -32.77] }
+camera = { target = [0, 0, 110], position = [-271, -163, 205] }
 body = """
-- Base DIN、PwrCAN、CoreS3 を重ねたまま、画面を南へ向け、右へ 90° 回した向きにします。約 10 mm 持ち上げて南から受けの縁を越え、下ろします。端子は西へ出ます。
-- 「配線」の順にケーブルをつなぎます。XT30 のケーブルに余りか引っ張りがあれば、`core-stand` を南北に ±10 mm、`core-holder` を上下に ±9 mm 動かして合わせ、4 本の印刷ボルトを締めます。
+- XT30 ケーブルを PwrCAN の左側の端子と RollerCAN Lite につなぎます。緯度 40° までは上の端子、それより北では下の端子を使います。張りや余りは、`core-stand` を南北に ±4 mm、`core-rail` を上下に ±4 mm 動かして調整します。
+- Roller485 の電線は「Roller485 の電線の経路」の順に通し、結束バンドで 3 か所を留めます。
+- AC アダプタのプラグを PwrCAN の下側の DC ジャックに差します。CoreS3 の充電や書き込みには左側の USB-C を使えます。
 """
 
 [[steps]]

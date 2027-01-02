@@ -106,23 +106,45 @@ def motor(name):
     triangles = select(load(name), (-21.2, -20.1, -42.3), (19.0, 20.1, -2.2))
     x, y, z = triangles[..., 0] + 1.1, triangles[..., 1], triangles[..., 2] + 42.25
     start = g.corner_plane(name) - g.MOTOR_CORNER
-    return np.stack([z + start, -x - g.CENTRE, -y + g.WHEEL_Z], axis=-1)
+    return np.stack([z + start, -x - g.CENTRE, -y + g.DRIVES[name].WHEEL_Z], axis=-1)
 
 
-def stack():
-    """Official CoreS3 and Base DIN with the PwrCAN height between them, in the world."""
+def stack(travel=(0.0, 0.0)):
+    """Official CoreS3 and Base DIN with the PwrCAN height between them, in the world.
+
+    In the file x runs to the right of the screen, y out of the screen and z to the lower edge.
+    """
     triangles = load("cores3")
     core = select(triangles, (221.3, -22.3, -27.1), (275.5, -6.6, 27.1))
     din = select(triangles, (127.4, -35.9, -27.7), (181.5, -18.8, 26.5))
 
-    def turn(part, centre_x, centre_z, top, depth):
-        """The camera edge goes to -x and the USB edge up."""
-        return np.stack([-(part[..., 2] - centre_z), depth + top - part[..., 1],
-                         g.STACK_WIDTH / 2 - (part[..., 0] - centre_x)], axis=-1)
-    local = np.concatenate([turn(core, 248.39, 0.0, -6.7, 0.0), turn(din, 154.47, -0.63, -19.85, 28.7)])
-    # Same position as generate.stack_frame.
-    centre, screen, bottom = g.f.holder_frame()
-    return local + np.array([centre, screen, bottom])
+    def turn(part, centre_x, low_z, front, depth):
+        return np.stack([part[..., 0] - centre_x + g.STACK_X, g.SCREEN_Y + depth + front - part[..., 1],
+                         g.STACK_Z + low_z - part[..., 2]], axis=-1)
+    return np.concatenate([turn(core, 248.39, 27.0, -6.7, 0.0), turn(din, 154.47, 26.37, -19.85, 28.7)])
+
+
+def openings():
+    """Share of the case's outer skin inside each opening of ports.py that the official shape covers.
+
+    The window is the inner part of the opening; 0 means open or recessed. As a control, the same
+    window is moved by one and a half openings along the side.
+    """
+    local = sample(stack(), 0.6) - np.array([g.STACK_X - 27.0, g.SCREEN_Y, g.STACK_Z])
+    result = {}
+    for port in g.ports.PORTS:
+        if "B" not in port.source or port.use == "control":
+            continue
+        axis, face = {"left": (0, 0.0), "bottom": (2, 0.0), "top": (2, 54.0)}[port.side]
+        along = 2 if port.side == "left" else 0
+        skin = local[np.abs(local[:, axis] - face) < 0.25]
+        shares = []
+        for shift in (0.0, 1.5 * port.opening[0], -1.5 * port.opening[0]):
+            window = ((np.abs(skin[:, along] - port.along - shift) < 0.35 * port.opening[0])
+                      & (np.abs(skin[:, 1] - port.depth) < 0.35 * port.opening[1]))
+            shares.append(int(window.sum()))
+        result[port.name] = {"points_in_opening": shares[0], "points_beside": max(shares[1:])}
+    return result
 
 
 def main():
@@ -141,13 +163,16 @@ def main():
             "control_shifted_1mm": deep_points(cloud + [1.0, 0, 0], body),
             "corner_faces_mm_from_wall": round(float(np.abs(cloud[:, 0] - g.corner_plane(name)).min()), 2),
         }
-    cloud, holder = sample(stack()), surface(g.core_holder())
+    cloud, rail = sample(stack()), surface(g.core_rail())
     report["cores3 and base din"] = {
-        "points": len(cloud), "inside_holder": deep_points(cloud, holder),
-        "control_shifted_1mm": deep_points(cloud + [0, 0, -1.0], holder)}
+        "points": len(cloud), "inside_rail": deep_points(cloud, rail),
+        "control_shifted_1mm": deep_points(cloud + [0, 1.0, 0], rail)}
+    ports = openings()
     problems = [f"{part}: {key}" for part, item in report.items() for key, value in item.items()
                 if key.startswith("inside") and value]
     problems += [f"{part}: control" for part, item in report.items() if not item["control_shifted_1mm"]]
+    problems += [f"opening of {name}: {item}" for name, item in ports.items() if item["points_in_opening"] or not item["points_beside"]]
+    report["openings"] = ports
     print(json.dumps(report, indent=2))
     if problems:
         raise SystemExit("Reference checks failed: " + "; ".join(problems))

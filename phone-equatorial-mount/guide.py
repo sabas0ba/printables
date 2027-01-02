@@ -10,6 +10,7 @@ import math
 from pathlib import Path
 
 import cadquery as cq
+import numpy as np
 from PIL import Image
 
 import check
@@ -22,7 +23,7 @@ LATITUDE, DECLINATION = 35.0, 30.0
 LITE, RING = "rollercan-lite", "roller485"
 KINDS = {"printed": ("印刷部品", "#e07b1a", None), "bolt": ("印刷ボルト", "#c2185b", None),
          "device": ("モータと CoreS3", "#3b4046", "#5b626b"), "screw": ("M3 のねじとナット", "#8a8f96", "#c4c9cf"),
-         "phone": ("スマホ", "#2563c9", None)}
+         "phone": ("スマホ", "#2563c9", None), "cable": ("電線とケーブル", "#2e9e48", None)}
 NUT = 2.4
 
 
@@ -42,6 +43,12 @@ def nut(center, axis):
     return g.place(cq.Workplane("XY").polygon(6, 5.5 / math.cos(math.pi / 6)).extrude(NUT), center, side, axis)
 
 
+def tube(chain, radius):
+    """Cable along a chain of points."""
+    points = [cq.Vector(*map(float, p)) for p in chain[::4]] + [cq.Vector(*map(float, chain[-1]))]
+    return render.tube([p.toTuple() for p in points], radius)
+
+
 def real_bolts(places):
     result = []
     for seat, tip in places:
@@ -53,7 +60,7 @@ def real_bolts(places):
 def output_screws(name):
     offset = g.MOTOR_SCREW_CIRCLE / 2 / math.sqrt(2)
     motor = g.MOTORS[name]
-    return check.compound([m3((g.COUPLER_FACE + motor["seat"], -g.CENTRE + y, g.WHEEL_Z + z), (-1, 0, 0), motor["screw"], True)
+    return check.compound([m3((g.COUPLER_FACE + motor["seat"], -g.CENTRE + y, g.DRIVES[name].WHEEL_Z + z), (-1, 0, 0), motor["screw"], True)
                            for y in (-offset, offset) for z in (-offset, offset)])
 
 
@@ -61,8 +68,8 @@ def clamp_screws(name):
     rear = g.corner_plane(name) - g.MOTOR_CORNER
     inner = rear + g.CLAMP_PRELOAD + 4.8
     return check.compound([part for y, z in g.CLAMP_SCREWS for part in (
-        m3((rear - g.CLAMP_THICKNESS, -g.CENTRE + y, g.WHEEL_Z + z), (1, 0, 0), 14, True),
-        nut((inner, -g.CENTRE + y, g.WHEEL_Z + z), (1, 0, 0)))])
+        m3((rear - g.CLAMP_THICKNESS, -g.CENTRE + y, g.DRIVES[name].WHEEL_Z + z), (1, 0, 0), 14, True),
+        nut((inner, -g.CENTRE + y, g.DRIVES[name].WHEEL_Z + z), (1, 0, 0)))])
 
 
 def joint_screws(length, seat):
@@ -81,7 +88,7 @@ def instances():
 
     result = {}
     for tag, name, put, head in (("polar", LITE, polar, g.polar_head()), ("dec", RING, dec, g.dec_head())):
-        parts = check.drive_parts(name)
+        parts, w = check.drive_parts(name), g.DRIVES[name]
         result[f"{tag}-motor"] = ("RollerCAN Lite" if tag == "polar" else "Roller485", "device", put(parts["motor"]))
         result[f"{tag}-coupler"] = (f"coupler-{name}", "printed", put(parts["coupler"]))
         result[f"{tag}-output-screws"] = ("M3 皿ねじ", "screw", put(output_screws(name)))
@@ -91,14 +98,14 @@ def instances():
         result[f"{tag}-clamp-screws"] = ("M3 × 14 皿ねじとナット", "screw", put(clamp_screws(name)))
         result[f"{tag}-head"] = (f"{tag}-head", "printed", put(head))
         result[f"{tag}-bushing"] = ("bushing", "printed", put(parts["bushing"]))
-        result[f"{tag}-cap"] = ("bearing-cap", "printed", put(parts["cap"]))
+        result[f"{tag}-cap"] = (f"bearing-cap-{tag}", "printed", put(parts["cap"]))
         result[f"{tag}-carrier-bolts"] = ("bolt", "bolt", put(real_bolts(
-            [((x, y, g.RAIL[1]), (0, 0, 1)) for x, y in g.CARRIER_BOLTS]
-            + [((0, g.BUSHING_Y, g.FACE_Z - g.BUSHING[2] - 5), (0, 0, 1))])))
-        result[f"{tag}-cap-bolts"] = ("bolt", "bolt", put(real_bolts([((x, g.CAP_EAR, z), (0, -1, 0)) for x, z in g.CAP_BOLTS])))
-    result["polar-spindle"] = ("spindle", "printed", polar(g.spindle()))
+            [((x, y, w.RAIL[1]), (0, 0, 1)) for x, y in w.CARRIER_BOLTS]
+            + [((*w.BUSHING_AT, w.RAIL[1] - g.BUSHING_HEAD[1]), (0, 0, 1))])))
+        result[f"{tag}-cap-bolts"] = ("bolt", "bolt", put(real_bolts([((x, g.CAP_EAR, z), (0, -1, 0)) for x, z in w.CAP_BOLTS])))
+    result["polar-spindle"] = ("spindle-polar", "printed", polar(g.spindle(LITE)))
     quarter = lambda shape: g.dec_place(shape.rotate((0, 0, 0), (0, 0, 1), 90)) # noqa: E731
-    result["dec-spindle"] = ("spindle", "printed", pointing(quarter(g.spindle())))
+    result["dec-spindle"] = ("spindle-dec", "printed", pointing(quarter(g.spindle(RING))))
     result["arm"] = ("arm", "printed", polar(g.arm()))
     result["arm-bolts"] = ("bolt", "bolt", polar(real_bolts(
         [((g.DEC_X - z, -x, g.AXIAL_PLAY + g.ARM_RECESS), (0, 0, 1)) for x, z in g.ARM_BOLTS])))
@@ -114,18 +121,17 @@ def instances():
         [((0, g.SPINE[1], side * seat), (0, -1, 0)) for side in (-1, 1)]))))
     result["phone"] = ("スマホ", "phone", pointing(g.cradle_place(cradle["phone"])))
 
-    centre, screen, bottom = g.f.holder_frame()
     result["azimuth-plate"] = ("azimuth-plate", "printed", g.azimuth_plate())
     result["base"] = ("base", "printed", g.base())
     result["azimuth-screws"] = ("adjuster", "printed", check.compound([g.place(
         g.adjuster().translate((0, 0, g.ADJUSTER_LENGTH)), (side * g.AZIMUTH_TAB, *g.AZIMUTH_SCREW), (0, 1, 0), (side, 0, 0))
         for side in (-1, 1)]))
     result["core-stand"] = ("core-stand", "printed", g.core_stand())
-    result["core-holder"] = ("core-holder", "printed", g.core_holder())
+    result["core-rail"] = ("core-rail", "printed", g.core_rail())
     result["stand-bolts"] = ("bolt", "bolt", real_bolts(
-        [((g.STACK_X + dx, g.STAND_FOOT_Y, g.STAND_TOP + g.STAND_FOOT_T), (0, 0, -1)) for dx in g.STAND_BOLTS]))
-    result["holder-bolts"] = ("bolt", "bolt", real_bolts(
-        [((g.STACK_X + dx, g.STAND_Y + g.STAND_WALL, bottom + g.HOLDER_BOLT), (0, -1, 0)) for dx in g.STAND_BOLTS]))
+        [((dx, g.STAND_FOOT_Y, g.STAND_TOP + g.STAND_FOOT_T), (0, 0, -1)) for dx in g.STAND_BOLTS]))
+    result["rail-bolts"] = ("bolt", "bolt", real_bolts(
+        [((g.STACK_X + dx, g.STAND_FACE + g.STAND_WALL, g.HOLDER_BOLT), (0, -1, 0)) for dx in g.STAND_BOLTS]))
     a = math.radians(LATITUDE)
     lock = (g.LOCK_RADIUS * math.sin(a), g.HINGE_Z - g.LOCK_RADIUS * math.cos(a))
     result["hinge-bolts"] = ("bolt", "bolt", real_bolts(
@@ -134,6 +140,16 @@ def instances():
     result["latitude-screw"] = ("adjuster", "printed", g.place(
         g.adjuster().translate((0, 0, g.ADJUSTER_LENGTH)), (g.LATITUDE_SCREW_X, y, z), (1, 0, 0), (0, -direction[0], -direction[1])))
     result["cores3"] = ("Base DIN、PwrCAN、CoreS3", "device", check.stack())
+    head = g.RAIL_Y + g.INSERT_SCREW - g.INSERT_GRIP
+    result["rail-screws"] = ("M3 × 12 皿ねじ", "screw", check.compound(
+        [m3((g.STACK_X + dx, head, g.STACK_Z + g.STACK_WIDTH / 2), (0, -1, 0), 12, True) for dx in (-g.ports.INSERTS / 2, g.ports.INSERTS / 2)]))
+    import cables
+    for name, label, chain, radius, put in (
+            ("xt30-cable", "XT30 ケーブル (付属)", cables.xt30(LATITUDE)[0], cables.XT30_RADIUS, None),
+            ("wires-base", "Roller485 の電線", np.concatenate([cables.terminal_side()[0], cables.shaft_side(LATITUDE)[0][::-1]]), g.WIRES / 2, None),
+            ("wires-arm", "Roller485 の電線", np.concatenate([c for c, _ in cables.arm_side().values()]), g.WIRES / 2, polar)):
+        line = tube(chain, radius)
+        result[name] = (label, "cable", put(line) if put else line)
     return result
 
 
@@ -174,7 +190,7 @@ def steps():
               output_screws=(0, 0, -45), clamp=(0, 0, -45), clamp_screws=(0, 0, -45), bushing=(0, 0, -70),
               carrier_bolts=(0, 0, -100)), [], polar_view,
          ["`carrier-rollercan-lite` は `polar-head` に、`carrier-roller485` は `dec-head` に付けます。",
-          "台を印刷ボルト 2 本で、手で動く程度に留めます。`bushing` を台の後ろに置き、六角の側から印刷ボルト 1 本を通して軽く留めます。"]),
+          "台の四角い穴に `bushing` を入れ、印刷ボルト 1 本を通します。隣の長穴にも印刷ボルトを 1 本通し、どちらも手で動く程度に留めます。"]),
         ("軸を載せて押さえる",
          {"polar-spindle": p(0, 45, 0), "polar-cap": p(0, 85, 0), "polar-cap-bolts": p(0, 115, 0),
           "dec-spindle": q(0, 45, 0), "dec-cap": q(0, 85, 0), "dec-cap-bolts": q(0, 115, 0)},
@@ -183,8 +199,8 @@ def steps():
           "`bearing-cap` を載せ、印刷ボルト 4 本を対角の順に少しずつ締めます。軸のがたが消え、手で軽く回る位置で止めます。"]),
         ("歯車のかみ合いを合わせる", {}, drives("head", "carrier", "worm", "motor", "coupler", "clamp", "bushing", "carrier-bolts", "spindle", "cap", "cap-bolts"),
          polar_view,
-         ["厚さ 0.1 mm 程度の紙を歯車とウォームの間に挟み、`bushing` の六角を回して、台を歯車へ軽く押し付けます。動く範囲は約 ±0.8 mm です。",
-          "台の印刷ボルト 2 本と、`bushing` の印刷ボルトを締めます。`bushing` が台の後ろに当たったまま固定され、歯車から離れる向きの力を受けます。",
+         ["厚さ 0.1 mm 程度の紙を歯車とウォームの間に挟み、`bushing` の六角を回して、台を歯車へ軽く押し付けます。動く範囲は ±1 mm です。",
+          "`bushing` を六角で押さえたまま、印刷ボルト 2 本を締めます。台は偏心で決まった位置に固定され、どちらの向きにも動きません。",
           "紙を抜き、モータを手で回して歯車を 1 周させます。重い所があれば、わずかに離して締め直します。"]),
         ("赤緯の駆動部を腕に留める",
          {"arm": p(0, 0, -45), "arm-bolts": p(0, 0, -80)},
@@ -197,7 +213,7 @@ def steps():
          [f"polar-{n}" for n in ("head", "carrier", "worm", "motor", "coupler", "clamp", "bushing", "carrier-bolts", "spindle", "cap", "cap-bolts")],
          p(-0.8, 0.8, -0.35),
          ["腕の上面の六角の穴に M3 ナット 4 個を入れ、腕を軸の先端の平らな面に合わせて載せます。",
-          "歯車の側の 4 つの穴から M3 × 14 六角穴付きボルトを入れ、軸の長さが 60 mm 以上で太さ 6 mm 以下の六角ドライバー (2.5 mm) で締めます。"]),
+          "歯車の側の 4 つの穴から M3 × 14 六角穴付きボルトを入れ、軸の長さが 85 mm 以上で太さ 6 mm 以下の六角ドライバー (2.5 mm) で締めます。"]),
         ("スマホの受けを組む",
          {"cradle": (0, 0, 0), "screw": q(0, 0, 0), "jaw-right": p(0, -35, 0), "jaw-left": p(0, 35, 0), "knob": (0, 0, 0),
           "ledges": (0, 0, 0), "ledge-bolts": tuple(-40 * v for v in p(0, -math.cos(math.radians(30)), math.sin(math.radians(30))))}, [],
@@ -214,25 +230,32 @@ def steps():
           "歯車の側から M3 × 10 六角穴付きボルト 4 本を、前と同じドライバーで締めます。"]),
         ("台座と CoreS3 の受けを組む",
          {"azimuth-plate": (0, 0, -35), "base": (0, 0, 0), "azimuth-screws": (0, 0, 0), "core-stand": (0, 0, 60), "stand-bolts": (0, 0, 100),
-          "core-holder": (0, -60, 40), "holder-bolts": (0, 60, 40)}, [], (-0.7, -1.0, 0.75),
+          "core-rail": (0, -60, 0), "rail-bolts": (0, 60, 0)}, [], (-0.7, -1.0, 0.75),
          ["`core-stand` を台座の 2 つの台に載せ、長穴の中央で印刷ボルト 2 本を留めます。",
-          "`core-holder` を `core-stand` の南側に当て、裏から印刷ボルト 2 本で留めます。",
+          "`core-rail` を `core-stand` の南側に当て、裏から印刷ボルト 2 本で留めます。",
           "台座を `azimuth-plate` の丸い軸に載せ、`adjuster` 2 本を左右から突起に当てます。"]),
+        ("CoreS3 をレールに付ける",
+         {"cores3": (0, -60, 0), "rail-screws": (0, 60, 0)}, ["azimuth-plate", "base", "azimuth-screws", "core-stand", "core-rail", "stand-bolts", "rail-bolts"],
+         (-0.9, 0.55, 0.6),
+         ["Base DIN に取付用の耳が付いていれば外します。DIN レールの留め具は残します。",
+          "画面を正面にした普通の向きで、Base DIN の背面の溝を `core-rail` に掛けます。下側の爪をレールの下の縁に入れてから上側を押し、留め具を閉じます。",
+          "裏から M3 × 12 皿ねじ 2 本を Base DIN のねじ穴に入れます。ねじ込みは 2.2 mm です。止まったら締めるのをやめます。左右と上下の面はすべて空きます。"]),
         ("極軸の駆動部を支柱に付ける",
          {"hinge-bolts": (0, 0, 0), "latitude-screw": (0, -30, -20)},
-         ["azimuth-plate", "base", "azimuth-screws", "core-stand", "core-holder", "stand-bolts", "holder-bolts", "arm", "arm-bolts",
+         ["azimuth-plate", "base", "azimuth-screws", "core-stand", "core-rail", "stand-bolts", "rail-bolts", "cores3", "rail-screws", "arm", "arm-bolts",
           "cradle", "screw", "jaw-right", "jaw-left", "knob", "ledges", "ledge-bolts"]
          + drives("head", "carrier", "worm", "motor", "coupler", "clamp", "bushing", "carrier-bolts", "spindle", "cap", "cap-bolts"),
          (0.9, -1.0, 0.5),
          ["`polar-head` を支柱の間に入れ、左右の外側から印刷ボルト 2 本ずつで軽く留めます。",
           "`adjuster` を東の支柱の内側のねじ穴に入れ、受けのてこに当てます。目盛りを見て緯度を合わせます。"]),
-        ("CoreS3 を入れて配線する",
-         {"cores3": (0, -75, 12)},
-         ["azimuth-plate", "base", "azimuth-screws", "core-stand", "core-holder", "stand-bolts", "holder-bolts", "latitude-screw", "hinge-bolts",
-          "polar-head", "polar-carrier", "polar-motor", "polar-clamp", "polar-spindle", "polar-cap", "polar-worm", "polar-coupler"],
-         (-1.0, -0.75, 0.45),
-         ["Base DIN、PwrCAN、CoreS3 を重ねたまま、画面を南へ向け、右へ 90° 回した向きにします。約 10 mm 持ち上げて南から受けの縁を越え、下ろします。端子は西へ出ます。",
-          "「配線」の順にケーブルをつなぎます。XT30 のケーブルに余りか引っ張りがあれば、`core-stand` を南北に ±10 mm、`core-holder` を上下に ±9 mm 動かして合わせ、4 本の印刷ボルトを締めます。"]),
+        ("配線する",
+         {"xt30-cable": (-40, 0, 0), "wires-base": (-60, 0, 0), "wires-arm": p(0, 40, 0)},
+         ["azimuth-plate", "base", "azimuth-screws", "core-stand", "core-rail", "stand-bolts", "rail-bolts", "latitude-screw", "hinge-bolts", "cores3", "rail-screws",
+          "arm", "arm-bolts"] + drives("head", "carrier", "worm", "motor", "coupler", "clamp", "spindle", "cap"),
+         (-1.0, -0.6, 0.35),
+         ["XT30 ケーブルを PwrCAN の左側の端子と RollerCAN Lite につなぎます。緯度 40° までは上の端子、それより北では下の端子を使います。張りや余りは、`core-stand` を南北に ±4 mm、`core-rail` を上下に ±4 mm 動かして調整します。",
+          "Roller485 の電線は「Roller485 の電線の経路」の順に通し、結束バンドで 3 か所を留めます。",
+          "AC アダプタのプラグを PwrCAN の下側の DC ジャックに差します。CoreS3 の充電や書き込みには左側の USB-C を使えます。"]),
     ]
 
 
@@ -241,18 +264,21 @@ HARDWARE = [
     ("RollerCAN Lite", "M3 × 14 皿ねじ", 4, "`motor-clamp`", 2),
     ("両方 (2 本ずつ)", "M3 × 14 六角穴付きボルト", 4, "極軸の軸と腕", 7),
     ("RollerCAN Lite", "M3 × 10 六角穴付きボルト", 4, "赤緯の軸とスマホの受け", 9),
+    ("RollerCAN Lite", "M3 × 12 皿ねじ", 2, "`core-rail` と Base DIN", 11),
     ("両方 (合わせて 12 個)", "M3 ナット", 12, "`motor-clamp` 4、腕 4、スマホの受け 4", "2、7、9"),
 ]
 PURPOSE = {
     "base": ("台座。緯度を合わせる支柱と、方位の突起付き", "10"),
     "azimuth-plate": ("台座の下に敷く回転板。方位の微動ねじの受け付き", "10"),
-    "adjuster": ("手回しの微動ねじ。緯度 1、方位 2", "10、11"),
-    "core-stand": ("CoreS3 の受けの脚。南北に動かして留める", "10"),
-    "core-holder": ("CoreS3 の受け。上下に動かして留める", "10"),
+    "adjuster": ("手回しの微動ねじ。緯度 1、方位 2", "10、12"),
+    "core-stand": ("レールの脚。南北に動かして留める", "10"),
+    "core-rail": ("CoreS3 を背面で留める DIN レール。上下に動かして留める", "10、11"),
     "polar-head": ("極軸の V 溝の軸受。緯度の支点とてこ付き", "3"),
     "dec-head": ("赤緯軸の V 溝の軸受", "3"),
-    "bearing-cap": ("軸の押さえ。時角の指針と赤緯の指標付き", "4"),
-    "spindle": ("歯数 60 の歯車と軸", "4"),
+    "bearing-cap-polar": ("極軸の押さえ。時角の指針付き", "4"),
+    "bearing-cap-dec": ("赤緯軸の押さえ。赤緯の指標付き", "4"),
+    "spindle-polar": ("極軸の軸と歯数 60 の歯車。長い方", "4"),
+    "spindle-dec": ("赤緯軸の軸と歯数 60 の歯車。短い方", "4"),
     "carrier-rollercan-lite": ("ウォームと RollerCAN Lite の台", "2"),
     "carrier-roller485": ("ウォームと Roller485 の台。結束バンドの溝付き", "2"),
     "motor-clamp": ("モータの押さえ板", "2"),
@@ -260,12 +286,12 @@ PURPOSE = {
     "coupler-roller485": ("Roller485 の継手。縁に切り欠き 1 つ", "1"),
     "worm": ("ウォーム。右ねじ。両軸で共通", "2"),
     "bushing": ("軸間を決める偏心ブッシュ", "3"),
-    "arm": ("極軸と赤緯軸をつなぐ腕。時角の目盛りと電線の溝付き", "6"),
+    "arm": ("極軸と赤緯軸をつなぐ腕。時角の目盛りと結束バンドの溝付き", "6"),
     "cradle": ("スマホの受け", "8"),
     "ledge": ("スマホの両端の受け", "8"),
     "jaw-right": ("右側の爪。右ねじ", "8"), "jaw-left": ("左側の爪。左ねじ", "8"),
     "screw": ("爪を動かすねじ。右ねじと左ねじ", "8"), "knob": ("ねじのつまみ", "8"),
-    "bolt": ("印刷ボルト。軸の押さえ 8、台 4、ブッシュ 2、腕 4、支柱 4、両端の受け 2、CoreS3 の受け 4", "3、4、6、8、10、11"),
+    "bolt": ("印刷ボルト。軸の押さえ 8、台 4、腕 4、支柱 4、両端の受け 2、CoreS3 の受け 4", "3、4、6、8、10、12"),
 }
 
 
@@ -296,7 +322,7 @@ def readme(plan):
 
 def picture(plan, shapes):
     """One panel per step: new parts in colour, half way along their path."""
-    colors = {"printed": (240, 160, 90), "bolt": (214, 70, 120), "device": (86, 94, 104), "screw": (60, 66, 74), "phone": (70, 130, 190)}
+    colors = {"printed": (240, 160, 90), "bolt": (214, 70, 120), "device": (86, 94, 104), "screw": (60, 66, 74), "phone": (70, 130, 190), "cable": (70, 160, 90)}
     meshes = {name: render.mesh(shape, "screw") for name, (_, _, shape) in shapes.items()}
     columns, width, height = 3, 580, 500
     rows = -(-len(plan) // columns)
@@ -326,7 +352,7 @@ def page(plan, shapes):
     text = lambda value: json.dumps(value, ensure_ascii=False)                  # noqa: E731
     lines = ["# Written by guide.py. World coordinates: x east, y north, z up, in mm.", "",
              'title = "組み立て手順"',
-             'intro = "手順を選ぶと、その手順で付ける部品が組み付け位置へ動きます。ドラッグで回転、スクロールかピンチで拡大できます。電線は表示していません。"',
+             'intro = "手順を選ぶと、その手順で付ける部品が組み付け位置へ動きます。ドラッグで回転、スクロールかピンチで拡大できます。"',
              'notes = "部品の個数、ねじ、配線、使い方は [README](README.md) にあります。"', ""]
     for name, (label, color, dark) in KINDS.items():
         lines += [f"[kinds.{name}]", f"label = {text(label)}", f'color = "{color}"', *([f'dark = "{dark}"'] if dark else []), ""]

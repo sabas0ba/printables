@@ -6,11 +6,11 @@
         "valid_solid": 8,
         "single_solid": 8,
         "part_interference": 28,
-        "access_clearance": 80,
+        "access_clearance": 72,
         "disassembly_path": 27,
         "disassembly_separation": 6,
-        "fastener_fit": 30,
-        "fastener_release": 6,
+        "fastener_fit": 25,
+        "fastener_release": 5,
         "mechanism_motion": 1,
         "keepout_clearance": 1
       },
@@ -18,11 +18,11 @@
         "valid_solid": 8,
         "single_solid": 8,
         "part_interference": 28,
-        "access_clearance": 80,
+        "access_clearance": 72,
         "disassembly_path": 27,
         "disassembly_separation": 6,
-        "fastener_fit": 30,
-        "fastener_release": 6,
+        "fastener_fit": 25,
+        "fastener_release": 5,
         "mechanism_motion": 1,
         "keepout_clearance": 1
       },
@@ -42,13 +42,13 @@
         "valid_solid": 3,
         "single_solid": 3,
         "part_interference": 3,
-        "access_clearance": 19,
+        "access_clearance": 57,
         "disassembly_path": 3,
         "disassembly_separation": 2,
         "fastener_fit": 20,
         "fastener_release": 4,
         "mechanism_motion": 1,
-        "keepout_clearance": 3
+        "keepout_clearance": 9
       }
     }
   },
@@ -58,14 +58,14 @@
       "size_mm": [
         144.0,
         204.0,
-        161.0
+        169.0
       ],
-      "volume_cm3": 315.0,
+      "volume_cm3": 324.1,
       "print": {
         "voxel_mm": 0.4,
-        "unsupported_mm3": 24.9
+        "unsupported_mm3": 25.9
       },
-      "sha256": "3d676d26795d25627399320d40e5db7ac26657dfb4bbd69416dad3dd3aff333a"
+      "sha256": "fc99fd33ba6ac1c4323d16097c764c63e134ddf4fd1c536b29c57bb60fe546cd"
     },
     "azimuth-plate": {
       "quantity": 1,
@@ -86,126 +86,154 @@
       "size_mm": [
         19.8,
         19.8,
-        47.0
+        54.0
       ],
-      "volume_cm3": 4.6,
+      "volume_cm3": 5.0,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 2.0
+        "unsupported_mm3": 5.0
       },
-      "sha256": "1198a28c9342f0664312092f127e083546844dd16d875ce97614f6bc2672a77c"
+      "sha256": "e1efdde68573429ea5af70f886e5cd60671631919455aa2a2e2633dea2c683ff"
     },
     "core-stand": {
       "quantity": 1,
       "size_mm": [
-        54.0,
-        50.0,
-        63.5
+        59.0,
+        37.9,
+        43.0
       ],
-      "volume_cm3": 40.4,
+      "volume_cm3": 32.2,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 3.8
+        "unsupported_mm3": 6.4
       },
-      "sha256": "52ae94a42ea2b8018917007a5b9be64f80f4c3df8177c90ba18590ecbbd9e237"
+      "sha256": "c0549a04e08e40c615e155c1bd2dc838de2aa8f0c1789676fa13af2df1a8f033"
     },
-    "core-holder": {
+    "core-rail": {
       "quantity": 1,
       "size_mm": [
-        60.8,
-        66.5,
-        34.4
+        67.8,
+        18.5,
+        50.0
       ],
       "volume_cm3": 40.8,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 2.6
+        "unsupported_mm3": 4.1
       },
-      "sha256": "d2caab744a2702374a77d8e8b4997bd932c47eda38ed031169a03a20ea727d9b"
+      "sha256": "d4081420892b73cb9956867d904626b9d2e08eda907b2e31b9d823338b29843a"
     },
     "polar-head": {
       "quantity": 1,
       "size_mm": [
         91.0,
-        133.5,
-        44.0
+        128.8,
+        72.0
       ],
-      "volume_cm3": 200.6,
+      "volume_cm3": 294.1,
       "print": {
         "voxel_mm": 0.4,
-        "unsupported_mm3": 12.4
+        "unsupported_mm3": 13.4
       },
-      "sha256": "405c1a64fa6f1d1809ff153ecbb18a743ae210b197cef9fa40071ce65a0fecdc"
+      "sha256": "26a1db25cca606afde9f42ce0e0312f3a214a307e5c52fb64007a874bae13006"
     },
     "dec-head": {
       "quantity": 1,
       "size_mm": [
         59.0,
-        92.5,
-        44.0
+        78.8,
+        40.0
       ],
-      "volume_cm3": 145.0,
+      "volume_cm3": 107.2,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 15.6
+        "unsupported_mm3": 14.4
       },
-      "sha256": "550afc7287805e95fad9241ccc14ebc137b113fa13f23d2cb18add31e8376788"
+      "sha256": "7ed257f2eab01adda2dd8c94f4ec931f329148e7c8bcc9a32f11b32315e9f4c2"
     },
-    "bearing-cap": {
-      "quantity": 2,
+    "bearing-cap-polar": {
+      "quantity": 1,
       "size_mm": [
         60.6,
         34.4,
-        44.0
+        72.0
       ],
-      "volume_cm3": 33.1,
+      "volume_cm3": 56.3,
       "print": {
         "voxel_mm": 0.2,
         "unsupported_mm3": 27.2
       },
-      "sha256": "83cc4090f0d06c876095efba44c93cea6ebe37826864ff78262e701eb89afc79"
+      "sha256": "9c096ad1e3f87985c1af87b00c58ff83068961c4f7e59121a814102bc52cca6d"
     },
-    "spindle": {
-      "quantity": 2,
+    "bearing-cap-dec": {
+      "quantity": 1,
+      "size_mm": [
+        60.6,
+        34.4,
+        40.0
+      ],
+      "volume_cm3": 30.1,
+      "print": {
+        "voxel_mm": 0.2,
+        "unsupported_mm3": 24.6
+      },
+      "sha256": "b07eb079e61816eeafdead059e0214c915f309ce4d1035c028c8c47acd980fbb"
+    },
+    "spindle-polar": {
+      "quantity": 1,
       "size_mm": [
         77.5,
         77.5,
-        62.2
+        90.2
       ],
-      "volume_cm3": 62.0,
+      "volume_cm3": 75.8,
       "print": {
         "voxel_mm": 0.4,
         "unsupported_mm3": 0.0
       },
-      "sha256": "cf9b936f3348e8b5ed7abeff85bdcd8514552a0eeca545e11c7ba232de86fd96"
+      "sha256": "83733ab94c7c9a99e9dddea72af6d5d713dc2dfe3f3dc7fae14960226a991248"
+    },
+    "spindle-dec": {
+      "quantity": 1,
+      "size_mm": [
+        77.5,
+        77.5,
+        58.2
+      ],
+      "volume_cm3": 60.1,
+      "print": {
+        "voxel_mm": 0.4,
+        "unsupported_mm3": 0.0
+      },
+      "sha256": "3d9902391945aac3077de3786608694719b9acdce87fe8108942aec25ae68fc4"
     },
     "carrier-rollercan-lite": {
       "quantity": 1,
       "size_mm": [
         100.7,
         62.0,
-        54.0
+        58.0
       ],
-      "volume_cm3": 41.7,
+      "volume_cm3": 52.6,
       "print": {
         "voxel_mm": 0.4,
-        "unsupported_mm3": 0.0
+        "unsupported_mm3": 9.6
       },
-      "sha256": "ac300fb3ea2be2e49a5df18a8b515ccb78d49eab3f86762397a2c23f6ccd5b16"
+      "sha256": "3436185abb419ba1f155915f09a5ed8eeb6aa09daaa2c31543a916c66247d724"
     },
     "carrier-roller485": {
       "quantity": 1,
       "size_mm": [
         110.7,
         62.0,
-        54.0
+        58.0
       ],
-      "volume_cm3": 44.5,
+      "volume_cm3": 56.6,
       "print": {
         "voxel_mm": 0.4,
-        "unsupported_mm3": 0.0
+        "unsupported_mm3": 9.6
       },
-      "sha256": "f8a32f51cd6156b91c696befe7aaadd561d5171891cbb799a67ce137f6d975f7"
+      "sha256": "202462387581888fca2402f48e17d92c23b75a3be49eb7b60b348b9f45702bb6"
     },
     "motor-clamp": {
       "quantity": 2,
@@ -256,40 +284,40 @@
         26.0,
         65.7
       ],
-      "volume_cm3": 12.9,
+      "volume_cm3": 8.2,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 22.5
+        "unsupported_mm3": 14.0
       },
-      "sha256": "cd37609db0e023384a268b63167f6d32ea5d9c63cb5e0c2b6709f5ab95fa7d2a"
+      "sha256": "255b53d2e4e2c02b48d319f0d505c52ea1fbeb484d137ec6d34f13846ce07e69"
     },
     "bushing": {
       "quantity": 2,
       "size_mm": [
-        23.1,
-        20.0,
-        15.5
+        19.6,
+        17.0,
+        14.7
       ],
-      "volume_cm3": 2.6,
+      "volume_cm3": 1.8,
       "print": {
         "voxel_mm": 0.2,
         "unsupported_mm3": 0.0
       },
-      "sha256": "8c52308c6a46eb7daac51552fd9b4ed83800a02f31543c65373c0353e9785f3b"
+      "sha256": "9993959dc310b79070bbb2e705afc5c583d07b1135dc600a3fabc7875ad3939e"
     },
     "arm": {
       "quantity": 1,
       "size_mm": [
-        124.5,
+        111.5,
         63.0,
         13.4
       ],
-      "volume_cm3": 64.1,
+      "volume_cm3": 60.7,
       "print": {
         "voxel_mm": 0.2,
-        "unsupported_mm3": 0.9
+        "unsupported_mm3": 0.0
       },
-      "sha256": "3ee6d06e0bdaa9ec0b3867387fc523c012c9a2eb473b9a8ca6dda25cef5df917"
+      "sha256": "873c0623327872f15dcd7898d19c24528ed150402eced801bd082ce46ffad8a6"
     },
     "cradle": {
       "quantity": 1,
@@ -312,12 +340,12 @@
         44.0,
         27.0
       ],
-      "volume_cm3": 16.0,
+      "volume_cm3": 15.0,
       "print": {
         "voxel_mm": 0.2,
         "unsupported_mm3": 0.7
       },
-      "sha256": "ae0a27a751b47b32502bdf32e610f2aa76e2fa28de53fee3f0971670c624e5c3"
+      "sha256": "6308891834c0793bb83a7ec010ef5af30212ff33d3555eded1140b009bc984b7"
     },
     "jaw-right": {
       "quantity": 1,
@@ -376,7 +404,7 @@
       "sha256": "07480bc571822ea76ebc2803845e104b83361a3382b30fa1632f86f7e9506f7c"
     },
     "bolt": {
-      "quantity": 28,
+      "quantity": 26,
       "size_mm": [
         31.0,
         13.0,
@@ -390,58 +418,87 @@
       "sha256": "393e7b0caa9057762bd9367fc4e561fe5becd2d82de72b9b7c30f10f855080e0"
     }
   },
-  "drive_pairs_without_overlap": 69,
-  "ground_pairs_without_overlap": 97,
+  "pairs_without_overlap": {
+    "drive": 69,
+    "ground-0": 94,
+    "ground-1": 20,
+    "ground-2": 27,
+    "ground-3": 27,
+    "ground-4": 34
+  },
+  "free_spaces_at_ports": {
+    "ports-0": 58,
+    "ports-1": 58,
+    "ports-2": 58,
+    "ports-3": 58,
+    "ports-4": 58
+  },
+  "phone_pairs_without_overlap": 44,
   "dec_clearance_any_angle_mm": {
-    "cradle / arm": 33.2,
+    "cradle / arm": 26.4,
     "cradle / dec-head": 0.2,
     "cradle / dec cap": 0.2,
     "cradle / dec bolts": 5.9,
-    "cradle / dec carrier": 43.9,
-    "cradle / dec motor": 47.0,
-    "cradle / dec clamp": 66.2,
-    "phone / arm": 28.5,
+    "cradle / dec carrier": 39.0,
+    "cradle / dec motor": 43.0,
+    "cradle / dec clamp": 64.4,
+    "phone / arm": 14.8,
     "phone / dec-head": 19.5,
     "phone / dec cap": 19.5,
     "phone / dec bolts": 22.0,
-    "phone / dec carrier": 39.6,
-    "phone / dec motor": 49.8,
-    "phone / dec clamp": 45.7,
-    "jaw-left / arm": 24.7,
+    "phone / dec carrier": 35.5,
+    "phone / dec motor": 45.6,
+    "phone / dec clamp": 42.0,
+    "jaw-left / arm": 22.5,
     "jaw-left / dec-head": 90.5,
     "jaw-left / dec cap": 90.5,
     "jaw-left / dec bolts": 93.0,
-    "jaw-left / dec carrier": 112.2,
-    "jaw-left / dec motor": 121.7,
-    "jaw-left / dec clamp": 113.5,
-    "ledges / arm": 40.5,
+    "jaw-left / dec carrier": 108.2,
+    "jaw-left / dec motor": 117.5,
+    "jaw-left / dec clamp": 109.5,
+    "ledges / arm": 25.2,
     "ledges / dec-head": 14.5,
     "ledges / dec cap": 14.5,
     "ledges / dec bolts": 17.0,
-    "ledges / dec carrier": 39.2,
-    "ledges / dec motor": 46.2,
-    "ledges / dec clamp": 49.5,
-    "ledge bolts / arm": 70.0,
+    "ledges / dec carrier": 34.6,
+    "ledges / dec motor": 41.6,
+    "ledges / dec clamp": 45.2,
+    "ledge bolts / arm": 56.2,
     "ledge bolts / dec-head": 26.6,
     "ledge bolts / dec cap": 26.6,
     "ledge bolts / dec bolts": 33.3,
-    "ledge bolts / dec carrier": 69.8,
-    "ledge bolts / dec motor": 71.9,
-    "ledge bolts / dec clamp": 82.3
+    "ledge bolts / dec carrier": 65.7,
+    "ledge bolts / dec motor": 67.5,
+    "ledge bolts / dec clamp": 79.3
   },
   "polar_clearance_any_angle_mm": {
     "arm group / polar drive": 0.2,
-    "cradle at any declination / polar drive": 30.0,
-    "turning parts / towers and CoreS3, latitude 24": 2.2,
-    "turning parts / towers and CoreS3, latitude 35": 2.0,
-    "turning parts / towers and CoreS3, latitude 46": 2.5
+    "cradle at any declination / polar drive": 16.5,
+    "turning parts / towers and CoreS3, latitude 24": 12.3,
+    "turning parts / cables, latitude 24": 60.9,
+    "turning parts / towers and CoreS3, latitude 29.5": 16.0,
+    "turning parts / cables, latitude 29.5": 67.3,
+    "turning parts / towers and CoreS3, latitude 35": 16.0,
+    "turning parts / cables, latitude 35": 72.6,
+    "turning parts / towers and CoreS3, latitude 40.5": 16.2,
+    "turning parts / cables, latitude 40.5": 78.9,
+    "turning parts / towers and CoreS3, latitude 46": 16.5,
+    "turning parts / cables, latitude 46": 82.4
   },
   "free_hour_angle_deg": {
     "latitude 24": [
       -180,
       180
     ],
+    "latitude 29.5": [
+      -180,
+      180
+    ],
     "latitude 35": [
+      -180,
+      180
+    ],
+    "latitude 40.5": [
       -180,
       180
     ],
@@ -473,7 +530,7 @@
         0.15
       ],
       "tip_gap_mm": 0.35,
-      "backlash_deg": 0.47
+      "backlash_deg": 0.46
     },
     "carrier 0.15 mm closer": {
       "flank_gap_mm": [
@@ -481,103 +538,231 @@
         0.07
       ],
       "tip_gap_mm": 0.2,
-      "backlash_deg": 0.21
+      "backlash_deg": 0.2
     },
     "carrier 0.8 mm away": {
       "flank_gap_mm": [
-        0.62,
+        0.61,
         0.61
       ],
       "tip_gap_mm": 1.15,
-      "backlash_deg": 1.88
+      "backlash_deg": 1.87
     }
   },
   "drive": {
     "ratio": 60,
-    "lead_angle_deg": 4.76,
-    "efficiency": 0.22,
-    "output_torque_Nm": 0.64,
-    "self_locking_above_friction": 0.07,
+    "lead_angle_deg": 7.74,
+    "efficiency": 0.31,
+    "continuous_torque_Nm": 0.381,
+    "short_torque_Nm": 0.763,
+    "self_locking_above_friction": 0.12,
     "worm_rpm_at_sidereal_rate": 0.0418,
     "command_step_deg": 0.00017
   },
+  "worm": {
+    "stress_MPa": 3.7,
+    "bend_mm": 0.065
+  },
   "loads": {
-    "with_phone": {
-      "polar_torque_Nm": 0.26,
-      "dec_torque_Nm": 0.22,
-      "polar_safety": 2.4,
-      "dec_safety": 2.9,
-      "turning_mass_g": 825
+    "phone 0 g": {
+      "polar_torque_Nm": 0.253,
+      "polar_continuous_margin": 1.51,
+      "polar_short_margin": 3.02,
+      "dec_torque_Nm": 0.046,
+      "dec_short_margin": 16.62,
+      "turning_mass_g": 504
     },
-    "without_phone": {
-      "polar_torque_Nm": 0.31,
-      "dec_torque_Nm": 0.04,
-      "polar_safety": 2.1,
-      "dec_safety": 16.9,
-      "turning_mass_g": 525
+    "phone 130 g": {
+      "polar_torque_Nm": 0.225,
+      "polar_continuous_margin": 1.69,
+      "polar_short_margin": 3.39,
+      "dec_torque_Nm": 0.14,
+      "dec_short_margin": 5.45,
+      "turning_mass_g": 634
+    },
+    "phone 230 g": {
+      "polar_torque_Nm": 0.229,
+      "polar_continuous_margin": 1.66,
+      "polar_short_margin": 3.33,
+      "dec_torque_Nm": 0.212,
+      "dec_short_margin": 3.59,
+      "turning_mass_g": 734
+    },
+    "phone 300 g": {
+      "polar_torque_Nm": 0.251,
+      "polar_continuous_margin": 1.52,
+      "polar_short_margin": 3.05,
+      "dec_torque_Nm": 0.263,
+      "dec_short_margin": 2.9,
+      "turning_mass_g": 804
     }
   },
   "structure": {
     "across": {
-      "phone_moves_mm": 0.39,
-      "phone_turns_deg": 0.183,
-      "stress_MPa": 0.45
+      "phone_moves_mm": 0.31,
+      "phone_turns_deg": 0.155,
+      "stress_MPa": 0.44
     },
     "along_polar_axis": {
-      "phone_moves_mm": 0.31,
+      "phone_moves_mm": 0.3,
       "phone_turns_deg": 0.193,
       "stress_MPa": 0.56
     },
     "along_dec_axis": {
-      "phone_moves_mm": 0.42,
-      "phone_turns_deg": 0.189,
-      "stress_MPa": 0.56
+      "phone_moves_mm": 0.3,
+      "phone_turns_deg": 0.144,
+      "stress_MPa": 0.46
     }
   },
   "stand": {
-    "total_mass_g": 1395,
-    "min_tip_angle_deg": 16.3
+    "total_mass_g": 1456,
+    "min_tip_angle_deg": 17.6
   },
   "fine_adjustment": {
     "latitude_screw_force_N": [
-      10.9,
-      15.9
+      8.9,
+      12.8
     ],
-    "latitude_deg_per_turn": 3.8,
+    "latitude_deg_per_turn": 3.2,
     "azimuth_deg_per_turn": 1.5,
-    "pairs_without_overlap": 30
+    "pairs_without_overlap": 44
   },
   "cables": {
-    "xt30_straight_mm": {
-      "latitude 24": {
-        "middle": 74,
-        "travel": [
-          67,
-          82
-        ]
-      },
-      "latitude 35": {
-        "middle": 65,
-        "travel": [
-          59,
-          73
-        ]
-      },
-      "latitude 46": {
-        "middle": 56,
-        "travel": [
-          52,
-          64
-        ]
-      }
+    "shaft to arm": {
+      "length_mm": 76.2,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 12.5,
+      "min_gap_mm": 1.4
     },
-    "twisting_length_mm": 137,
-    "twist_at_6h_deg_per_mm": 0.7,
-    "free_plug_positions": 15
+    "arm to carrier": {
+      "length_mm": 135.5,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.5
+    },
+    "carrier to plug": {
+      "length_mm": 74.5,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.5
+    },
+    "PwrCAN to tower": {
+      "length_mm": 123.9,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.5
+    },
+    "tower to shaft, latitude 24": {
+      "length_mm": 109.8,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.4
+    },
+    "tower to shaft, latitude 29.5": {
+      "length_mm": 110.6,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.0
+    },
+    "tower to shaft, latitude 35": {
+      "length_mm": 105.9,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 15.4,
+      "min_gap_mm": 1.0
+    },
+    "tower to shaft, latitude 40.5": {
+      "length_mm": 78.1,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.9
+    },
+    "tower to shaft, latitude 46": {
+      "length_mm": 71.1,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.6
+    },
+    "XT30, latitude 24, 10 cm over the plugs": {
+      "length_mm": 72.0,
+      "length_error_mm": -0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.3,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 24, 10 cm between the plugs": {
+      "length_mm": 100.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 16.5,
+      "min_gap_mm": 1.6,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 29.5, 10 cm over the plugs": {
+      "length_mm": 72.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.4,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 29.5, 10 cm between the plugs": {
+      "length_mm": 100.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 15.4,
+      "min_gap_mm": 1.6,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 35, 10 cm over the plugs": {
+      "length_mm": 72.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 13.8,
+      "min_gap_mm": 1.4,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 35, 10 cm between the plugs": {
+      "length_mm": 100.0,
+      "length_error_mm": -0.0,
+      "min_bend_radius_mm": 14.9,
+      "min_gap_mm": 1.7,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 40.5, 10 cm over the plugs": {
+      "length_mm": 72.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 16.8,
+      "min_gap_mm": 3.6,
+      "socket": "XT30 lower"
+    },
+    "XT30, latitude 40.5, 10 cm between the plugs": {
+      "length_mm": 100.0,
+      "length_error_mm": -0.0,
+      "min_bend_radius_mm": 13.0,
+      "min_gap_mm": 1.8,
+      "socket": "XT30 upper"
+    },
+    "XT30, latitude 46, 10 cm over the plugs": {
+      "length_mm": 72.0,
+      "length_error_mm": 0.0,
+      "min_bend_radius_mm": 15.6,
+      "min_gap_mm": 3.3,
+      "socket": "XT30 lower"
+    },
+    "XT30, latitude 46, 10 cm between the plugs": {
+      "length_mm": 100.0,
+      "length_error_mm": -0.0,
+      "min_bend_radius_mm": 14.5,
+      "min_gap_mm": 2.5,
+      "socket": "XT30 lower"
+    }
   },
   "lowest_free_declination_deg": {
-    "74 deg view": -30,
-    "40 deg view": -50,
-    "20 deg view": -60
+    "camera at the outer end": {
+      "74 deg view": -30,
+      "40 deg view": -55,
+      "20 deg view": -60
+    },
+    "camera next to the declination axis": {
+      "74 deg view": -10,
+      "40 deg view": -20,
+      "20 deg view": -30
+    }
   }
 }

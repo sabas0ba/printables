@@ -27,7 +27,33 @@
   },
   "cores3 and base din": {
     "points": 249806,
-    "inside_holder": 0,
-    "control_shifted_1mm": 25544
+    "inside_rail": 0,
+    "control_shifted_1mm": 12710
+  },
+  "openings": {
+    "USB-C": {
+      "points_in_opening": 0,
+      "points_beside": 292
+    },
+    "PORT.A": {
+      "points_in_opening": 0,
+      "points_beside": 1045
+    },
+    "microSD": {
+      "points_in_opening": 0,
+      "points_beside": 198
+    },
+    "Base DIN DC": {
+      "points_in_opening": 0,
+      "points_beside": 836
+    },
+    "PORT.B": {
+      "points_in_opening": 0,
+      "points_beside": 738
+    },
+    "PORT.C": {
+      "points_in_opening": 0,
+      "points_beside": 537
+    }
   }
 }

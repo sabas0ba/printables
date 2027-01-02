@@ -1,5 +1,5 @@
 title = "Equatorial phone mount for M5Stack"
-summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with adjustable centre distance and a shaft in an adjustable V-block bearing; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; scales for latitude, azimuth, hour angle, declination and phone length; wires of the second motor run through the polar shaft; adjustable holder for CoreS3, PwrCAN and Base DIN; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
+summary = "Tracks the sky with the rear camera of a phone: RollerCAN Lite turns the polar axis and Roller485 the declination axis, each through a printed 60:1 worm drive with adjustable centre distance and a shaft in an adjustable V-block bearing; phones 58 to 86 mm wide and 120 to 170 mm long are held between jaws and two end stops; latitude 24 to 46 degrees, with hand screws for latitude and azimuth; scales for latitude, azimuth, hour angle, declination and phone length; wires of the second motor run through the polar shaft; CoreS3, PwrCAN and Base DIN held by the back on a printed DIN rail with every port free; assembled with printed bolts and the screws that come with the motors; no interference at any hour angle and declination in the CAD model; not yet printed"
 prototype = true
 added = 2026-12-27
 lang = "ja"
@@ -25,12 +25,12 @@ description = "Hand screw: 1 for latitude, 2 for azimuth"
 [[parts]]
 file = "core-stand.stl"
 quantity = 1
-description = "Stand of the CoreS3 holder, moves north and south"
+description = "Stand of the DIN rail, moves north and south"
 
 [[parts]]
-file = "core-holder.stl"
+file = "core-rail.stl"
 quantity = 1
-description = "Holder for CoreS3, PwrCAN and Base DIN, moves up and down"
+description = "DIN rail that holds Base DIN with PwrCAN and CoreS3 by its back, moves up and down"
 
 [[parts]]
 file = "polar-head.stl"
@@ -43,14 +43,24 @@ quantity = 1
 description = "V block of the declination shaft"
 
 [[parts]]
-file = "bearing-cap.stl"
-quantity = 2
-description = "Cap that presses a shaft into its V block; pointer of the hour scale"
+file = "bearing-cap-polar.stl"
+quantity = 1
+description = "Cap of the polar shaft bearing, with the pointer of the hour scale"
 
 [[parts]]
-file = "spindle.stl"
-quantity = 2
-description = "Output shaft with the 60-tooth worm wheel, one per axis"
+file = "bearing-cap-dec.stl"
+quantity = 1
+description = "Cap of the declination shaft bearing"
+
+[[parts]]
+file = "spindle-polar.stl"
+quantity = 1
+description = "Polar shaft with the 60-tooth worm wheel"
+
+[[parts]]
+file = "spindle-dec.stl"
+quantity = 1
+description = "Declination shaft with the 60-tooth worm wheel"
 
 [[parts]]
 file = "carrier-rollercan-lite.stl"
@@ -90,7 +100,7 @@ description = "Eccentric stop that sets the centre distance of worm and wheel"
 [[parts]]
 file = "arm.stl"
 quantity = 1
-description = "Arm from the polar shaft to the declination drive, with the hour scale and a groove for the wires"
+description = "Arm from the polar shaft to the declination drive, with the hour scale"
 
 [[parts]]
 file = "cradle.stl"
@@ -124,38 +134,40 @@ description = "Knob on the hexagon of the clamp screw"
 
 [[parts]]
 file = "bolt.stl"
-quantity = 28
+quantity = 26
 description = "Printed bolt for all joints without metal screws"
 
 [[fits]]
 part = "M5Stack Unit RollerCAN Lite"
 sources = [
   "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
-  "Official datasheet: dimension drawing, motor drawing, accessories",
+  "Official datasheet: dimension drawing, motor drawing, photos of the socket, cable and screws, motor constants",
 ]
-estimates = ["Size of the XT30 plug and position of its socket", "The official STL has no rotor; the rotor is taken from the drawing and the Roller485 STL"]
+estimates = ["The official STL has no rotor; the rotor is taken from the drawing and the Roller485 STL", "Whether the 10 cm of the cable include the plugs: both are checked"]
 
 [[fits]]
 part = "M5Stack Unit Roller485"
 sources = [
   "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
-  "Official datasheet: dimension drawing, flange, accessories",
+  "Official datasheet: dimension drawing, photos of the socket, plug and screws, motor constants",
 ]
-estimates = ["Size of the HT3.96 plug; wire bundle with its sleeve up to 8 mm"]
+estimates = ["Wire bundle with its sleeve up to 8 mm, bent to 12 mm or more"]
 
 [[fits]]
 part = "M5Stack CoreS3 with Base DIN"
 sources = [
-  "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8 (check_reference.py)",
-  "Official dimension drawing of CoreS3",
+  "Official STL in m5stack/M5_Hardware, commit 474c5e498428eec6858982a409cc14f008bc7fd8: case, openings, rail groove (check_reference.py)",
+  "Official dimension drawing of CoreS3: ports, M3 inserts",
+  "Official datasheet: photos of all four sides",
 ]
+estimates = ["Depth of the M3 inserts is not published; the screws go in 2.2 mm", "DC plug 11 x 38 mm; USB-C plug at the largest overmold of its specification"]
 
 [[fits]]
 part = "M5Stack Module13.2 PwrCAN"
-sources = ["Official datasheet: dimension drawing"]
-estimates = ["Checked as a 54 x 54 x 13.2 mm box; socket positions read from the drawing", "Room for plugs and cable bends: 55 mm to the west, 25 mm above"]
+sources = ["Official datasheet: dimension drawing, photos of the sides, cable and plug"]
+estimates = ["No official STL: case as a 54 x 54 x 13.2 mm box", "Plug sizes scaled from photos"]
 
 [[fits]]
 part = "Phone, 58 to 86 mm wide, 120 to 170 mm long, 6.5 to 14 mm thick with its case"
 sources = ["Published dimensions of iPhone 17 Pro Max, iPhone SE (1st generation) and Galaxy S25 Ultra"]
-estimates = ["Checked as a box; buttons and camera bumps are not modelled", "Camera in the corner far from the declination axis"]
+estimates = ["Checked as a box; buttons and camera bumps are not modelled", "Camera in a corner of either end"]

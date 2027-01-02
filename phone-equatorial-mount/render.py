@@ -28,12 +28,15 @@ COLORS = {"base": FIXED, "polar-head": (180, 196, 204), "arm": POLAR, "arm bolts
           "jaw-right": CLAMP, "screw": FIXED, "knob": CLAMP, "phone": DARK, "screen": SCREEN,
           "camera": LENS, "wires": (200, 60, 60), "XT30 cable": (60, 60, 66), "hand screws": CLAMP,
           "azimuth plate": CARRIER, "CoreS3": DEVICE, "display": SCREEN, "core-stand": CARRIER,
-          "core-holder": POLAR, "stand bolts": CLAMP, "hinge bolts": CLAMP}
+          "core-rail": POLAR, "stand bolts": CLAMP, "hinge bolts": CLAMP}
 BY_WORD = {"worm": WORM, "coupler": CLAMP, "bushing": (200, 80, 70), "carrier": CARRIER, "cap": DEC, "clamp": FIXED,
            "bolts": CLAMP, "motor": DEVICE, "plug": (150, 134, 110)}
 
 
 def color_of(name):
+    if name.startswith("port "):
+        use = next(p.use for p in g.ports.PORTS if p.name == name[5:])
+        return {"power": (226, 70, 60), "motor": (60, 160, 90), "data": (70, 120, 220), "control": (214, 180, 60)}[use]
     if name == "lead":
         name = "wires"
     if name in COLORS:
@@ -136,7 +139,7 @@ def turn(part, axis, angle, center=(0.0, 0.0, 0.0), shift=(0.0, 0.0, 0.0)):
 
 def pose(meshes, latitude=35.0, hour=0.0, dec=0.0, hidden=()):
     """All parts in the world for one latitude, hour angle and declination (degrees)."""
-    result = [part for name, part in meshes["world"].items() if name not in hidden]
+    result = [part for name, part in meshes["world"].items() if name not in hidden and not name.startswith("port ")]
     for group in ("fixed", "turning", "pointing"):
         for name, part in meshes[group].items():
             if name in hidden:
@@ -161,45 +164,24 @@ def tube(points, radius):
     return check.compound(parts)
 
 
-def cable_parts():
-    """Suggested routes at hour angle 0 and latitude 35 degrees."""
-    def center(shape):
-        return g.shape_of(shape).Center().toTuple()
-
-    def dot(x, y, z):
-        return g.box((x - 0.1, x + 0.1), (y - 0.1, y + 0.1), (z - 0.1, z + 0.1))
-
-    top = g.AXIAL_PLAY + g.ARM_THICKNESS - 5.2
-    # Along the outside of the declination carrier to the plug of Roller485.
-    back = g.CARRIER_Y - g.WIRES / 2
-    outer = g.corner_plane("roller485") - g.MOTOR_CORNER + 6.5
-    along = [center(g.dec_place(dot(*p))) for p in (
-        (outer, -g.CENTRE, g.WHEEL_Z - 42), (outer, -g.CENTRE, g.WHEEL_Z - 52), (outer + 4, back - 2, g.WHEEL_Z - 46),
-        (g.TIE_X[0], back, g.TIE_Z), (g.TIE_X[1], back, g.TIE_Z))]
-    turning = tube([*along, (g.DEC_X + 14, 33, 22), (30, 32, 12), (0, 26, top), (0, 8, top), (0, 0, top - 3),
-                    (0, 0, -62)], g.WIRES / 2)
-    hinge = center(g.world(dot(0, 0, -62), 35.0))
-    eye = (-g.TOWER[0] + (g.EYE[0] - 2) / 2, g.TOWER_EYE_Y, g.HINGE_Z - 76 + g.EYE[0] + g.EYE[3])
-    terminal = center(g.stack_frame(dot(-27, 22, 34)))
-    fixed = tube([hinge, (-16, 6, eye[2] + 12), eye, (eye[0], g.TOWER_EYE_Y, eye[2] - 20), (eye[0], 0, 50),
-                  (terminal[0] - 14, terminal[1] + 14, terminal[2] - 8), (terminal[0] - 14, terminal[1], terminal[2]), terminal],
-                 g.WIRES / 2)
-    socket = center(g.stack_frame(dot(-9, 22, 54)))
-    bottom = g.corner_plane("rollercan-lite") - g.MOTOR_CORNER
-    end = center(g.world(dot(bottom + 6.5, -g.CENTRE, g.WHEEL_Z - 20), 35.0))
-    middle = tuple((a + b) / 2 + d for a, b, d in zip(socket, end, (-8, -10, -4)))
-    return turning, fixed, tube([socket, (socket[0], socket[1], socket[2] + 14), middle, end], 3.0)
+def cable_parts(latitude=35.0):
+    """The routes that cables.py found and checked."""
+    import cables
+    thin = lambda chain: [tuple(map(float, p)) for p in (*chain[::4], chain[-1])]              # noqa: E731
+    arm = np.concatenate([chain for chain, _ in cables.arm_side().values()])
+    fixed = np.concatenate([cables.terminal_side()[0], cables.shaft_side(latitude)[0][::-1]])
+    return (tube(thin(arm), g.WIRES / 2), tube(thin(fixed), g.WIRES / 2), tube(thin(cables.xt30(latitude)[0]), cables.XT30_RADIUS))
 
 
 def print_layout():
     """One of each printed part in its print orientation, in rows."""
     rows = (("azimuth-plate", "base"), ("polar-head", "dec-head", "carrier-rollercan-lite", "carrier-roller485", "arm"),
-            ("cradle", "spindle", "core-holder", "core-stand", "bearing-cap"),
+            ("cradle", "spindle-polar", "core-rail", "core-stand", "bearing-cap-polar"),
             ("motor-clamp", "worm", "coupler-rollercan-lite", "coupler-roller485", "ledge", "jaw-right", "jaw-left",
-             "bushing", "adjuster", "knob", "screw", "bolt"))
+             "bushing", "adjuster", "knob", "screw", "bolt", "spindle-dec", "bearing-cap-dec"))
     if sorted(n for row in rows for n in row) != sorted(g.PARTS):
         raise ValueError("the layout must show every printed part once")
-    colors = {"spindle": SHAFT_COLOR, "ledge": CLAMP, "bolt": CLAMP, "adjuster": CLAMP, "azimuth-plate": CARRIER}
+    colors = {"spindle-polar": SHAFT_COLOR, "spindle-dec": SHAFT_COLOR, "ledge": CLAMP, "bolt": CLAMP, "adjuster": CLAMP, "azimuth-plate": CARRIER}
     parts, x = [], 0.0
     for row in rows:
         y, widest = 0.0, 0.0
@@ -237,7 +219,8 @@ def main():
     scene["world"] = {"lead": lead, "XT30 cable": power, **check.control(), "hinge bolts": check.hinge_bolts(35.0),
                       "base": g.base(), "azimuth plate": g.azimuth_plate(),
                       "hand screws": check.compound([hand, *sides]),
-                      "display": g.stack_frame(g.box((-half + 6, half - 6), (-0.4, 0), (6, 48)))}
+                      "display": g.stack_frame(g.box((-half + 6, half - 6), (-0.4, 0), (11, 43))),
+                      **{f"port {p.name}": check.port_space(p) for p in g.ports.PORTS}}
     meshes = {group: {name: with_color(*mesh(part, name), color_of(name)) for name, part in parts.items()}
               for group, parts in scene.items()}
 
@@ -281,9 +264,10 @@ def main():
                "DECLINATION SCALE AT +30 deg  ·  PHONE LENGTH MARKS",
                closeup=((g.DEC_X - 42, 0, g.DEC_Z + 12), 150))
     ground = [meshes["world"][n] for n in ("azimuth plate", "base", "hand screws")]
-    core = [meshes["world"][n] for n in ("CoreS3", "display", "core-stand", "core-holder", "stand bolts", "lead", "XT30 cable")]
-    draw_scene(guides, ground + core, (910, 630, 870, 590), *camera((-0.9, -0.6, 0.6)),
-               "ADJUSTABLE HOLDER OF CoreS3  ·  CABLE EYES", padding=40)
+    core = [meshes["world"][n] for n in ("CoreS3", "display", "core-stand", "core-rail", "stand bolts", "lead", "XT30 cable")]
+    spaces = [part for name, part in meshes["world"].items() if name.startswith("port ")]
+    draw_scene(guides, ground + core[:-2] + spaces, (910, 630, 870, 590), *camera((-0.9, -1.0, 0.25)),
+               "FREE SPACE AT EVERY PORT: power red, motor green, data blue, control yellow", padding=40)
     draw_scene(guides, ground, (20, 1240, 870, 590), *camera((0.1, -0.75, 1.0)),
                "AZIMUTH SCALE", closeup=((0, g.AZIMUTH_SCREW[0] - 5, 2), 60))
     draw_scene(guides, head, (910, 1240, 870, 590), *camera((-0.75, 0.6, 0.35)),

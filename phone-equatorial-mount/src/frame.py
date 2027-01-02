@@ -9,7 +9,14 @@ import math
 from typedsolid import Box, Chamfer, Cylinder, Fillet
 
 import drive as d
+import ports
 from drive import add, box, cut, tube
+
+
+# The polar shaft carries an overhung load on a long journal; the declination drive is part of
+# that load and short.
+POLAR, DECLINATION = d, d.variant(40.0)
+DRIVES = {"rollercan-lite": POLAR, "roller485": DECLINATION}
 
 
 # Joint between an output shaft and the driven part.
@@ -19,31 +26,31 @@ JOINT_SEAT = 0.8               # z of the screw heads' seat inside the shaft
 ARM_NUT, CRADLE_NUT = 10.5, 8.6        # z of the nuts' seats in the driven parts
 HEAD = (6.2, 3.2)
 
-# Wires of the second motor: they run through the shaft, a groove and eyes.
+# Wires of the second motor: they run through the shaft, over the arm and along the drive.
 WIRES = 8.0                    # largest diameter of the bundle with its sleeve
 SHAFT_BORE = 11.0
-GROOVE = (9.2, 9.8, 1.2)       # width, depth, thickness of the bars over it
-EYE = (11.0, 15.0, 9.0, 9.0)   # reach, width, opening, straight height
+ARM_TIE = (24.0, 8.0, 6.5)      # cable tie on the arm: x, y, slots to both sides
+EYE = (12.5, 17.0, 11.0, 9.0)  # reach, width, opening, straight height
 
 # Latitude hinge on the polar head.
-HINGE = (-8.0, -22.0)          # (y, z)
+HINGE = (-8.0, d.TIP_Z)         # (y, z)
 LOCK_RADIUS = 27.0
 CHEEK_X = (32.0, 45.5)
-CHEEK_Z = -36.0
-LEVER = 45.0
+CHEEK_Z = -48.0
+LEVER = 54.0
 LEVER_X = CHEEK_X
 LATITUDE_SCREW_X = 35.5
 
 # Arm and declination axis.
-DEC_X = 54.0
+DEC_X = 45.0
 ARM_THICKNESS = 13.4
-DEC_Z = -d.COLUMN_Y + ARM_THICKNESS + d.AXIAL_PLAY
-ARM_BOLTS = ((-13.5, -11.0), (13.5, -11.0), (-13.5, -29.0), (13.5, -29.0))
+DEC_Z = -DECLINATION.COLUMN_Y + ARM_THICKNESS + d.AXIAL_PLAY
+ARM_BOLTS = ((-21.5, -7.5), (21.5, -7.5), (-21.5, -24.5), (21.5, -24.5))
 ARM_RECESS = 5.4
 DIAL_RADIUS, DIAL_RIM = 31.5, 2.5
 
 # Cradle.
-PHONE_X = -50.5
+PHONE_X = -59.5
 CRADLE_AXIS = 35.0
 JOINT_Z = DEC_X - PHONE_X
 JOINT_HEAD = 14.2
@@ -60,7 +67,7 @@ THREAD_SLOT = 9.8
 
 # Base.
 TOWER = (46.0, 55.0)
-HINGE_Z = 150.0
+HINGE_Z = 158.0
 PLATE_X, PLATE_Y, FLOOR = 72.0, (-92.0, 92.0), 5.0
 AZIMUTH_PIVOT = (10.0, 24.0)
 AZIMUTH_SCREW = (-106.0, 13.0)
@@ -69,19 +76,24 @@ AZIMUTH_POST = (17.5, 29.5)
 AZIMUTH_PLATE = 6.0
 LATITUDE_BLOCK_Y = (4.0, 15.0)
 
-# CoreS3 on PwrCAN and Base DIN, upright; the holder moves up and down on a stand,
-# the stand moves north and south on the base.
+# CoreS3 on PwrCAN and Base DIN, upright, the screen to the south. Only the back is held, on a
+# printed DIN rail, so that all four sides with ports stay free (src/ports.py). The rail moves up
+# and down on a stand, the stand north and south on the base.
 STACK_WIDTH, STACK_DEPTH = 54.0, 15.5 + 13.2 + 16.0
-STACK_FIT = 0.4
-HOLDER_FLOOR, HOLDER_WALL, HOLDER_LIP = 4.0, 3.0, 2.5
-HOLDER_BACK = 18.5             # depth of the threads behind the stack
-STACK_X = -14.0
-STAND_Y, STAND_RANGE = -18.0, 10.0     # stand's south face, travel each way
-HOLDER_Z, HOLDER_RANGE = 49.5, 9.0    # stack's lower edge, travel each way
-STAND_WALL = 8.0
-STAND_FOOT_T = 10.0
-STAND_TOP = 20.0               # top of the bosses on the base
-STAND_BOLTS = (-16.0, 16.0)    # x from the stack's centre
+STACK_X, SCREEN_Y, STACK_Z = -7.0, -103.5, 66.0     # centre, screen, lower edge; middle of the travel
+STAND_RANGE, HOLDER_RANGE = 4.0, 4.0               # travel each way
+RAIL_WIDTH, RAIL_EDGE = 35.0, 0.9                  # EN 60715; the gap behind the lip is 1.0 mm
+RAIL_NECK, RAIL_DEPTH = 26.0, 7.0                  # the end blocks of Base DIN reach 3 mm behind the edge
+RAIL_LENGTH = 50.0
+PLATE = 8.0
+RAIL_Y = SCREEN_Y + STACK_DEPTH - ports.GROOVE_DEPTH      # face of the rail
+PLATE_FACE = RAIL_Y + RAIL_EDGE + RAIL_DEPTH
+STAND_FACE = PLATE_FACE + PLATE                    # south face of the stand's wall
+STAND_WALL, STAND_FOOT_T, STAND_TOP = 8.0, 10.0, 20.0
+STAND_BOLTS = (-17.0, 17.0)                        # x from the stack's centre
+HOLDER_BOLT = STACK_Z - 16.0                       # height of the bolts between rail and stand
+STAND_FOOT_Y = -21.0                               # bolts into the base
+INSERT_SCREW, INSERT_GRIP = 12.0, 2.2              # M3 x 12 countersunk; thread in the insert
 
 
 def round_corners(id, x, y, z, radius):
@@ -112,6 +124,7 @@ def polar_head():
 
 
 def dec_head():
+    d = DECLINATION
     features = d.head_core()
     for k, (x, z) in enumerate(ARM_BOLTS):
         features.append(tube(f"arm_thread_{k}", "y", (x, z), d.BOLT_PILOT / 2, (d.COLUMN_Y - 1, d.COLUMN_Y + 18.5)))
@@ -122,18 +135,15 @@ def dec_head():
 
 def arm():
     z = (d.AXIAL_PLAY, d.AXIAL_PLAY + ARM_THICKNESS)
-    end = DEC_X - d.FACE_Z + 3.0
-    width, depth, bar = GROOVE
+    end = DEC_X - DECLINATION.FACE_Z + 3.0
     features = [
         add("bar", box((-20.0, end), (-21.0, 21.0), z), "base"),
-        add("foot", box((DEC_X, end), (-d.COLUMN_X, d.COLUMN_X), z), "base"),
+        add("foot", box((DEC_X, end), (-31.5, 31.5), z), "base"),
         add("hub", Cylinder("z", (0.0, 0.0), 22.0, z), "mount"),
         add("dial", Cylinder("z", (0.0, 0.0), DIAL_RADIUS, (z[0], z[0] + DIAL_RIM)), "base"),
         tube("bore", "z", (0.0, 0.0), SHAFT_BORE / 2, (-1.0, 20.0)),
-        cut("wire_floor", box((-width / 2, width / 2), (0.0, 40.0), (z[1] - depth, z[1] - bar))),
-        cut("wire_mouth", box((-width / 2, width / 2), (0.0, 10.5), (z[1] - depth, z[1] + 1))),
-        cut("wire_gap", box((-width / 2, width / 2), (13.5, 17.5), (z[1] - depth, z[1] + 1))),
-        cut("wire_exit", box((-width / 2, width / 2), (20.5, 40.0), (z[1] - depth, z[1] + 1))),
+        *(cut(f"tie_{k}", box((x - 1.3, x + 1.3), (ARM_TIE[1] - 2.6, ARM_TIE[1] + 2.6), (-1.0, 20.0)))
+          for k, x in enumerate((ARM_TIE[0] - ARM_TIE[2], ARM_TIE[0] + ARM_TIE[2]))),
     ]
     for k, (x, deep) in enumerate(ARM_BOLTS):
         center = (DEC_X - deep, -x)
@@ -196,9 +206,11 @@ def ledge():
     wide = SPINE_HALF + 3.3
     return [
         add("foot", box((-wide, wide), (15.0, SPINE[0] + 6), (-LEDGE_FOOT, LEDGE_WALL)), "base"),
-        add("wall", box((-14.0, 14.0), (-11.0, 20.0), (0.0, LEDGE_WALL)), "wall"),
-        add("lip", box((-14.0, 14.0), (-11.0, -10.0), (-3.0, 1.0))),
-        add("lip_slope", Chamfer("x", (-10.0, 0.0), (3.0, 3.0), (-14.0, 14.0), ("plus_y", "minus_z"))),
+        add("wall", box((-18.3, 18.3), (-11.0, 20.0), (0.0, LEDGE_WALL)), "wall"),
+        add("lip", box((-18.3, 18.3), (-11.0, -10.0), (-3.0, 1.0))),
+        add("lip_slope", Chamfer("x", (-10.0, 0.0), (3.0, 3.0), (-18.3, 18.3), ("plus_y", "minus_z"))),
+        # Gap in the middle for a charging plug in the phone's end.
+        cut("charging", box((-8.0, 8.0), (-12.0, 15.0), (-4.0, LEDGE_WALL + 1))),
         cut("spine", box((-SPINE_HALF - 0.3, SPINE_HALF + 0.3), (SPINE[0], 60.0), (-99.0, 99.0))),
         tube("thread", "y", (0.0, -LEDGE_FOOT / 2), d.BOLT_PILOT / 2, (SPINE[0] - 13, SPINE[0] + 1)),
     ]
@@ -263,19 +275,14 @@ def base():
     half = 9.0
     y = (STAND_FOOT_Y - half, STAND_FOOT_Y + half)
     for k, dx in enumerate(STAND_BOLTS):
-        features.append(add(f"boss_{k}", box((STACK_X + dx - 8, STACK_X + dx + 8), y, (0.0, STAND_TOP)), "mount"))
-        features.append(tube(f"stand_thread_{k}", "z", (STACK_X + dx, STAND_FOOT_Y), d.BOLT_PILOT / 2,
+        features.append(add(f"boss_{k}", box((dx - 8, dx + 8), y, (0.0, STAND_TOP)), "mount"))
+        features.append(tube(f"stand_thread_{k}", "z", (dx, STAND_FOOT_Y), d.BOLT_PILOT / 2,
                              (2.0, STAND_TOP + 1)))
     # Eyes on the plate for cables that leave the mount.
     for k, y0 in enumerate((-70.0, 58.0)):
         features += [add(f"eye_{k}", box((-71.0, -54.5), (y0, y0 + 8), (FLOOR - 1, FLOOR + 11))),
                      cut(f"eye_hole_{k}", box((-68.0, -57.5), (y0 - 1, y0 + 9), (FLOOR, FLOOR + 8.5)))]
     return features
-
-
-# The stand's foot lies south of its wall.
-STAND_FOOT = (-42.0, 0.0)      # y from the wall's south face
-STAND_FOOT_Y = STAND_Y + sum(STAND_FOOT) / 2
 
 
 def azimuth_plate():
@@ -299,64 +306,48 @@ def azimuth_plate():
     return features
 
 
-# Stand and holder for CoreS3 -----------------------------------------------------
+# Stand and rail for CoreS3 ---------------------------------------------------------
 
 def core_stand(y=0.0):
-    """Angle between base and holder, world frame; y is its travel from the middle."""
-    wall = STAND_Y + y
-    x = (STACK_X - 27.0, STACK_X + 27.0)
-    foot = (wall + STAND_FOOT[0], wall + STAND_WALL)
-    top = HOLDER_Z + HOLDER_BOLT + HOLDER_RANGE + 9.0
+    """Angle on the base, world frame; y is its travel from the middle. Bolts of the foot at x = 0 +- 17."""
+    x = (min(-26.0, STACK_X - 26.0), max(26.0, STACK_X + 26.0))
+    wall = (STAND_FACE + y, STAND_FACE + STAND_WALL + y)
+    reach, r, top = STAND_RANGE, d.BOLT_HOLE / 2, HOLDER_BOLT + HOLDER_RANGE + 9.0
     features = [
-        add("foot", box(x, foot, (STAND_TOP, STAND_TOP + STAND_FOOT_T)), "base"),
-        add("wall", box(x, (wall, wall + STAND_WALL), (STAND_TOP, top)), "wall"),
+        add("foot", box(x, (wall[0], STAND_FOOT_Y + reach + r + 4.0 + y), (STAND_TOP, STAND_TOP + STAND_FOOT_T)), "base"),
+        add("wall", box(x, wall, (STAND_TOP, top)), "wall"),
     ]
     for k, dx in enumerate(STAND_BOLTS):
-        cx = STACK_X + dx
-        middle = wall + sum(STAND_FOOT) / 2
-        r, reach = d.BOLT_HOLE / 2, STAND_RANGE
-        features += [
-            cut(f"foot_slot_{k}", box((cx - r, cx + r), (middle - reach, middle + reach), (STAND_TOP - 1, STAND_TOP + STAND_FOOT_T + 1))),
-            tube(f"foot_low_{k}", "z", (cx, middle - reach), r, (STAND_TOP - 1, STAND_TOP + STAND_FOOT_T + 1)),
-            tube(f"foot_high_{k}", "z", (cx, middle + reach), r, (STAND_TOP - 1, STAND_TOP + STAND_FOOT_T + 1)),
-        ]
-        z = (HOLDER_Z + HOLDER_BOLT - HOLDER_RANGE, HOLDER_Z + HOLDER_BOLT + HOLDER_RANGE)
-        features += [
-            cut(f"wall_slot_{k}", box((cx - r, cx + r), (wall - 1, wall + STAND_WALL + 1), z)),
-            tube(f"wall_low_{k}", "y", (cx, z[0]), r, (wall - 1, wall + STAND_WALL + 1)),
-            tube(f"wall_high_{k}", "y", (cx, z[1]), r, (wall - 1, wall + STAND_WALL + 1)),
-        ]
+        z = (STAND_TOP - 1, STAND_TOP + STAND_FOOT_T + 1)
+        middle = STAND_FOOT_Y + y
+        features += [cut(f"foot_slot_{k}", box((dx - r, dx + r), (middle - reach, middle + reach), z)),
+                     tube(f"foot_low_{k}", "z", (dx, middle - reach), r, z), tube(f"foot_high_{k}", "z", (dx, middle + reach), r, z)]
+        cx, span = STACK_X + dx, (wall[0] - 1, wall[1] + 1)
+        low, high = HOLDER_BOLT - HOLDER_RANGE, HOLDER_BOLT + HOLDER_RANGE
+        features += [cut(f"wall_slot_{k}", box((cx - r, cx + r), span, (low, high))),
+                     tube(f"wall_low_{k}", "y", (cx, low), r, span), tube(f"wall_high_{k}", "y", (cx, high), r, span)]
     return features
 
 
-HOLDER_BOLT = 16.0             # height of the bolts over the stack's lower edge
-
-
-def holder_frame():
-    """World coordinates of the stack: x of its centre, y of the screen, z of its lower edge."""
-    return STACK_X, STAND_Y - HOLDER_BACK - STACK_FIT - STACK_DEPTH, HOLDER_Z
-
-
-def core_holder(y=0.0, z=0.0):
-    """Tray for the stack: open on top and on the west side, where cables leave."""
-    cx, screen, bottom = holder_frame()
-    screen, bottom = screen + y, bottom + z
-    half = STACK_WIDTH / 2 + STACK_FIT
-    back = screen + STACK_DEPTH + STACK_FIT
-    x = (cx - half - HOLDER_WALL, cx + half + HOLDER_WALL)
-    front = screen - STACK_FIT
-    floor = bottom - STACK_FIT
-    low = floor - HOLDER_FLOOR
+def core_rail(y=0.0, z=0.0):
+    """DIN rail for the back of Base DIN, on a plate; one profile along x."""
+    x = (STACK_X - RAIL_LENGTH / 2, STACK_X + RAIL_LENGTH / 2)
+    # The upper wall of the groove rests on the rail, the slack is at the lip.
+    low = STACK_Z + z + ports.GROOVE_LOW + ports.GROOVE_WIDTH - RAIL_WIDTH
+    centre = STACK_Z + STACK_WIDTH / 2 + z
+    face, plate = RAIL_Y + y, PLATE_FACE + y
+    neck = (low + (RAIL_WIDTH - RAIL_NECK) / 2, low + (RAIL_WIDTH + RAIL_NECK) / 2)
+    bolt = HOLDER_BOLT + z
     features = [
-        add("floor", box(x, (front - HOLDER_LIP, back + HOLDER_BACK), (low, floor)), "base"),
-        add("back", box((cx - half + 6, cx + half - 6), (back, back + HOLDER_BACK), (low, bottom + 26)), "wall"),
-        add("lip", box(x, (front - HOLDER_LIP, front), (low, bottom + 9)), "rib"),
-        add("east", box((cx + half, x[1]), (front - HOLDER_LIP, back + 6), (low, bottom + 30)), "wall"),
-        # Low step on the west side; everything above it is free for plugs and cables.
-        add("west", box((x[0], cx - half), (front - HOLDER_LIP, back), (low, bottom + 2.5)), "rib"),
-        cut("window", box((cx - half + 4, cx + half - 4), (front - HOLDER_LIP - 1, front + 0.01), (bottom + 2.5, bottom + 40))),
+        add("edge", box(x, (face, face + RAIL_EDGE), (low, low + RAIL_WIDTH)), "mount"),
+        add("neck", box(x, (face, plate + 1), neck), "rib"),
+        add("plate", box(x, (plate, plate + PLATE), (bolt - 7.0, neck[1])), "base"),
+        add("boss", box(x, (plate + PLATE - 18.5, plate + PLATE), (bolt - 7.0, bolt + 7.5)), "mount"),
     ]
+    head = face + INSERT_SCREW - INSERT_GRIP       # top of the countersunk head
+    for k, dx in enumerate((-ports.INSERTS / 2, ports.INSERTS / 2)):
+        features += [tube(f"insert_{k}", "y", (STACK_X + dx, centre), d.SCREW_CLEARANCE / 2, (face - 1, plate + PLATE + 1)),
+                     tube(f"insert_head_{k}", "y", (STACK_X + dx, centre), 3.4, (head, plate + PLATE + 1))]
     for k, dx in enumerate(STAND_BOLTS):
-        features.append(tube(f"thread_{k}", "y", (cx + dx, bottom + HOLDER_BOLT), d.BOLT_PILOT / 2,
-                             (back + 0.01 - 1, back + HOLDER_BACK + 1)))
+        features.append(tube(f"thread_{k}", "y", (STACK_X + dx, bolt), d.BOLT_PILOT / 2, (plate + PLATE - 19.5, plate + PLATE + 1)))
     return features

@@ -27,8 +27,9 @@ class Overlap(unittest.TestCase):
         cases = (("motor in its box", lite["motor"], lite["carrier"], (0, -1, 0)),
                  ("motor against its corners", lite["motor"], lite["carrier"], (1, 0, 0)),
                  ("worm in its bearings", lite["worm"], lite["carrier"], (0, -1, 0)),
-                 ("shaft in the V", g.spindle(), g.polar_head(), (0, -0.5, 0)),
-                 ("stack", check.stack(), g.core_holder(), (0, 0, -2)),
+                 ("shaft in the V", g.spindle(LITE), g.polar_head(), (0, -0.5, 0)),
+                 ("stack on its rail", check.stack(), g.core_rail(), (0, 2, 0)),
+                 ("lip behind the rail", check.stack(), g.core_rail(), (0, -1, 0)),
                  ("cradle rails", g.jaw(1, 41.0), g.cradle(), (0, -2, 0)))
         for name, device, part, shift in cases:
             with self.subTest(name):
@@ -75,7 +76,7 @@ class Mesh(unittest.TestCase):
     def setUpClass(cls):
         vertices = g.shape_of(g.worm()).tessellate(0.1, 0.3)[0]
         cloud = np.array([v.toTuple() for v in vertices])
-        cls.cloud = cloud[(np.abs(cloud[:, 0]) < g.WORM_HALF - 2) & (np.hypot(cloud[:, 1], cloud[:, 2]) > 5.8)]
+        cls.cloud = cloud[(np.abs(cloud[:, 0]) < g.WORM_HALF - 2) & (np.hypot(cloud[:, 1], cloud[:, 2]) > 2.9)]
 
     def test_wheel_follows_the_worm(self):
         for turn in (0, 100, 250):
@@ -146,7 +147,7 @@ class Scales(unittest.TestCase):
         angle = math.radians(g.POINTER_ANGLE)
         probe = (depth * math.cos(angle), depth * math.sin(angle), height)
         line = (36 * math.cos(angle), 36 * math.sin(angle), -g.MARK[1] / 2)
-        self.assertTrue(self.groove(g.bearing_cap(), line))
+        self.assertTrue(self.groove(g.bearing_cap(LITE), line))
         for hour in (1, 3, 6, -2, -4):
             # An object that moves west turns the arm by minus the hour angle around z.
             turned = g.arm().rotate((0, 0, 0), (0, 0, 1), -15 * hour)
@@ -174,6 +175,39 @@ class Scales(unittest.TestCase):
             z = length / 2 - g.LEDGE_FOOT
             self.assertTrue(self.groove(g.cradle(), (12.5, g.SPINE[0] + 0.3, z)), length)
             self.assertFalse(self.groove(g.cradle(), (12.5, g.SPINE[0] + 0.3, z + 1.25)), length)
+
+
+class Ports(unittest.TestCase):
+    """The space of a port must be reported when something stands in it, and a route when it is too short."""
+
+    def test_part_in_front_of_a_port_is_found(self):
+        space = check.port_space(next(p for p in g.ports.PORTS if p.name == "USB-C"))
+        b = g.shape_of(space).BoundingBox()
+        wall = g.box((b.xmin + 5, b.xmin + 7), (b.ymin - 20, b.ymax + 20), (b.zmin - 20, b.zmax + 20))
+        self.assertGreater(check.overlap(space, wall), 1.0)
+        self.assertGreater(check.inside([check.points(wall)], space), 0)
+
+    def test_every_side_of_the_drawings_is_covered(self):
+        sides = {side: sum(p.side == side for p in g.ports.PORTS) for side in ("left", "right", "bottom", "top")}
+        self.assertEqual(sides, {"left": 5, "right": 0, "bottom": 6, "top": 2})
+
+    def test_cable_that_is_too_short_or_blocked_fails(self):
+        import cables
+        empty = np.array([[500.0, 500.0, 500.0]])
+        ends = ((0, 0, 0), (-1, 0, 0), (-25, 0, 60), (0, 1, 0))
+        self.assertTrue(cables.good(cables.route(*ends, empty, 3.5, 110.0)[1]))
+        self.assertFalse(cables.good(cables.route(*ends, empty, 3.5, 66.0)[1]))
+        y, z = np.meshgrid(np.arange(-90, 90, 1.5), np.arange(-90, 150, 1.5))
+        wall = np.stack([np.full(y.size, -12.0), y.ravel(), z.ravel()], axis=1)
+        self.assertFalse(cables.good(cables.route(*ends, wall, 3.5, 110.0)[1]))
+
+
+class Loads(unittest.TestCase):
+    def test_torque_constant_and_friction(self):
+        self.assertAlmostEqual(check.TORQUE_PER_AMPERE, 0.0413, places=3)
+        # No overhang: the whole force on the flat cap.
+        self.assertAlmostEqual(check.bearing_friction(10.0, 0.0, 60.0, 0.0), 0.30 * 0.015 * 10.0)
+        self.assertGreater(check.bearing_friction(10.0, 60.0, 60.0, 0.0), 3 * 0.30 * 0.015 * 10.0)
 
 
 class Structure(unittest.TestCase):
@@ -214,7 +248,7 @@ class Parameters(unittest.TestCase):
     def test_rejects_values_that_do_not_fit(self):
         for name, value in (("PHONE_LENGTHS", (120.0, 185.0)), ("PHONE_WIDTHS", (58.0, 96.0)),
                             ("MOTOR_THREAD_DEPTH", 2.0),
-                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("WIRES", 9.0), ("DEC_X", 48.0)):
+                            ("ADJUSTER_LENGTH", 30.0), ("AZIMUTH_RANGE", 6.0), ("WIRES", 10.5), ("DEC_X", 28.0)):
             with self.subTest(name), mock.patch.object(g, name, value):
                 if name == "DEC_X":
                     with mock.patch.object(g, "JOINT_Z", value - g.PHONE_X):

@@ -6,6 +6,8 @@ same parts except for the head, which holds the drive on the hinge or on the arm
 """
 
 import math
+from pathlib import Path
+from types import ModuleType
 
 from typedsolid import Box, Chamfer, Cylinder, Feature
 
@@ -17,14 +19,14 @@ MOTOR_FIT = 0.25
 MOTOR_FACE = {"rollercan-lite": 30.0, "roller485": 40.0}
 
 # Worm drive.
-MODULE, TEETH, WORM_PITCH_DIAMETER = 1.25, 60, 15.0
+MODULE, TEETH, WORM_PITCH_DIAMETER = 1.25, 60, 9.2
 WHEEL_RADIUS = MODULE * TEETH / 2
 WHEEL_WIDTH = 12.0
 CENTRE = WHEEL_RADIUS + WORM_PITCH_DIAMETER / 2 + 0.10
 CENTRE_RANGE = 0.8             # the eccentric bushing moves the carrier this far each way
 WORM_HALF = 15.0
-WORM_COLLAR = (16.5, 19.7, 9.0)      # start, end, radius of the thrust shoulders
-WORM_JOURNAL = (8.0, 6.0, 29.5)       # radius at the coupling and at the tip, end
+WORM_COLLAR = (16.5, 19.7, 7.5)      # start, end, radius of the thrust shoulders
+WORM_JOURNAL = (7.0, 5.0, 29.5)       # radius at the coupling and at the tip, end
 JOURNAL_FIT = 0.15             # radius
 THRUST_PLAY = 0.15             # at each end
 HUB = (-36.2, -30.0, 13.0)     # start, end, radius
@@ -35,7 +37,9 @@ COUPLER = (5.0, 19.0)          # thickness, radius
 
 # Output shaft in a V block.
 SHAFT_R = 15.0
-BEARING, AXIAL_PLAY = 44.0, 0.2
+AXIAL_PLAY = 0.2
+BEARING = globals().get("BEARING", 72.0)     # length of the journal; variant() makes another
+LAND = 14.0                    # length of the V at each end; relieved between
 WHEEL_Z = -(BEARING + AXIAL_PLAY + WHEEL_WIDTH / 2)
 V_HALF = 15.4                  # half width of the slot above the V
 V_APEX = -SHAFT_R * math.sqrt(2)
@@ -44,24 +48,28 @@ BODY_Y = (-27.0, 4.0)
 CAP_GAP = 0.6                  # travel of the cap when its bolts are tightened
 CAP_X, CAP_EAR, CAP_TOP = 30.3, 20.0, 27.0
 CAP_HUMP = 15.6
-CAP_BOLTS = tuple((x, z) for x in (-23.5, 23.5) for z in (-34.0, -10.0))
+CAP_BOLTS = tuple((x, z) for x in (-23.5, 23.5) for z in (10.0 - BEARING, -10.0))
+TIP_Z = -36.0                  # height of the latitude bolts, whose tips the cap must clear
 POINTER_TAB = ((-15.0, 3.0), 39.0, -8.0)
 
 # Column behind the worm and the carrier that slides on its face.
-COLUMN_X, COLUMN_Y, FACE_Z = 28.0, -88.5, -36.0
-CARRIER_Y = -72.0
-RAIL = (-54.5, -46.0)          # top y, seat z of the bolts
-CARRIER_BOLTS = ((-10.5, -63.2), (10.5, -63.2))
-BUSHING = (8.0, 1.0, 10.5)     # radius, eccentricity, length
-BUSHING_Y = CARRIER_Y - BUSHING[0]
+COLUMN_X, FACE_Z = 28.0, 8.0 - BEARING
+CARRIER_Y = -CENTRE - 31.0
+RAIL = (CARRIER_Y + 24.1, FACE_Z - 10.0)   # top y, seat z of the bolts
+CARRIER_BOLTS = ((9.7, CARRIER_Y + 12.05),)          # in a slot along y
+# Eccentric bushing around the second bolt: it turns in a slot along x and so moves the carrier along y.
+BUSHING = (7.5, 1.0, 9.7)      # radius, eccentricity, length
+BUSHING_AT = (-9.0, CARRIER_Y + 12.05)
+BUSHING_HEAD = (17.0, 5.0)     # hexagon across its flats, height; clamps the carrier
+COLUMN_Y = CARRIER_Y - 1.6
 BOX_HALF = 31.0                # motor box, along z
-BOX_TOP = -18.0
+BOX_TOP = -CENTRE + 27.0
 BOX_FRONT = 4.0
 CLAMP_SCREWS = ((-18.0, -25.0), (18.0, 25.0))    # (y, z) from the motor axis
 CLAMP_PRELOAD = 0.3
 CLAMP_THICKNESS = 4.0
 CLAMP_HOOK = (12.0, 8.0, 3.5)  # half width, reach, thickness
-TIE_X, TIE_Z = (-58.0, -40.0), -70.0  # slots for cable ties
+TIE_X, TIE_Z = (-58.0, -40.0), WHEEL_Z - 20.0  # slots for cable ties
 SCREW_CLEARANCE = 3.4
 NUT_FLATS, NUT_SLOT = 5.7, 2.8
 
@@ -101,7 +109,7 @@ def v_block(z, height):
         toward = ("plus_x" if side > 0 else "minus_x", "minus_y")
         features.append(cut(f"v_{tag}", Chamfer("z", (0.0, low), (V_HALF, V_HALF), z, toward)))
         features.append(cut(f"v_relief_{tag}", Chamfer("z", (0.0, low), (V_HALF + 1.0, V_HALF + 1.0),
-                                                       (-31.0, -13.0), toward)))
+                                                       (LAND - BEARING, -LAND), toward)))
     return features
 
 
@@ -112,13 +120,13 @@ def head_core():
         add("column", box((-COLUMN_X, COLUMN_X), (COLUMN_Y, BODY_Y[0] + 1), (FACE_Z, 0.0)), "base"),
         *v_block((-BEARING - 1, 1.0), 9.0),
         # Room between the arm bolts and the V block that only saves material.
-        cut("column_window", box((-14.0, 14.0), (-52.0, -29.0), (FACE_Z - 1, 1.0))),
+        cut("column_window", box((-17.0, 17.0), (CARRIER_Y + 27.0, -29.0), (FACE_Z - 1, 1.0))),
     ]
     for k, (x, z) in enumerate(CAP_BOLTS):
         features.append(tube(f"cap_thread_{k}", "y", (x, z), BOLT_PILOT / 2, (-14.0, BODY_Y[1] + 1)))
     for k, (x, y) in enumerate(CARRIER_BOLTS):
         features.append(tube(f"carrier_thread_{k}", "z", (x, y), BOLT_PILOT / 2, (FACE_Z - 1, FACE_Z + 18)))
-    features.append(tube("bushing_thread", "z", (0.0, BUSHING_Y), BOLT_PILOT / 2, (FACE_Z - 1, FACE_Z + 19)))
+    features.append(tube("bushing_thread", "z", BUSHING_AT, BOLT_PILOT / 2, (FACE_Z - 1, FACE_Z + 19)))
     return features
 
 
@@ -132,8 +140,8 @@ def bearing_cap():
         add("pointer", box((x0, x1), (CAP_TOP - 1, reach), (tab, 0.0))),
         cut("slot", box((-V_HALF, V_HALF), (low - 1, SHAFT_R), (-BEARING - 1, 1.0))),
     ]
-    for side, tag in ((1, "p"), (-1, "n")):       # the tips of the latitude lock bolts end here
-        features.append(cut(f"tip_{tag}", box(tuple(sorted((side * 28.3, side * 31.0))), (11.0, 21.0), (-27.3, -16.7))))
+    for side, tag in ((1, "p"), (-1, "n")) if BEARING > 50 else ():   # the tips of the latitude lock bolts end here
+        features.append(cut(f"tip_{tag}", box(tuple(sorted((side * 28.3, side * 31.0))), (11.0, 21.0), (TIP_Z - 5.3, TIP_Z + 5.3))))
     for k, (x, z) in enumerate(CAP_BOLTS):
         features.append(tube(f"bolt_{k}", "y", (x, z), BOLT_HOLE / 2, (low - 1, CAP_EAR + 1)))
     return features
@@ -153,7 +161,7 @@ def carrier(motor):
     low, high = WHEEL_Z - BOX_HALF, WHEEL_Z + BOX_HALF
     end = WORM_JOURNAL[2]
     inner = WORM_COLLAR[1] + THRUST_PLAY
-    slab = CARRIER_Y + 5.0
+    slab = CARRIER_Y + 7.0
     pocket = MOTOR_BODY / 2 + MOTOR_FIT
     features = [
         add("rail", box((-end, end), (CARRIER_Y, RAIL[0]), (RAIL[1], FACE_Z)), "base"),
@@ -186,6 +194,14 @@ def carrier(motor):
         ]
     for k, (x, y) in enumerate(CARRIER_BOLTS):
         features += slotted(f"bolt_{k}", x, y, BOLT_HOLE / 2, (RAIL[1] - 1, FACE_Z + 1))
+    (x, y), r = BUSHING_AT, BUSHING[0] + 0.1
+    # Slot for the bushing, its upper corners at 45 degrees so that the bridge stays below 10 mm.
+    wide, z, corner = r + 1.3, (RAIL[1] - 1, FACE_Z + 1), 4.0
+    features += [cut("bushing", box((x - wide, x + wide), (y - r, y + r - corner), z)),
+                 cut("bushing_top", box((x - wide + corner, x + wide - corner), (y, y + r), z))]
+    for side, tag in ((1, "p"), (-1, "n")):
+        features.append(cut(f"bushing_corner_{tag}", Chamfer(
+            "z", (x + side * (wide - corner), y + r - corner), (corner, corner), z, ("plus_x" if side > 0 else "minus_x", "plus_y"))))
     if motor == "roller485":
         # Pairs of slots for cable ties: they hold wire bundles of any thickness.
         for k, x in enumerate(TIE_X):
@@ -224,7 +240,7 @@ def worm_core():
     width, _, depth = TONGUE
     axis = (0.0, 0.0)
     return [
-        add("root", Cylinder("x", axis, 5.7, (-start - 1, start + 1)), "base"),
+        add("root", Cylinder("x", axis, WORM_PITCH_DIAMETER / 2 - 1.2 * MODULE - 0.3, (-start - 1, start + 1)), "base"),
         add("collar_n", Cylinder("x", axis, radius, (-stop, -start)), "base"),
         add("collar_p", Cylinder("x", axis, radius, (start, stop)), "base"),
         add("journal_n", Cylinder("x", axis, near, (-end - 1, -stop + 1)), "mount"),
@@ -247,7 +263,7 @@ def coupler():
 
 
 def bushing():
-    """Eccentric stop behind the carrier: turn it by the hexagon, then tighten its bolt."""
+    """Eccentric in the carrier: turn it by the hexagon, then tighten its bolt."""
     radius, eccentricity, length = BUSHING
     return [
         add("cam", Cylinder("z", (0.0, 0.0), radius, (-length, 0.0)), "base"),
@@ -289,3 +305,11 @@ def motor(name):
     if top > plane + 18.5:
         features.append(add("cover", Cylinder("x", axis, half, (plane + 17.0, top))))
     return features
+
+
+def variant(bearing):
+    """This module with another length of the journal; every dimension that depends on it follows."""
+    module = ModuleType(f"drive_{bearing:g}")
+    module.__file__, module.BEARING = __file__, bearing
+    exec(compile(Path(__file__).read_text(encoding="utf-8"), __file__, "exec"), module.__dict__)
+    return module

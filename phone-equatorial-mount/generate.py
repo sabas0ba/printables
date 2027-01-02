@@ -25,6 +25,7 @@ sys.path.insert(0, str(DIRECTORY / "src"))
 
 import drive as d                                              # noqa: E402
 import frame as f                                              # noqa: E402
+import ports                                                   # noqa: E402
 from drive import *                                            # noqa: E402,F403
 from frame import *                                            # noqa: E402,F403
 
@@ -51,13 +52,13 @@ BOLT_HEIGHT, BOLT_CUT = 5.0, 3.6
 APEX_ASSEMBLY, APEX_RANGE = 24.5, (32.0, 50.0)
 SCREW_END, SCREW_CUT, HEX = 52.0, 4.0, 9.6
 KNOB_DIAMETER, KNOB_WIDTH = KNOB
-ADJUSTER_LENGTH, ADJUSTER_KNOB = 37.0, (20.0, 10.0)
+ADJUSTER_LENGTH, ADJUSTER_KNOB = 44.0, (20.0, 10.0)
 
 # Ranges.
 LATITUDES, LATITUDE_MIDDLE, AZIMUTH_RANGE = (24.0, 46.0), 35.0, 4.0
 PHONE_LENGTHS, PHONE_WIDTHS, PHONE_THICKNESS = (120.0, 170.0), (58.0, 86.0), (6.5, 14.0)
 POINTER_ANGLE = 105.0          # from +x of the polar frame
-TOWER_EYE_Y = 28.0
+TOWER_EYE = (-6.0, HINGE_Z - 90.0)   # y and lower end of the eye on the west tower
 MARK = (0.9, 0.6)              # width and depth of a scale groove
 
 
@@ -237,7 +238,7 @@ def worm():
     thread = worm_thread(WORM_HALF).rotate((0, 0, 0), (0, 1, 0), 90).rotate((0, 0, 0), (1, 0, 0), 90)
     # A cone under the far collar: the worm is printed with its coupling on the bed.
     start, _, radius = WORM_COLLAR
-    cone = cq.Workplane("YZ", origin=(start - 3.5, 0, 0)).circle(radius - 3.5).workplane(offset=3.5).circle(radius).loft()
+    cone = cq.Workplane("YZ", origin=(start - 3.0, 0, 0)).circle(radius - 3.0).workplane(offset=3.0).circle(radius).loft()
     body = solid(d.worm_core()).union(thread).union(cone)
     return body
 
@@ -258,13 +259,13 @@ def coupler(motor):
 
 
 @stored
-def spindle():
+def spindle(motor):
     """Output shaft with the worm wheel; the tenon goes into the driven part."""
-    body = solid(d.spindle_core(TENON, TENON_FLAT, JOINT_CIRCLE, SHAFT_BORE, JOINT_SEAT, HEAD[0])).union(
-        wheel().translate((0, 0, WHEEL_Z)).cut(cylinder("z", (0, 0, -99), 2 * SHAFT_R - 1, 200)))
+    w = DRIVES[motor]
+    body = solid(w.spindle_core(TENON, TENON_FLAT, JOINT_CIRCLE, SHAFT_BORE, JOINT_SEAT, HEAD[0])).union(
+        wheel().translate((0, 0, w.WHEEL_Z)).cut(cylinder("z", (0, 0, -99), 2 * SHAFT_R - 1, 200)))
     for angle in range(0, 360, 60):
-        body = body.cut(cylinder("z", (25.5, 0, -99), 15, 99 - BEARING).rotate(
-            (0, 0, 0), (0, 0, 1), angle + 30))
+        body = body.cut(cylinder("z", (25.5, 0, -99), 15, 99 - w.BEARING).rotate((0, 0, 0), (0, 0, 1), angle + 30))
     return body
 
 
@@ -283,17 +284,17 @@ def joint_screws():
     return [(x, y) for x in (-offset, offset) for y in (-offset, offset)]
 
 
-def head_threads():
-    holes = [((x, BODY_Y[1], z), (0, 1, 0), (1, 0, 0), 18) for x, z in CAP_BOLTS]
-    holes += [((x, y, FACE_Z), (0, 0, -1), (1, 0, 0), 18) for x, y in CARRIER_BOLTS]
-    return holes + [((0, BUSHING_Y, FACE_Z), (0, 0, -1), (1, 0, 0), 19)]
+def head_threads(w):
+    holes = [((x, w.BODY_Y[1], z), (0, 1, 0), (1, 0, 0), 18) for x, z in w.CAP_BOLTS]
+    holes += [((x, y, w.FACE_Z), (0, 0, -1), (1, 0, 0), 18) for x, y in w.CARRIER_BOLTS]
+    return holes + [((*w.BUSHING_AT, w.FACE_Z), (0, 0, -1), (1, 0, 0), 19)]
 
 
 @stored
 def polar_head():
     """Fixed polar drive with the cheeks for the latitude hinge."""
     y, z = HINGE
-    holes = head_threads()
+    holes = head_threads(POLAR)
     for side in (-1, 1):
         for at, depth in ((y, 17.5), (y + LOCK_RADIUS, 14.5)):
             holes.append(((side * CHEEK_X[1], at, z), (side, 0, 0), (0, 1, 0), depth))
@@ -303,20 +304,20 @@ def polar_head():
 @stored
 def dec_head():
     """Declination drive in its drive frame; stands on the arm with four printed bolts."""
-    holes = head_threads() + [((x, COLUMN_Y, z), (0, -1, 0), (1, 0, 0), 18.5) for x, z in ARM_BOLTS]
+    holes = head_threads(DECLINATION) + [((x, COLUMN_Y, z), (0, -1, 0), (1, 0, 0), 18.5) for x, z in ARM_BOLTS]
     return threaded(solid(f.dec_head()), holes)
 
 
 @stored
-def bearing_cap():
+def bearing_cap(motor):
     """Cap of the shaft bearing: pointer of the hour scale, index of the declination scale."""
-    body = solid(d.bearing_cap()).cut(radial_mark(DIAL_RADIUS - 1, 60, POINTER_ANGLE, 0))
+    body = solid(DRIVES[motor].bearing_cap()).cut(radial_mark(DIAL_RADIUS - 1, 60, POINTER_ANGLE, 0))
     return body.cut(box((-MARK[0] / 2, MARK[0] / 2), (SHAFT_R + 6, 60), (-MARK[1], 1)))
 
 
 @stored
 def carrier(motor):
-    return solid(d.carrier(motor))
+    return solid(DRIVES[motor].carrier(motor))
 
 
 @stored
@@ -330,9 +331,10 @@ def motor_clamp():
 @stored
 def bushing():
     """Eccentric stop with a hexagon to turn it; a dot marks the side with the longer reach."""
-    hexagon = (cq.Workplane("XY", origin=(0, 0, -BUSHING[2] - 5)).polygon(6, 20 / math.cos(math.pi / 6)).extrude(5))
+    hexagon = (cq.Workplane("XY", origin=(0, 0, -BUSHING[2] - BUSHING_HEAD[1]))
+               .polygon(6, BUSHING_HEAD[0] / math.cos(math.pi / 6)).extrude(BUSHING_HEAD[1]))
     bore = cylinder("z", (0, BUSHING[1], -30), BOLT_HOLE, 40)
-    dot = cylinder("z", (0, -8.2, -BUSHING[2] - 6), 1.6, 1.8)
+    dot = cylinder("z", (0, -7.1, -BUSHING[2] - 6), 1.4, 1.8)
     return solid(d.bushing()).union(hexagon).cut(bore).cut(dot)
 
 
@@ -346,7 +348,7 @@ def arm():
     """Bar from the polar shaft to the declination drive, polar frame, with the hour scale."""
     low = AXIAL_PLAY
     slope = DIAL_RADIUS - 22.0
-    body = solid([x for x in f.arm() if not x.id.startswith("wire")])
+    body = solid(f.arm())
     cone = (cq.Workplane("XY", origin=(0, 0, low + DIAL_RIM)).circle(DIAL_RADIUS)
             .workplane(offset=slope).circle(22.0).loft(combine=True))
     body = body.union(cone.cut(cylinder("z", (0, 0, -1), 40, 40)))
@@ -364,12 +366,7 @@ def arm():
     for x, y in joint_screws():     # hexagonal pockets, open on top
         nut = cq.Workplane("XY", origin=(x, y, ARM_NUT)).polygon(6, NUT_FLATS / math.cos(math.pi / 6)).extrude(9)
         body = body.cut(nut)
-    width, depth, bar = GROOVE
-    top = low + ARM_THICKNESS
-    groove = box((-width / 2, width / 2), (0, 40), (top - depth, top + 1))
-    for y in ((10.5, 13.5), (17.5, 20.5)):
-        groove = groove.cut(box((-9, 9), y, (top - bar, top + 2)))
-    return body.cut(groove)
+    return body
 
 
 # Cradle ----------------------------------------------------------------------------
@@ -493,8 +490,7 @@ def world(shape, latitude):
 
 def stack_frame(shape, y=0.0, z=0.0):
     """(x, depth behind the screen, height over the stack's lower edge) to the world."""
-    centre, screen, bottom = f.holder_frame()
-    return shape.translate((centre, screen + y, bottom + z))
+    return shape.translate((STACK_X, SCREEN_Y + y, STACK_Z + z))
 
 
 def azimuth_shift(degrees):
@@ -548,7 +544,7 @@ def base():
     """Towers for the latitude hinge, bosses for the stand of CoreS3, eyes and scales."""
     block, hole = latitude_block()
     body = solid(f.base()).union(block).cut(hole)
-    body = threaded(body, [((STACK_X + dx, STAND_FOOT_Y, STAND_TOP), (0, 0, 1), (1, 0, 0), STAND_TOP - 2)
+    body = threaded(body, [((dx, STAND_FOOT_Y, STAND_TOP), (0, 0, 1), (1, 0, 0), STAND_TOP - 2)
                            for dx in STAND_BOLTS])
     # Latitude scale on the outer faces: a groove every 5 degrees, read at the lock bolt.
     for side in (-1, 1):
@@ -559,7 +555,7 @@ def base():
             along = (0, side * out[2], -side * out[1])
             body = body.cut(place(mark, (side * TOWER[1], 0, HINGE_Z), along, (side, 0, 0)))
     # Eye on the west tower below the polar shaft.
-    body = body.union(place(cable_loop(), (-TOWER[0], TOWER_EYE_Y, HINGE_Z - 76), (0, -1, 0), (0, 0, 1)))
+    body = body.union(place(cable_loop(), (-TOWER[0], *TOWER_EYE), (0, -1, 0), (0, 0, 1)))
     # Meridian line with an arrow to the north, and the index of the azimuth scale.
     lines = [box((-MARK[0] / 2, MARK[0] / 2), (30, 86), (FLOOR - MARK[1], 9)),
              box((-MARK[0] / 2, MARK[0] / 2), (AZIMUTH_SCREW[0] - 7, AZIMUTH_SCREW[0] - 6 + MARK[1]), (-1, 30))]
@@ -587,12 +583,14 @@ def core_stand():
 
 
 @stored
-def core_holder():
-    """Tray for the stack in the middle of its travel, world frame."""
-    centre, screen, bottom = f.holder_frame()
-    back = screen + STACK_DEPTH + STACK_FIT + HOLDER_BACK
-    return threaded(solid(f.core_holder()), [((centre + dx, back, bottom + HOLDER_BOLT), (0, 1, 0), (1, 0, 0), HOLDER_BACK)
-                                             for dx in STAND_BOLTS])
+def core_rail():
+    """DIN rail on its plate in the middle of the travel; countersunk holes for the screws into Base DIN."""
+    body = threaded(solid(f.core_rail()), [((STACK_X + dx, PLATE_FACE + PLATE, HOLDER_BOLT), (0, 1, 0), (1, 0, 0), 19)
+                                           for dx in STAND_BOLTS])
+    head = RAIL_Y + INSERT_SCREW - INSERT_GRIP
+    for dx in (-ports.INSERTS / 2, ports.INSERTS / 2):
+        body = body.cut(countersunk((STACK_X + dx, head, STACK_Z + STACK_WIDTH / 2), (1, 0, 0), (0, 1, 0), 1.8))
+    return body
 
 
 # Output ------------------------------------------------------------------------------
@@ -611,7 +609,7 @@ def check_parameters():
     for length in PHONE_LENGTHS:
         if not LEDGE_SLOT[0] + 5 <= length / 2 - LEDGE_FOOT / 2 <= LEDGE_SLOT[1] - 5:
             raise ValueError("The end stops do not reach the phone length range")
-    if WIRES > GROOVE[1] - GROOVE[2] - 0.5 or WIRES > min(SHAFT_BORE, GROOVE[0], EYE[0] - 2) - 0.5:
+    if WIRES > min(SHAFT_BORE, EYE[0] - 2, EYE[2]) - 0.5:
         raise ValueError("The wires do not fit their guides")
     span = LEVER * math.tan(math.radians(max(LATITUDE_MIDDLE - LATITUDES[0], LATITUDES[1] - LATITUDE_MIDDLE)))
     middle = math.radians(LATITUDE_MIDDLE)
@@ -638,11 +636,13 @@ PARTS = {
     "azimuth-plate": (1, None, lambda: azimuth_plate()),
     "adjuster": (3, (X, 180), lambda: adjuster()),
     "core-stand": (1, None, lambda: core_stand()),
-    "core-holder": (1, None, lambda: core_holder()),
+    "core-rail": (1, (Y, -90), lambda: core_rail()),
     "polar-head": (1, (X, 180), lambda: polar_head()),
     "dec-head": (1, (X, 180), lambda: dec_head()),
-    "bearing-cap": (2, (X, 180), lambda: bearing_cap()),
-    "spindle": (2, None, lambda: spindle()),
+    "bearing-cap-polar": (1, (X, 180), lambda: bearing_cap("rollercan-lite")),
+    "bearing-cap-dec": (1, (X, 180), lambda: bearing_cap("roller485")),
+    "spindle-polar": (1, None, lambda: spindle("rollercan-lite")),
+    "spindle-dec": (1, None, lambda: spindle("roller485")),
     "carrier-rollercan-lite": (1, (X, 90), lambda: carrier("rollercan-lite")),
     "carrier-roller485": (1, (X, 90), lambda: carrier("roller485")),
     "motor-clamp": (2, (Y, -90), lambda: motor_clamp()),
@@ -657,7 +657,7 @@ PARTS = {
     "jaw-left": (1, (Y, -90), lambda: jaw(-1)),
     "screw": (1, None, lambda: screw()),
     "knob": (1, (Y, 90), lambda: knob()),
-    "bolt": (28, (Y, -90), lambda: bolt()),
+    "bolt": (26, (Y, -90), lambda: bolt()),
 }
 
 
@@ -672,7 +672,8 @@ def printed(name):
 
 TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 JOBS = DIRECTORY.parent / ".work" / "equatorial-jobs"
-CHECKS = ("drive", "ground", "clearance", "loads", "adjustment", "cables", "view")
+CHECKS = ("drive", *(f"ground-{k}" for k in range(5)), *(f"ports-{k}" for k in range(5)), "phones", "clearance", "loads", "adjustment", "cable-wires", "cable-24", "cable-29.5",
+          "cable-35", "cable-40.5", "cable-46", "view")
 # Finished parts may keep this much unsupported material (mm3): thread flanks, edges of round
 # holes and, on the cradle, the flat of the socket.
 UNSUPPORTED = 35.0
@@ -691,7 +692,7 @@ def typedsolid_revision():
 
 
 # Parts with threads: a coarser angle keeps their files small, the chord error stays at 0.05 mm.
-COARSE = ("base", "azimuth-plate", "adjuster", "core-holder", "polar-head", "dec-head", "worm", "ledge", "jaw-right",
+COARSE = ("base", "azimuth-plate", "adjuster", "core-rail", "polar-head", "dec-head", "worm", "ledge", "jaw-right",
           "jaw-left", "screw", "bolt")
 
 
@@ -779,7 +780,9 @@ def main():
     rest = run_all([f"model:{name}" for name in MODELS] + [f"check:{name}" for name in CHECKS])
     report = {"typedsolid": {"revision": revision, "passed": rest["model"]}, "parts": parts}
     for name in CHECKS:
-        report.update(rest["check"][name])
+        for key, value in rest["check"][name].items():
+            group = "cables" if key.startswith("cables_") else key
+            report[group] = {**report[group], **value} if group in report else value
     (DIRECTORY / "validation.json").write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 

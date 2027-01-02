@@ -12,6 +12,7 @@ from typedsolid import (Assembly, Box, Clearance, Cylinder, Fastener, Fdm, Joint
 
 import drive as d
 import frame as f
+import ports
 
 RULES = ("valid_solid", "single_solid", "part_interference", "access_clearance", "disassembly_path",
          "disassembly_separation", "fastener_fit", "fastener_release", "mechanism_motion", "keepout_clearance")
@@ -48,6 +49,7 @@ def out(id, parts, *path):
 
 def drive_model(name, head):
     """One complete drive on its head."""
+    d = f.DRIVES[name]
     axis = (-d.CENTRE, d.WHEEL_Z)
     rear = d.corner_plane(name) - d.MOTOR_CORNER
     offset = 10.0 / 2 ** 0.5        # M3 screws on a circle of 20 mm
@@ -71,7 +73,7 @@ def drive_model(name, head):
     # The mesh is set with the wheel in place, so these must be free in the complete drive.
     tools += [tool(f"carrier_tool_{k}", "z", (x, y), BOLT_TOOL / 2, d.RAIL[1] - 0.1, "minus_z")
               for k, (x, y) in enumerate(d.CARRIER_BOLTS)]
-    tools.append(tool("bushing_tool", "z", (0.0, d.BUSHING_Y), 12.0, d.FACE_Z - d.BUSHING[2] - 0.1, "minus_z"))
+    tools.append(tool("bushing_tool", "z", d.BUSHING_AT, 9.9, d.RAIL[1] - 0.1, "minus_z"))
     tools += [tool(f"clamp_tool_{k}", "x", (axis[0] + y, axis[1] + z), HEX_KEY / 2, rear - d.CLAMP_THICKNESS - 0.1, "minus_x")
               for k, (y, z) in enumerate(d.CLAMP_SCREWS)]
     tools += [tool(f"output_tool_{i}{j}", "x", (axis[0] + y, axis[1] + z), HEX_KEY / 2,
@@ -93,14 +95,15 @@ def drive_model(name, head):
 def arm_model():
     """Arm, declination head and the two driven joints, polar frame."""
     # The tenon and its socket are left out: a socket with two flats is not a sum of plain cuts.
-    dec_spindle = d.spindle_core(0.1, f.TENON_FLAT, f.JOINT_CIRCLE, f.SHAFT_BORE, 0.0, f.HEAD[0], WHEEL_BLANK)
+    dec = f.DECLINATION
+    dec_spindle, polar_spindle = (w.spindle_core(0.1, f.TENON_FLAT, f.JOINT_CIRCLE, f.SHAFT_BORE, 0.0, f.HEAD[0], WHEEL_BLANK) for w in (dec, d))
     parts = {
         "arm": f.arm(),
         "dec_head": DEC.features(f.dec_head()),
-        "dec_cap": DEC.features(d.bearing_cap()),
+        "dec_cap": DEC.features(dec.bearing_cap()),
         "dec_spindle": DEC.features(dec_spindle),
-        "dec_carrier": DEC.features(d.carrier("roller485")),
-        "polar_spindle": dec_spindle,
+        "dec_carrier": DEC.features(dec.carrier("roller485")),
+        "polar_spindle": polar_spindle,
     }
     seat = d.AXIAL_PLAY + f.ARM_RECESS
     offset = f.JOINT_CIRCLE / 2 ** 0.5
@@ -121,36 +124,38 @@ def arm_model():
                  sweeps=tuple(tools), assembly=Assembly(steps=steps), policy=Policy(voxel_mm=0.5, required=RULES))
 
 
-# Plugs of PwrCAN in the stack's frame: the sizes are estimates.
 def control_model():
-    """Holder and stand of CoreS3 on the base: adjustment, tools and room for plugs."""
-    centre, screen, bottom = f.holder_frame()
-    half = f.STACK_WIDTH / 2
-    stack = Box((centre - half, screen, bottom), (centre + half, screen + f.STACK_DEPTH, bottom + f.STACK_WIDTH))
-    parts = {"base": f.base(), "stand": f.core_stand(), "holder": f.core_holder()}
-    wall = f.STAND_Y + f.STAND_WALL
-    foot = f.STAND_TOP + f.STAND_FOOT_T
+    """Rail and stand of CoreS3 on the base: adjustment, tools and every port."""
+    left, screen, bottom = f.STACK_X - f.STACK_WIDTH / 2, f.SCREEN_Y, f.STACK_Z
+
+    def place(ranges):
+        (x0, x1), (y0, y1), (z0, z1) = ranges
+        return Box((left + x0, screen + y0, bottom + z0), (left + x1, screen + y1, bottom + z1))
+
+    # Base DIN without its groove: the part in front of the rail, and the end blocks above and below.
+    floor = f.STACK_DEPTH - ports.GROOVE_DEPTH
+    low, high = ports.GROOVE_LOW, ports.GROOVE_LOW + ports.GROOVE_WIDTH
+    body = {"cores3": ((0, 54), (0, floor), (0, 54)), "block_low": ((0, 54), (floor, f.STACK_DEPTH), (0, low)),
+            "block_high": ((0, 54), (floor, f.STACK_DEPTH), (high, 54))}
+    parts = {"base": f.base(), "stand": f.core_stand(), "rail": f.core_rail()}
+    wall, foot = f.STAND_FACE + f.STAND_WALL, f.STAND_TOP + f.STAND_FOOT_T
     xs = [f.STACK_X + dx for dx in f.STAND_BOLTS]
-    fasteners = [printed_bolt(f"foot_{k}", "base", (), "minus_z", (x, f.STAND_FOOT_Y), foot, f.STAND_TOP, "holder_off")
-                 for k, x in enumerate(xs)]
-    fasteners += [printed_bolt(f"wall_{k}", "holder", (), "minus_y", (x, bottom + f.HOLDER_BOLT), wall, f.STAND_Y)
-                  for k, x in enumerate(xs)]
-    tools = [tool(f"foot_tool_{k}", "z", (x, f.STAND_FOOT_Y), BOLT_TOOL / 2, foot + 0.1, "plus_z", "holder_off")
-             for k, x in enumerate(xs)]
-    tools += [tool(f"wall_tool_{k}", "y", (x, bottom + f.HOLDER_BOLT), BOLT_TOOL / 2, wall + 0.1, "plus_y") for k, x in enumerate(xs)]
-    west = Box((centre - half - 5.0, screen + 15.5, bottom + 4.0), (centre - half, screen + 28.7, bottom + 50.0))
-    top = Box((centre - 20.0, screen + 15.5, bottom + f.STACK_WIDTH), (centre + 2.0, screen + 28.7, bottom + f.STACK_WIDTH + 5.0))
-    tools += [Sweep(id="west_plugs", direction="minus_x", shape=west, distance_mm=50.0),
-              Sweep(id="xt30_plug", direction="plus_z", shape=top, distance_mm=35.0)]
-    # Lifted by 10 mm the stack leaves over the lip to the south.
-    way = Box((centre - half, screen - 60.0, bottom + 10.0), (centre + half, screen + f.STACK_DEPTH, bottom + f.STACK_WIDTH + 11.0))
-    tools.append(Sweep(id="cores3_way", direction="minus_y", shape=way, distance_mm=20.0))
-    steps = (out("holder_off", ("holder",), ("minus_y", "exit")), out("stand_off", ("stand",), ("plus_z", "exit")))
-    joints = (Joint("up_down", part="holder", base="stand",
-                    kind=PrismaticJoint("plus_z", (-f.HOLDER_RANGE, f.HOLDER_RANGE))),
-              )
+    fasteners = [printed_bolt(f"foot_{k}", "base", (), "minus_z", (x, f.STAND_FOOT_Y), foot, f.STAND_TOP, "rail_off")
+                 for k, x in enumerate(f.STAND_BOLTS)]
+    fasteners += [printed_bolt(f"wall_{k}", "rail", (), "minus_y", (x, f.HOLDER_BOLT), wall, f.STAND_FACE) for k, x in enumerate(xs)]
+    tools = [tool(f"foot_tool_{k}", "z", (x, f.STAND_FOOT_Y), BOLT_TOOL / 2, foot + 0.1, "plus_z") for k, x in enumerate(f.STAND_BOLTS)]
+    tools += [tool(f"wall_tool_{k}", "y", (x, f.HOLDER_BOLT), BOLT_TOOL / 2, wall + 0.1, "plus_y") for k, x in enumerate(xs)]
+    head = f.RAIL_Y + f.INSERT_SCREW - f.INSERT_GRIP
+    tools += [tool(f"insert_tool_{k}", "y", (f.STACK_X + dx, bottom + f.STACK_WIDTH / 2), HEX_KEY / 2, head + 0.1, "plus_y")
+              for k, dx in enumerate((-ports.INSERTS / 2, ports.INSERTS / 2))]
+    ways = {"left": "minus_x", "right": "plus_x", "bottom": "minus_z", "top": "plus_z"}
+    for k, port in enumerate(ports.PORTS):
+        start = place(ports.corridor(port, 5.0))
+        tools.append(Sweep(id=f"port_{k}", direction=ways[port.side], shape=start, distance_mm=port.straight + port.bend - 5.0))
+    steps = (out("rail_off", ("rail",), ("minus_y", "exit")), out("stand_off", ("stand",), ("plus_z", "exit")))
+    joints = (Joint("up_down", part="rail", base="stand", kind=PrismaticJoint("plus_z", (-f.HOLDER_RANGE, f.HOLDER_RANGE))),)
     return Model(parts=tuple(Part(k, tuple(v)) for k, v in parts.items()),
-                 keepouts=(Keepout("cores3", stack, Clearance(default=0.3), attached_to="holder"),),
+                 keepouts=tuple(Keepout(k, place(v), Clearance(default=0.0), attached_to="rail") for k, v in body.items()),
                  fasteners=tuple(fasteners), sweeps=tuple(tools), assembly=Assembly(steps=steps), joints=joints,
                  policy=Policy(voxel_mm=0.5, required=RULES))
 
