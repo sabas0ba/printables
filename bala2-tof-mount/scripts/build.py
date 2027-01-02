@@ -32,7 +32,7 @@ TYPEDSOLID_REV = "b9a44eebcc716d8ddf0f57c3e8bf44da5f8b4da8"
 PIN_SOURCE = ROOT / "src" / "pin.scad"
 # pin.scad に写した相手の寸法と、params.py の名前
 PIN_COPIES = {"cb_d": "CB_D", "cb_h": "CB_H", "br_t": "BR_T", "hub_t": "HUB_T", "boss_d": "BOSS_D",
-              "hd_ear_y": "HD_EAR_Y"}
+              "hd_ear_y": "HD_EAR_Y", "pin_d_shaft": "PIN_SHAFT_D"}
 PINS_PER_UNIT = 9             # アーム 3、金具 2、ホイール 2、センサ 2
 STL_TOLERANCE = (0.01, 0.1)   # 印刷用 STL の弦の誤差 (mm) と角度の誤差 (rad)
 SCENE_TOLERANCE = (0.05, 0.2)
@@ -214,6 +214,18 @@ def floor_contact(result, flip):
     return contact
 
 
+def lean_to_ground(result, flip, down_deg, step=2.0):
+    """下向きのチルト角ごとに、可動部 (腕・センサ・ケーブル) が床に触れる車体の前傾 (後側は後傾) の角度。
+    倒立の揺れや加減速で車体がこの角度まで傾くと腕が床に触れるため、下向きの指令の上限を決める表になる。"""
+    points = np.concatenate([surface_points(mesh(s), 0.8) for s in moving_solids(result, flip).values()])
+    fixed = np.concatenate([surface_points(mesh(s), 0.8) for k, s in fixed_solids(result, 1).items()
+                            if not k.startswith("robot_")])
+    table = {}
+    for d in np.arange(0.0, down_deg + 1e-9, step):
+        table[f"{-d:g}" if d else "0"] = first_contact_tilt(tilt_points(points, -d), 1)
+    return {"fixed_parts": first_contact_tilt(fixed, 1), "moving_parts_by_down_tilt": table}
+
+
 def servo_wheel_report(result, pos):
     """サーボホイール (チルト軸と同軸の円板) と、サーボ本体以外の固定側の最小距離。"""
     wheel = solid(model.servo_wheel_shape())
@@ -229,6 +241,21 @@ def servo_cable_report(pos):
     route = compound(solid(v) for v in model.servo_route_shapes(pos).values())
     wheels = compound(solid(v) for k, v in model.robot_shapes().items() if k.startswith("robot_wheel"))
     return {"robot_wheel_clearance_mm": round(distance(route, wheels), 2)}
+
+
+def pin_play_report():
+    """センサ腕をホイールに留める 2 本のピンのがたによる、チルトの回転のがた。
+
+    ピンの軸と、ホイールの穴・腕の穴の径の差の半分ずつを足した分だけ、ピンが周方向へずれるとみなす
+    (山の締めしろは見込まない安全側)。サーボの可動範囲の端にこのがたを足した角が、首振りの検査範囲
+    (TILT_RANGE) に収まることを確かめる。"""
+    slip = (P.SV_WHEEL_HOLE_D - P.PIN_SHAFT_D) / 2 + (P.PIN_D - P.PIN_SHAFT_D) / 2
+    play = float(np.degrees(slip / P.SV_WHEEL_HOLE_R))
+    reach = P.SERVO_TRAVEL + play
+    assert reach <= min(abs(a) for a in P.TILT_RANGE), (reach, P.TILT_RANGE)
+    return {"pin_slip_mm": round(slip, 3), "play_deg": round(play, 2),
+            "play_at_window_mm": round(float(np.radians(play)) * (P.SENSOR_FRONT_Y - P.AXIS_Y), 2),
+            "servo_travel_plus_play_deg": round(reach, 2), "checked_range_deg": list(P.TILT_RANGE)}
 
 
 # ---- 表示・解析用の外形 ----
@@ -389,6 +416,8 @@ def main():
     assert sweeps[worst]["min_clearance_mm"] >= P.TILT_CLEARANCE, sweeps[worst]
     contact = {"front": floor_contact(results["front_pos+1"], False),
                "rear": floor_contact(results["rear_pos+1"], True)}
+    lean = {"front": lean_to_ground(results["front_pos+1"], False, contact["front"]["down_deg"] or 0),
+            "rear": lean_to_ground(results["rear_pos+1"], True, contact["rear"]["down_deg"] or 0)}
     wheel = {f"servo_pos{pos:+d}": servo_wheel_report(results[f"front_pos{pos:+d}"], pos)
              for pos in P.SERVO_POSITIONS}
     cable = {f"servo_pos{pos:+d}": servo_cable_report(pos) for pos in P.SERVO_POSITIONS}
@@ -414,8 +443,10 @@ def main():
                        "min_clearance_mm": sweeps[worst]["min_clearance_mm"], "worst_variant": worst,
                        "variants": sweeps},
         "floor_contact_tilt_deg": contact,
+        "lean_to_ground_deg_by_down_tilt": lean,
         "servo_wheel": wheel,
         "servo_cable_route": cable,
+        "tilt_pin_play": pin_play_report(),
         "tilts": tilts,
         "forward_tilt_to_ground_deg": first_contact_tilt(upright, 1),
         "backward_tilt_to_ground_deg": first_contact_tilt(upright, -1),

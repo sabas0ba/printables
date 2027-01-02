@@ -32,6 +32,8 @@ SHAFT_BACK = 8.48          # 金具背面からサーボ軸まで
 SHAFT_END = 14.62          # 金具端 (長さ方向) からサーボ軸まで
 SV_WHEEL_D = 24.0          # サーボホイール外径
 SV_WHEEL_HOLE_R = 8.0      # ホイールの Ø5 穴 4 個の中心半径
+SV_WHEEL_HOLE_D = 5.0      # ホイールの穴の径
+SERVO_TRAVEL = 90.0        # deg, サーボの可動範囲 0〜180° の片側
 # サーボケーブルの出口 (寸法図の縮尺読みに余裕を足した占有域)。軸側の金具端から長さ方向に出る。
 SV_CABLE_H = 4.3           # 金具底面からケーブル中心まで
 SV_CABLE_T = 4.0           # 金具の高さ方向の厚み
@@ -114,6 +116,7 @@ SV_ROUTE_X = 24.0          # 出口から +x へ出して後ろへ曲げる位�
 # ---- 造形 ----
 MIN_FEATURE = 0.59         # 最小の形状寸法。0.6 mm の爪 (1 本線) を、寸法の丸め誤差を含めて通す
 PIN_D = 4.9                # Technic ピン穴 (印刷で縮む分を含む)
+PIN_SHAFT_D = 4.8          # 印刷したピンの軸径 (pin.scad の写し)
 CB_D = 6.4                 # ピンのつば用ざぐり
 CB_H = 0.8
 HUB_T = 8.0                # センサ腕のハブ厚 (ホイールへピンを 8 mm 差す)
@@ -124,6 +127,7 @@ TEARDROP_CUT = 1.15        # 横穴の屋根の頂部を穴中心から半径の
 HUB_X1 = WHEEL_OUT_X
 HUB_X0 = WHEEL_OUT_X - HUB_T
 BEAM_Z = (-13.0, 0.0)      # ハブと棚をつなぐ梁の z (軸から)
+BEAM_GUSSET = 4.0         # 梁と棚の内角を埋める三角の脚の長さ
 BEAM_SLOPE_Y0 = 20.0       # 梁の下面を棚へ向けて上げ始める位置 (軸から前へ)
 BOSS_X = (-S_HOLE_DX - PIN_D / 2 - WALL, S_HOLE_DX + PIN_D / 2 + WALL)
 BOSS_Y = (S_HOLE_Y - PIN_D / 2 - WALL, S_HOLE_Y + PIN_D / 2 + WALL)
@@ -154,8 +158,8 @@ assert HD_EAR_LOW <= SV_CABLE_Y[0], "holder ear lower part reaches the servo cab
 assert CLAMP_HOLE_H - PIN_D / 2 - 1 >= SV_CABLE_H + SV_CABLE_T / 2, "holder ear upper part reaches the servo cable"
 
 # ---- 首振りの検査 ----
-# サーボの可動域 (公式仕様 0〜180°、中央から ±90°) に、25 歯のスプラインで中央に合わせるときの
-# ずれ (1 歯 14.4° の半分の 7.2°) と余裕を足した範囲を、可動部が干渉なく、隙間 TILT_CLEARANCE 以上で
+# サーボの可動域 (公式仕様 0〜180°、中央から ±90°) に、20 歯のスプライン (公式ドキュメント) で中央に
+# 合わせるときのずれ (1 歯 18° の半分の 9°) と余裕 1° を足した範囲を、可動部が干渉なく、隙間 TILT_CLEARANCE 以上で
 # 回れることを確かめる。床は含めず、床に当たる角度は別に求める。
 TILT_RANGE = (-100.0, 100.0)
 TILT_CLEARANCE = 1.0       # mm

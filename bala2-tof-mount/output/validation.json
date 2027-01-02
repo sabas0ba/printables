@@ -21,11 +21,11 @@
       76.998,
       60.26
     ],
-    "solid_volume_cm3": 11.105,
-    "triangles": 6656,
+    "solid_volume_cm3": 11.126,
+    "triangles": 6658,
     "watertight": true,
     "components": 1,
-    "sha256": "6a91604d0668f3f98f13f4f8ef5b3c183c7415b44652cab687f04361d6156439"
+    "sha256": "3c329dc8342ca48f5f10d40d4627c33d45c5ccabd706f3e0f77eefcdae6cd00b"
   },
   "servo_holder": {
     "quantity": 2,
@@ -74,7 +74,7 @@
     "servo_holder": "70a3a893e818a6b05dd6df88b6e0d6943a3a7d631dd67cd13bd33204466a96e2",
     "servo": "3ef897d625ba99db915518dc79b3e9dbbc019e83ea1266e97139212ef7bfa3ac",
     "servo_wheel": "1f0db4379e9332c439e0a5fd48b492ddfad8462e96db54125bb555494e30f0ad",
-    "sensor_arm": "f650a2980c531b29405a2ea8908cb16fb6792cc5c9c68f60486250f288a34b44",
+    "sensor_arm": "1c92a7509c566b32330c81c280b3adcfd2c561eed20ecdc51e71f8584e536fa9",
     "sensor": "e1a91a051faa8b96c24982c15793e3dd7251608a6f83c32217d622f3b9c9d232",
     "robot": "dab35844bcf8cbae3dc524237a3a77db7a09baa3ccd38573af6f2f545bd3f5f5",
     "pin": "552293bb49bed2391eb4b4d306ba1a436fee44ff4c7bd60bde46b696a013bdb2"
@@ -87,7 +87,7 @@
           "servo_pos": 1,
           "rear": false,
           "voxel_mm": 0.2,
-          "passed": 106,
+          "passed": 107,
           "failed": 0,
           "not_evaluated": [
             "mesh_manifold",
@@ -107,7 +107,7 @@
           "servo_pos": -1,
           "rear": false,
           "voxel_mm": 0.2,
-          "passed": 106,
+          "passed": 107,
           "failed": 0,
           "not_evaluated": [
             "mesh_manifold",
@@ -127,7 +127,7 @@
           "servo_pos": 1,
           "rear": true,
           "voxel_mm": 0.2,
-          "passed": 106,
+          "passed": 107,
           "failed": 0,
           "not_evaluated": [
             "mesh_manifold",
@@ -147,7 +147,7 @@
           "servo_pos": -1,
           "rear": true,
           "voxel_mm": 0.2,
-          "passed": 106,
+          "passed": 107,
           "failed": 0,
           "not_evaluated": [
             "mesh_manifold",
@@ -319,6 +319,49 @@
         "down_deg": 32.0
       }
     },
+    "lean_to_ground_deg_by_down_tilt": {
+      "front": {
+        "fixed_parts": 14.9,
+        "moving_parts_by_down_tilt": {
+          "0": 13.5,
+          "-2": 12.5,
+          "-4": 11.4,
+          "-6": 10.4,
+          "-8": 9.3,
+          "-10": 8.3,
+          "-12": 7.3,
+          "-14": 6.3,
+          "-16": 5.2,
+          "-18": 4.2,
+          "-20": 3.2,
+          "-22": 2.2,
+          "-24": 1.2,
+          "-26": 0.2
+        }
+      },
+      "rear": {
+        "fixed_parts": 14.9,
+        "moving_parts_by_down_tilt": {
+          "0": 17.6,
+          "-2": 16.5,
+          "-4": 15.4,
+          "-6": 14.2,
+          "-8": 13.1,
+          "-10": 12.0,
+          "-12": 10.9,
+          "-14": 9.8,
+          "-16": 8.7,
+          "-18": 7.6,
+          "-20": 6.5,
+          "-22": 5.5,
+          "-24": 4.4,
+          "-26": 3.3,
+          "-28": 2.2,
+          "-30": 1.1,
+          "-32": 0.0
+        }
+      }
+    },
     "servo_wheel": {
       "servo_pos+1": {
         "min_clearance_mm": 4.48,
@@ -336,6 +379,16 @@
       "servo_pos-1": {
         "robot_wheel_clearance_mm": 12.39
       }
+    },
+    "tilt_pin_play": {
+      "pin_slip_mm": 0.15,
+      "play_deg": 1.07,
+      "play_at_window_mm": 1.2,
+      "servo_travel_plus_play_deg": 91.07,
+      "checked_range_deg": [
+        -100.0,
+        100.0
+      ]
     },
     "tilts": {
       "-20": {
@@ -358,13 +411,13 @@
     "backward_tilt_to_ground_deg": 14.9,
     "mass_g": {
       "bracket_print_estimate": 6.8,
-      "sensor_arm_print_estimate": 9.8,
+      "sensor_arm_print_estimate": 9.9,
       "servo_holder_print_estimate": 3.8,
       "pin_print_estimate": 0.2,
       "pins_per_unit": 9,
       "sensor": 1.7,
       "servo": 9.0,
-      "per_unit_with_printed_holder_pins_without_wheel": 32.9,
+      "per_unit_with_printed_holder_pins_without_wheel": 33.0,
       "robot": 161.0
     }
   }

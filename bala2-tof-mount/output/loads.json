@@ -1,0 +1,63 @@
+{
+ "material": "Bambu PLA Basic Technical Data Sheet: ヤング率 X-Y 2680 MPa・Z 2160 MPa、引張強さ X-Y 39 MPa・Z 35 MPa (ISO 527、充填 100%)、密度 1.24 g/cm³ (ISO 1183)。解析は小さい側の値を使う",
+ "infill_percent": 100,
+ "acceleration_g": 3.0,
+ "safety_factor": 2.0,
+ "masses_g_and_cm_y": {
+  "bracket": [
+   10.76,
+   32.98
+  ],
+  "servo_holder": [
+   4.26,
+   41.87
+  ],
+  "sensor_arm": [
+   13.8,
+   72.79
+  ],
+  "servo": [
+   9.0,
+   44.7
+  ],
+  "sensor": [
+   1.7,
+   96.98
+  ]
+ },
+ "hand_checks": {
+  "unit_weight_3g_n": 1.163,
+  "arm_face_moment_3g_nmm": 28.8,
+  "arm_pin_pull_3g_n": [
+   0.219,
+   0.6,
+   0.982
+  ],
+  "clamp_face_moment_3g_nmm": 20.61,
+  "clamp_pin_pull_3g_n": [
+   0.0,
+   0.644
+  ],
+  "pin_shear_3g_mpa": 0.0206,
+  "servo_torque_3g_nm": 0.0139,
+  "servo_torque_ratio_to_spec": 0.089
+ },
+ "sensor_arm_fea": {
+  "arm_3g/stress": {
+   "status": "pass",
+   "message": "von Mises stress 0.5856 MPa (grid 0.1–0.4 mm), 0.5117 MPa (grid 0.2–0.8 mm), 0.7628 MPa (grid 0.4–1.6 mm); change 9.7%; extrapolated 0.6595 MPa; limit 17.5000 MPa; part sensor_arm; safety factor 2; 82 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 11531 of 351472 elements"
+  },
+  "arm_3g/interlayer": {
+   "status": "not_evaluated",
+   "message": "not evaluated: tension across layers changes by more than 20% between grids h and 2h; tension across layers 0.5052 MPa (grid 0.1–0.4 mm), 0.3378 MPa (grid 0.2–0.8 mm), 0.3697 MPa (grid 0.4–1.6 mm); change 33.1%; extrapolated 0.6726 MPa; limit 17.5000 MPa; part sensor_arm; safety factor 2; 82 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 11531 of 351472 elements"
+  },
+  "arm_3g/deflection": {
+   "status": "not_evaluated",
+   "message": "not evaluated: deflection the change between grids h and 2h is not below 0.7 times the change between 2h and 4h; deflection 0.0350 mm (grid 0.1–0.4 mm), 0.0340 mm (grid 0.2–0.8 mm), 0.0354 mm (grid 0.4–1.6 mm); change 2.8%; extrapolated 0.0360 mm; limit 0.5000 mm; part sensor_arm; safety factor 2; 82 CG iterations; stresses at element corners, excluding cells within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads; thin walls as one-element-thick plates in 11531 of 351472 elements"
+  },
+  "arm_3g/boundary_stress": {
+   "status": "not_evaluated",
+   "message": "not evaluated: stresses within 0.8–3.2 mm (8 cells of the local finest grid) of supports and loads depend on how the boundary conditions idealize contact; maximum von Mises stress there 0.4290 MPa at grid 0.1–0.4 mm"
+  }
+ }
+}
